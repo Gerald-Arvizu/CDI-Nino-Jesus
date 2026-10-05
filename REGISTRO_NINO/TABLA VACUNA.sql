@@ -1,0 +1,7 @@
+CREATE TABLE vacuna (
+    id_vacuna INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    nombre_vacuna VARCHAR(100) NOT NULL UNIQUE,
+
+    descripcion VARCHAR(300)
+);

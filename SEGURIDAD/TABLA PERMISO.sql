@@ -1,0 +1,7 @@
+CREATE TABLE permiso (
+    id_permiso INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    nombre_permiso VARCHAR(100) NOT NULL UNIQUE,
+
+    descripcion VARCHAR(300)
+);

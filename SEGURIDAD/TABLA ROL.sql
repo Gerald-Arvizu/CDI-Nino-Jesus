@@ -1,0 +1,7 @@
+CREATE TABLE rol (
+    id_rol INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+
+    nombre_rol VARCHAR(50) NOT NULL UNIQUE,
+
+    descripcion VARCHAR(300)
+);
