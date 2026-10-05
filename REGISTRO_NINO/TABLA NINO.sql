@@ -21,7 +21,7 @@ CREATE TABLE nino (
 
     hermanos_menores7 INTEGER,
 
-    hermanos_mayores7 INTEGER
+    hermanos_mayores7 INTEGER,
 
     activo BOOLEAN NOT NULL DEFAULT TRUE
 );
