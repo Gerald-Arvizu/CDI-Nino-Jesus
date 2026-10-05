@@ -6,6 +6,7 @@ CREATE TABLE producto (
     unidad_medida VARCHAR(50) NOT NULL,
     stock_minimo INTEGER NOT NULL DEFAULT 0,
     id_categoria INTEGER NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
 
     CONSTRAINT fk_producto_categoria
         FOREIGN KEY (id_categoria)
@@ -13,4 +14,5 @@ CREATE TABLE producto (
 
     CONSTRAINT chk_producto_stock_minimo
         CHECK (stock_minimo >= 0)
+
 );
