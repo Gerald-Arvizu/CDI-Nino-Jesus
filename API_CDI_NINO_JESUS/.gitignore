@@ -1,0 +1,15 @@
+# Archivos de configuración local
+appsettings.Development.json
+
+# Carpetas generadas por .NET
+bin/
+obj/
+
+# Archivos de usuario de Visual Studio
+.vs/
+*.user
+*.suo
+
+# Archivos temporales
+*.tmp
+*.log

@@ -1,0 +1,6 @@
+@API_CDI_NINO_JESUS_HostAddress = http://localhost:5095
+
+GET {{API_CDI_NINO_JESUS_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
