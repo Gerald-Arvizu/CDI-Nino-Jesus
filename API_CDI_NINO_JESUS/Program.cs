@@ -1,8 +1,17 @@
+using API_CDI_NINO_JESUS.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Servicios de la API
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Conexión con PostgreSQL
+builder.Services.AddDbContext<CdiNinoJesusContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("ConexionPostgreSQL")
+    ));
 
 var app = builder.Build();
 
@@ -37,6 +46,12 @@ app.MapGet("/weatherforecast", () =>
 })
 .WithName("GetWeatherForecast");
 
+app.MapGet("/api/ninos", async (CdiNinoJesusContext db) =>
+{
+    var ninos = await db.Ninos.ToListAsync();
+
+    return Results.Ok(ninos);
+});
 app.Run();
 
 record WeatherForecast(
