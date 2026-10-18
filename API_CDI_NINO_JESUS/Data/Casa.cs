@@ -15,5 +15,5 @@ public partial class Casa
 
     public string EstadoCasa { get; set; } = null!;
 
-    public virtual Matricula IdMatriculaNavigation { get; set; } = null!;
+    public virtual Matricula? IdMatriculaNavigation { get; set; }
 }

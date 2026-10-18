@@ -17,7 +17,7 @@ public partial class Documento
 
     public string? Observacion { get; set; }
 
-    public virtual Matricula IdMatriculaNavigation { get; set; } = null!;
+ public virtual Matricula? IdMatriculaNavigation { get; set; }
 
-    public virtual TipoDocumento IdTipoDocumentoNavigation { get; set; } = null!;
+public virtual TipoDocumento? IdTipoDocumentoNavigation { get; set; }
 }

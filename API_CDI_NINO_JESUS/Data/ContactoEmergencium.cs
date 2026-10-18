@@ -21,5 +21,5 @@ public partial class ContactoEmergencium
 
     public bool EsContactoPrincipal { get; set; }
 
-    public virtual Matricula IdMatriculaNavigation { get; set; } = null!;
+    public virtual Matricula? IdMatriculaNavigation { get; set; }
 }

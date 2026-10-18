@@ -45,7 +45,7 @@ public partial class CdiNinoJesusContext : DbContext
 
     public virtual DbSet<Responsable> Responsables { get; set; }
 
-    public virtual DbSet<Rol> Rols { get; set; }
+    public virtual DbSet<Rol> Roles { get; set; }
 
     public virtual DbSet<Salud> Saluds { get; set; }
 
