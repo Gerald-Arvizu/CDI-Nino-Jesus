@@ -17,20 +17,43 @@ public class RolesController : ControllerBase
 
     // GET: api/Roles
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Rol>>> GetRoles()
+    public async Task<ActionResult<IEnumerable<object>>> GetRoles()
     {
-        return await _context.Roles
+        var roles = await _context.Roles
             .AsNoTracking()
+            .Include(r => r.IdPermisos)
+            .Select(r => new
+            {
+                r.IdRol,
+                r.NombreRol,
+                r.Descripcion,
+                IdPermisos = r.IdPermisos
+                    .Select(p => p.IdPermiso)
+                    .ToList()
+            })
             .ToListAsync();
+
+        return Ok(roles);
     }
 
     // GET: api/Roles/1
     [HttpGet("{id}")]
-    public async Task<ActionResult<Rol>> GetRol(int id)
+    public async Task<ActionResult<object>> GetRol(int id)
     {
         var rol = await _context.Roles
             .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.IdRol == id);
+            .Include(r => r.IdPermisos)
+            .Where(r => r.IdRol == id)
+            .Select(r => new
+            {
+                r.IdRol,
+                r.NombreRol,
+                r.Descripcion,
+                IdPermisos = r.IdPermisos
+                    .Select(p => p.IdPermiso)
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
 
         if (rol == null)
         {
@@ -40,7 +63,7 @@ public class RolesController : ControllerBase
             });
         }
 
-        return rol;
+        return Ok(rol);
     }
 
     // POST: api/Roles
@@ -71,6 +94,17 @@ public class RolesController : ControllerBase
             });
         }
 
+        var rolExiste = await _context.Roles
+            .AnyAsync(r => r.IdRol == id);
+
+        if (!rolExiste)
+        {
+            return NotFound(new
+            {
+                mensaje = "Rol no encontrado."
+            });
+        }
+
         _context.Entry(rol).State = EntityState.Modified;
 
         try
@@ -92,6 +126,54 @@ public class RolesController : ControllerBase
 
             throw;
         }
+
+        return NoContent();
+    }
+
+    // POST: api/Roles/1/permisos/1
+    [HttpPost("{idRol}/permisos/{idPermiso}")]
+    public async Task<IActionResult> AsignarPermiso(
+        int idRol,
+        int idPermiso)
+    {
+        // Buscar el rol junto con sus permisos
+        var rol = await _context.Roles
+            .Include(r => r.IdPermisos)
+            .FirstOrDefaultAsync(r => r.IdRol == idRol);
+
+        if (rol == null)
+        {
+            return NotFound(new
+            {
+                mensaje = "Rol no encontrado."
+            });
+        }
+
+        // Buscar el permiso
+        var permiso = await _context.Permisos
+            .FirstOrDefaultAsync(p => p.IdPermiso == idPermiso);
+
+        if (permiso == null)
+        {
+            return NotFound(new
+            {
+                mensaje = "Permiso no encontrado."
+            });
+        }
+
+        // Verificar si el permiso ya está asignado
+        if (rol.IdPermisos.Any(p => p.IdPermiso == idPermiso))
+        {
+            return Conflict(new
+            {
+                mensaje = "El permiso ya está asignado a este rol."
+            });
+        }
+
+        // Asignar permiso al rol
+        rol.IdPermisos.Add(permiso);
+
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }

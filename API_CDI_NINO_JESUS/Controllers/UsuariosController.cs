@@ -1,37 +1,65 @@
 using API_CDI_NINO_JESUS.Data;
 using API_CDI_NINO_JESUS.DTOs;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class UsuariosController : ControllerBase
 {
     private readonly CdiNinoJesusContext _context;
+    private readonly PasswordHasher<Usuario> _passwordHasher;
 
     public UsuariosController(CdiNinoJesusContext context)
     {
         _context = context;
+        _passwordHasher = new PasswordHasher<Usuario>();
     }
 
     // GET: api/Usuarios
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Usuario>>> GetUsuarios()
+    public async Task<ActionResult<IEnumerable<object>>> GetUsuarios()
     {
-        return await _context.Usuarios
+        var usuarios = await _context.Usuarios
             .AsNoTracking()
+            .Select(u => new
+            {
+                u.IdUsuario,
+                u.Nombre,
+                u.Apellido,
+                u.Usuario1,
+                u.Correo,
+                u.Activo,
+                u.IdRol
+            })
             .ToListAsync();
+
+        return Ok(usuarios);
     }
 
     // GET: api/Usuarios/1
     [HttpGet("{id}")]
-    public async Task<ActionResult<Usuario>> GetUsuario(int id)
+    public async Task<ActionResult<object>> GetUsuario(int id)
     {
         var usuario = await _context.Usuarios
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.IdUsuario == id);
+            .Where(u => u.IdUsuario == id)
+            .Select(u => new
+            {
+                u.IdUsuario,
+                u.Nombre,
+                u.Apellido,
+                u.Usuario1,
+                u.Correo,
+                u.Activo,
+                u.IdRol
+            })
+            .FirstOrDefaultAsync();
 
         if (usuario == null)
         {
@@ -41,12 +69,12 @@ public class UsuariosController : ControllerBase
             });
         }
 
-        return usuario;
+        return Ok(usuario);
     }
 
     // POST: api/Usuarios
     [HttpPost]
-    public async Task<ActionResult<Usuario>> PostUsuario(
+    public async Task<ActionResult<object>> PostUsuario(
         UsuarioCreateDto dto)
     {
         // Verificar que el rol exista
@@ -61,16 +89,33 @@ public class UsuariosController : ControllerBase
             });
         }
 
+        // Verificar que el nombre de usuario no esté registrado
+        var usuarioExiste = await _context.Usuarios
+            .AnyAsync(u => u.Usuario1 == dto.Usuario1);
+
+        if (usuarioExiste)
+        {
+            return Conflict(new
+            {
+                mensaje = "El nombre de usuario ya está registrado."
+            });
+        }
+
         var usuario = new Usuario
         {
             Nombre = dto.Nombre,
             Apellido = dto.Apellido,
             Usuario1 = dto.Usuario1,
-            Contrasena = dto.Contrasena,
             Correo = dto.Correo,
             Activo = dto.Activo,
             IdRol = dto.IdRol
         };
+
+        // Generar hash seguro de la contraseña
+        usuario.Contrasena = _passwordHasher.HashPassword(
+            usuario,
+            dto.Contrasena
+        );
 
         _context.Usuarios.Add(usuario);
         await _context.SaveChangesAsync();
@@ -78,7 +123,16 @@ public class UsuariosController : ControllerBase
         return CreatedAtAction(
             nameof(GetUsuario),
             new { id = usuario.IdUsuario },
-            usuario
+            new
+            {
+                usuario.IdUsuario,
+                usuario.Nombre,
+                usuario.Apellido,
+                usuario.Usuario1,
+                usuario.Correo,
+                usuario.Activo,
+                usuario.IdRol
+            }
         );
     }
 
@@ -111,13 +165,33 @@ public class UsuariosController : ControllerBase
             });
         }
 
+        // Verificar que el nombre de usuario no esté utilizado
+        // por otro usuario
+        var usuarioExiste = await _context.Usuarios
+            .AnyAsync(u =>
+                u.Usuario1 == dto.Usuario1 &&
+                u.IdUsuario != id);
+
+        if (usuarioExiste)
+        {
+            return Conflict(new
+            {
+                mensaje = "El nombre de usuario ya está registrado."
+            });
+        }
+
         usuario.Nombre = dto.Nombre;
         usuario.Apellido = dto.Apellido;
         usuario.Usuario1 = dto.Usuario1;
-        usuario.Contrasena = dto.Contrasena;
         usuario.Correo = dto.Correo;
         usuario.Activo = dto.Activo;
         usuario.IdRol = dto.IdRol;
+
+        // Actualizar la contraseña utilizando hash seguro
+        usuario.Contrasena = _passwordHasher.HashPassword(
+            usuario,
+            dto.Contrasena
+        );
 
         await _context.SaveChangesAsync();
 
