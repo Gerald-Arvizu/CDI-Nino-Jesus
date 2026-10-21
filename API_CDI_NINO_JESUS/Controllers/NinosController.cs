@@ -1,4 +1,6 @@
 using API_CDI_NINO_JESUS.Data;
+using API_CDI_NINO_JESUS.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +8,7 @@ namespace API_CDI_NINO_JESUS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class NinosController : ControllerBase
 {
     private readonly CdiNinoJesusContext _context;
@@ -45,9 +48,27 @@ public class NinosController : ControllerBase
 
     // POST: api/Ninos
     [HttpPost]
-    public async Task<ActionResult<Nino>> PostNino(Nino nino)
+    public async Task<ActionResult<Nino>> PostNino(
+        NinoCreateDto dto)
     {
+        var nino = new Nino
+        {
+            NombreNino = dto.NombreNino,
+            ApellidoNino = dto.ApellidoNino,
+            NombreConocido = dto.NombreConocido,
+            LugarNacimiento = dto.LugarNacimiento,
+            DepartamentoNacimiento = dto.DepartamentoNacimiento,
+            MunicipioNacimiento = dto.MunicipioNacimiento,
+            FechaNacimiento = dto.FechaNacimiento,
+            Direccion = dto.Direccion,
+            TieneHermanos = dto.TieneHermanos,
+            HermanosMenores7 = dto.HermanosMenores7,
+            HermanosMayores7 = dto.HermanosMayores7,
+            Activo = dto.Activo
+        };
+
         _context.Ninos.Add(nino);
+
         await _context.SaveChangesAsync();
 
         return CreatedAtAction(
@@ -59,20 +80,14 @@ public class NinosController : ControllerBase
 
     // PUT: api/Ninos/5
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutNino(int id, Nino nino)
+    public async Task<IActionResult> PutNino(
+        int id,
+        NinoCreateDto dto)
     {
-        if (id != nino.IdNino)
-        {
-            return BadRequest(new
-            {
-                mensaje = "El ID de la URL no coincide con el ID del niño."
-            });
-        }
-
-        var ninoExistente = await _context.Ninos
+        var nino = await _context.Ninos
             .FirstOrDefaultAsync(n => n.IdNino == id);
 
-        if (ninoExistente == null)
+        if (nino == null)
         {
             return NotFound(new
             {
@@ -80,18 +95,18 @@ public class NinosController : ControllerBase
             });
         }
 
-        ninoExistente.NombreNino = nino.NombreNino;
-        ninoExistente.ApellidoNino = nino.ApellidoNino;
-        ninoExistente.NombreConocido = nino.NombreConocido;
-        ninoExistente.LugarNacimiento = nino.LugarNacimiento;
-        ninoExistente.DepartamentoNacimiento = nino.DepartamentoNacimiento;
-        ninoExistente.MunicipioNacimiento = nino.MunicipioNacimiento;
-        ninoExistente.FechaNacimiento = nino.FechaNacimiento;
-        ninoExistente.Direccion = nino.Direccion;
-        ninoExistente.TieneHermanos = nino.TieneHermanos;
-        ninoExistente.HermanosMenores7 = nino.HermanosMenores7;
-        ninoExistente.HermanosMayores7 = nino.HermanosMayores7;
-        ninoExistente.Activo = nino.Activo;
+        nino.NombreNino = dto.NombreNino;
+        nino.ApellidoNino = dto.ApellidoNino;
+        nino.NombreConocido = dto.NombreConocido;
+        nino.LugarNacimiento = dto.LugarNacimiento;
+        nino.DepartamentoNacimiento = dto.DepartamentoNacimiento;
+        nino.MunicipioNacimiento = dto.MunicipioNacimiento;
+        nino.FechaNacimiento = dto.FechaNacimiento;
+        nino.Direccion = dto.Direccion;
+        nino.TieneHermanos = dto.TieneHermanos;
+        nino.HermanosMenores7 = dto.HermanosMenores7;
+        nino.HermanosMayores7 = dto.HermanosMayores7;
+        nino.Activo = dto.Activo;
 
         await _context.SaveChangesAsync();
 
@@ -114,6 +129,7 @@ public class NinosController : ControllerBase
         }
 
         _context.Ninos.Remove(nino);
+
         await _context.SaveChangesAsync();
 
         return NoContent();

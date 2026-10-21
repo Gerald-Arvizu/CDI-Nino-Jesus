@@ -1,0 +1,199 @@
+@model WEB_CDI_NINO_JESUS.Models.SolicitudEmpleoViewModel
+
+@{
+    ViewData["Title"] = "Ver solicitud de empleo";
+}
+
+<div class="container mt-4">
+
+    <div class="text-center mb-4">
+
+        <h1 class="display-5 fw-bold">
+            Solicitud de empleo
+        </h1>
+
+        <p class="lead">
+            Información completa de la solicitud.
+        </p>
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <a asp-controller="Personal"
+           asp-action="Solicitudes"
+           class="btn btn-secondary">
+            Volver a solicitudes
+        </a>
+
+    </div>
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h4 class="mb-0">
+                Datos de la solicitud
+            </h4>
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>ID de solicitud:</strong>
+
+                    <p>
+                        @Model.IdSolicitud
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Fecha de solicitud:</strong>
+
+                    <p>
+                        @Model.FechaSolicitud.ToString("dd/MM/yyyy")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Nombres y apellidos:</strong>
+
+                    <p>
+                        @Model.NombresApellidos
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Lugar de nacimiento:</strong>
+
+                    <p>
+                        @(Model.LugarNacimiento ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Fecha de nacimiento:</strong>
+
+                    <p>
+                        @(Model.FechaNacimiento?.ToString("dd/MM/yyyy")
+                            ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Dirección:</strong>
+
+                    <p>
+                        @(Model.Direccion ?? "No registrada")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Estado civil:</strong>
+
+                    <p>
+                        @(Model.EstadoCivil ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Profesión / oficio:</strong>
+
+                    <p>
+                        @(Model.ProfesionOficio ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Nombre del cónyuge:</strong>
+
+                    <p>
+                        @(Model.NombreConyuge ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Ocupación del cónyuge:</strong>
+
+                    <p>
+                        @(Model.OcupacionConyuge ?? "No registrada")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Lugar de trabajo del cónyuge:</strong>
+
+                    <p>
+                        @(Model.LugarTrabajoConyuge ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Estado de la solicitud:</strong>
+
+                    <p>
+                        <span class="badge bg-warning text-dark">
+                            @Model.EstadoSolicitud
+                        </span>
+                    </p>
+
+                </div>
+
+
+                <div class="col-12 mb-3">
+
+                    <strong>Observaciones:</strong>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(Model.Observaciones)
+                            ? "Sin observaciones"
+                            : Model.Observaciones)
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

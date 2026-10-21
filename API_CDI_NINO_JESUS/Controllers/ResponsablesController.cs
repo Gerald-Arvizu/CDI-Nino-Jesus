@@ -1,4 +1,6 @@
 using API_CDI_NINO_JESUS.Data;
+using API_CDI_NINO_JESUS.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +8,7 @@ namespace API_CDI_NINO_JESUS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class ResponsablesController : ControllerBase
 {
     private readonly CdiNinoJesusContext _context;
@@ -45,9 +48,29 @@ public class ResponsablesController : ControllerBase
 
     // POST: api/Responsables
     [HttpPost]
-    public async Task<ActionResult<Responsable>> PostResponsable(Responsable responsable)
+    public async Task<ActionResult<Responsable>> PostResponsable(
+        ResponsableCreateDto dto)
     {
+        var responsable = new Responsable
+        {
+            Nombre = dto.Nombre,
+            Apellido = dto.Apellido,
+            Edad = dto.Edad,
+            Cedula = dto.Cedula,
+            Ocupacion = dto.Ocupacion,
+            Escolaridad = dto.Escolaridad,
+            DireccionActual = dto.DireccionActual,
+            TelefonoCasa = dto.TelefonoCasa,
+            Celular = dto.Celular,
+            LugarTrabajo = dto.LugarTrabajo,
+            TelefonoTrabajo = dto.TelefonoTrabajo,
+            HorarioTrabajo = dto.HorarioTrabajo,
+            Salario = dto.Salario,
+            EstadoCivil = dto.EstadoCivil
+        };
+
         _context.Responsables.Add(responsable);
+
         await _context.SaveChangesAsync();
 
         return CreatedAtAction(
@@ -61,20 +84,12 @@ public class ResponsablesController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> PutResponsable(
         int id,
-        Responsable responsable)
+        ResponsableCreateDto dto)
     {
-        if (id != responsable.IdResponsable)
-        {
-            return BadRequest(new
-            {
-                mensaje = "El ID de la URL no coincide con el ID del responsable."
-            });
-        }
+        var responsable = await _context.Responsables
+            .FirstOrDefaultAsync(r => r.IdResponsable == id);
 
-        var responsableExiste = await _context.Responsables
-            .AnyAsync(r => r.IdResponsable == id);
-
-        if (!responsableExiste)
+        if (responsable == null)
         {
             return NotFound(new
             {
@@ -82,19 +97,22 @@ public class ResponsablesController : ControllerBase
             });
         }
 
-        _context.Entry(responsable).State = EntityState.Modified;
+        responsable.Nombre = dto.Nombre;
+        responsable.Apellido = dto.Apellido;
+        responsable.Edad = dto.Edad;
+        responsable.Cedula = dto.Cedula;
+        responsable.Ocupacion = dto.Ocupacion;
+        responsable.Escolaridad = dto.Escolaridad;
+        responsable.DireccionActual = dto.DireccionActual;
+        responsable.TelefonoCasa = dto.TelefonoCasa;
+        responsable.Celular = dto.Celular;
+        responsable.LugarTrabajo = dto.LugarTrabajo;
+        responsable.TelefonoTrabajo = dto.TelefonoTrabajo;
+        responsable.HorarioTrabajo = dto.HorarioTrabajo;
+        responsable.Salario = dto.Salario;
+        responsable.EstadoCivil = dto.EstadoCivil;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return StatusCode(409, new
-            {
-                mensaje = "El responsable fue modificado por otro proceso."
-            });
-        }
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
@@ -104,7 +122,7 @@ public class ResponsablesController : ControllerBase
     public async Task<IActionResult> DeleteResponsable(int id)
     {
         var responsable = await _context.Responsables
-            .FindAsync(id);
+            .FirstOrDefaultAsync(r => r.IdResponsable == id);
 
         if (responsable == null)
         {
@@ -115,6 +133,7 @@ public class ResponsablesController : ControllerBase
         }
 
         _context.Responsables.Remove(responsable);
+
         await _context.SaveChangesAsync();
 
         return NoContent();

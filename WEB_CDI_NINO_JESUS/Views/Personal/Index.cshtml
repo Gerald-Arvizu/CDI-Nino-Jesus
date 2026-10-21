@@ -1,0 +1,86 @@
+@{
+    ViewData["Title"] = "Personal";
+}
+
+<div class="container mt-5">
+
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold">Gestión de Personal</h1>
+        <p class="lead">
+            Administración de solicitudes, empleados y contratos del CDI Niño Jesús.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Solicitudes de empleo -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="card-title">Solicitudes de empleo</h3>
+
+                    <p class="card-text">
+                        Registro y consulta de las solicitudes de empleo
+                        realizadas por los candidatos.
+                    </p>
+
+                    <a asp-controller="Personal"
+                       asp-action="Solicitudes"
+                       class="btn btn-primary">
+                        Solicitudes
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empleados -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="card-title">Empleados</h3>
+
+                    <p class="card-text">
+                        Gestión del personal que trabaja actualmente
+                        en el CDI.
+                    </p>
+
+                    <a asp-controller="Personal"
+                       asp-action="Empleados"
+                       class="btn btn-primary">
+                        Empleados
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contratos -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body text-center">
+                    <h3 class="card-title">Contratos</h3>
+
+                    <p class="card-text">
+                        Registro y consulta de los contratos
+                        de los empleados.
+                    </p>
+
+                    <a asp-controller="Personal"
+                       asp-action="Contratos"
+                       class="btn btn-primary">
+                        Contratos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="text-center mt-5">
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-secondary">
+            Volver al inicio
+        </a>
+    </div>
+
+</div>

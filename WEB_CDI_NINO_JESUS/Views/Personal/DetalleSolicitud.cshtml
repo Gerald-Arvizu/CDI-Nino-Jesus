@@ -1,0 +1,156 @@
+@model WEB_CDI_NINO_JESUS.Models.SolicitudEmpleoViewModel
+
+@{
+    ViewData["Title"] = "Detalle de solicitud";
+}
+
+<div class="container mt-4">
+
+    <h1 class="text-center mb-2">
+        Detalle de solicitud de empleo
+    </h1>
+
+    <p class="text-center text-muted mb-4">
+        Información registrada del solicitante.
+    </p>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h4 class="mb-0">
+                Datos de la solicitud
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>ID:</strong>
+                    <p>@Model.IdSolicitud</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Fecha de solicitud:</strong>
+                    <p>@Model.FechaSolicitud.ToString("dd/MM/yyyy")</p>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Nombres y apellidos:</strong>
+                    <p>@Model.NombresApellidos</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Lugar de nacimiento:</strong>
+                    <p>@Model.LugarNacimiento</p>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Fecha de nacimiento:</strong>
+
+                    <p>
+                        @if (Model.FechaNacimiento.HasValue)
+                        {
+                            @Model.FechaNacimiento.Value.ToString("dd/MM/yyyy")
+                        }
+                        else
+                        {
+                            <span>No registrado</span>
+                        }
+                    </p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Dirección:</strong>
+                    <p>@Model.Direccion</p>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Estado civil:</strong>
+                    <p>@Model.EstadoCivil</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Profesión / oficio:</strong>
+                    <p>@Model.ProfesionOficio</p>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Nombre del cónyuge:</strong>
+                    <p>@Model.NombreConyuge</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Ocupación del cónyuge:</strong>
+                    <p>@Model.OcupacionConyuge</p>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <strong>Lugar de trabajo del cónyuge:</strong>
+                    <p>@Model.LugarTrabajoConyuge</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Estado de la solicitud:</strong>
+
+                    <p>
+                        <span class="badge bg-warning text-dark">
+                            @Model.EstadoSolicitud
+                        </span>
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <strong>Observaciones:</strong>
+
+                <p>
+                    @if (!string.IsNullOrWhiteSpace(Model.Observaciones))
+                    {
+                        @Model.Observaciones
+                    }
+                    else
+                    {
+                        <span>No hay observaciones.</span>
+                    }
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer">
+
+            <a asp-action="Solicitudes"
+               class="btn btn-secondary">
+                Volver a solicitudes
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,11 +1,13 @@
 using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class MatriculasController : ControllerBase
 {
     private readonly CdiNinoJesusContext _context;

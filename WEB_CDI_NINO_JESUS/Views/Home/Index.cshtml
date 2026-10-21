@@ -1,0 +1,125 @@
+﻿@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="container mt-4">
+
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">CDI Niño Jesús</h1>
+        <p class="lead">
+            Sistema de Gestión Administrativa
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Niños -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h4 class="card-title">Niños</h4>
+                    <p class="card-text">
+                        Gestión de la información de los niños del CDI.
+                    </p>
+                    <a href="#" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Matrículas -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h4 class="card-title">Matrículas</h4>
+                    <p class="card-text">
+                        Registro y gestión de matrículas.
+                    </p>
+                    <a href="#" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Responsables -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h4 class="card-title">Responsables</h4>
+                    <p class="card-text">
+                        Gestión de padres, madres y responsables.
+                    </p>
+                    <a href="#" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salud -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h4 class="card-title">Salud</h4>
+                    <p class="card-text">
+                        Información médica y de salud de los niños.
+                    </p>
+                    <a href="#" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hábitos -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h4 class="card-title">Hábitos</h4>
+                    <p class="card-text">
+                        Registro de hábitos y comportamiento.
+                    </p>
+                    <a href="#" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventario -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h4 class="card-title">Inventario</h4>
+                    <p class="card-text">
+                        Gestión de productos y movimientos de inventario.
+                    </p>
+                    <a href="#" class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal -->
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <h4 class="card-title">Personal</h4>
+                    <p class="card-text">
+                        Gestión de solicitudes, empleados y contratos del CDI.
+                    </p>
+                    <a asp-controller="Personal"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Administrar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

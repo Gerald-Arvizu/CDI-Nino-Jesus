@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "WEB_CDI_NINO_JESUS/1.0.0": {
+        "runtime": {
+          "WEB_CDI_NINO_JESUS.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "WEB_CDI_NINO_JESUS/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

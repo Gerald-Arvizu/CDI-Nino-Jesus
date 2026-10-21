@@ -1,4 +1,5 @@
 using API_CDI_NINO_JESUS.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +7,7 @@ namespace API_CDI_NINO_JESUS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class CategoriaProductosController : ControllerBase
 {
     private readonly CdiNinoJesusContext _context;

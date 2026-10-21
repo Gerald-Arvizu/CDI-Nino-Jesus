@@ -1,18 +1,28 @@
 using API_CDI_NINO_JESUS.Data;
+using API_CDI_NINO_JESUS.Data.PersonalGenerado;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.Text;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Servicios de la API
+
+// ==========================================
+// SERVICIOS DE LA API
+// ==========================================
+
 builder.Services.AddEndpointsApiExplorer();
+
+
+// ==========================================
+// SWAGGER
+// ==========================================
 
 builder.Services.AddSwaggerGen(options =>
 {
-    // Configuración de autenticación JWT para Swagger
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -20,26 +30,62 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description = "Ingrese el token JWT obtenido mediante /api/Auth/login."
+        Description =
+            "Ingrese el token JWT obtenido mediante /api/Auth/login."
     });
 
-    // Requerir autenticación Bearer
     options.AddSecurityRequirement(document =>
         new OpenApiSecurityRequirement
         {
-            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+            [new OpenApiSecuritySchemeReference(
+                "Bearer",
+                document
+            )] = []
         });
 });
 
-builder.Services.AddControllers();
 
-// Conexión con PostgreSQL
+// ==========================================
+// CONTROLADORES
+// ==========================================
+
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler =
+            ReferenceHandler.IgnoreCycles;
+    });
+
+
+// ==========================================
+// CONTEXTO PRINCIPAL
+// ==========================================
+
 builder.Services.AddDbContext<CdiNinoJesusContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("ConexionPostgreSQL")
+        builder.Configuration.GetConnectionString(
+            "ConexionPostgreSQL"
+        )
     ));
 
-// Configuración JWT
+
+// ==========================================
+// CONTEXTO DE PERSONAL
+// ==========================================
+
+builder.Services.AddDbContext<CdiPersonalContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString(
+            "ConexionPostgreSQL"
+        )
+    ));
+
+
+// ==========================================
+// CONFIGURACIÓN JWT
+// ==========================================
+
 var jwtKey = builder.Configuration["Jwt:Key"];
 
 if (string.IsNullOrWhiteSpace(jwtKey))
@@ -49,46 +95,82 @@ if (string.IsNullOrWhiteSpace(jwtKey))
     );
 }
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuerSigningKey = true,
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey)
-            ),
+                IssuerSigningKey =
+                    new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(jwtKey)
+                    ),
 
-            ValidateIssuer = false,
-            ValidateAudience = false,
+                ValidateIssuer = false,
 
-            ValidateLifetime = true,
+                ValidateAudience = false,
 
-            ClockSkew = TimeSpan.Zero
-        };
+                ValidateLifetime = true,
+
+                ClockSkew = TimeSpan.Zero
+            };
     });
+
 
 builder.Services.AddAuthorization();
 
+
+// ==========================================
+// CONSTRUIR APLICACIÓN
+// ==========================================
+
 var app = builder.Build();
 
-// Configuración de Swagger
+
+// ==========================================
+// SWAGGER
+// ==========================================
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+
+// ==========================================
+// HTTPS
+// ==========================================
+
 app.UseHttpsRedirection();
 
-// Autenticación
+
+// ==========================================
+// AUTENTICACIÓN
+// ==========================================
+
 app.UseAuthentication();
 
-// Autorización
+
+// ==========================================
+// AUTORIZACIÓN
+// ==========================================
+
 app.UseAuthorization();
 
-// Controladores
+
+// ==========================================
+// CONTROLADORES
+// ==========================================
+
 app.MapControllers();
+
+
+// ==========================================
+// EJECUTAR
+// ==========================================
 
 app.Run();

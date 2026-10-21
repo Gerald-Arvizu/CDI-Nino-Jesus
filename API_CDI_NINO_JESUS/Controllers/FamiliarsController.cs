@@ -1,4 +1,6 @@
 using API_CDI_NINO_JESUS.Data;
+using API_CDI_NINO_JESUS.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +8,7 @@ namespace API_CDI_NINO_JESUS.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class FamiliarsController : ControllerBase
 {
     private readonly CdiNinoJesusContext _context;
@@ -45,9 +48,22 @@ public class FamiliarsController : ControllerBase
 
     // POST: api/Familiars
     [HttpPost]
-    public async Task<ActionResult<Familiar>> PostFamiliar(Familiar familiar)
+    public async Task<ActionResult<Familiar>> PostFamiliar(
+        FamiliarCreateDto dto)
     {
+        var familiar = new Familiar
+        {
+            Nombre = dto.Nombre,
+            Apellido = dto.Apellido,
+            Edad = dto.Edad,
+            Cedula = dto.Cedula,
+            Escolaridad = dto.Escolaridad,
+            Ocupacion = dto.Ocupacion,
+            LugarTrabajo = dto.LugarTrabajo
+        };
+
         _context.Familiars.Add(familiar);
+
         await _context.SaveChangesAsync();
 
         return CreatedAtAction(
@@ -61,37 +77,28 @@ public class FamiliarsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> PutFamiliar(
         int id,
-        Familiar familiar)
+        FamiliarCreateDto dto)
     {
-        if (id != familiar.IdFamiliar)
+        var familiar = await _context.Familiars
+            .FirstOrDefaultAsync(f => f.IdFamiliar == id);
+
+        if (familiar == null)
         {
-            return BadRequest(new
+            return NotFound(new
             {
-                mensaje = "El ID de la URL no coincide con el ID enviado."
+                mensaje = "Familiar no encontrado."
             });
         }
 
-        _context.Entry(familiar).State = EntityState.Modified;
+        familiar.Nombre = dto.Nombre;
+        familiar.Apellido = dto.Apellido;
+        familiar.Edad = dto.Edad;
+        familiar.Cedula = dto.Cedula;
+        familiar.Escolaridad = dto.Escolaridad;
+        familiar.Ocupacion = dto.Ocupacion;
+        familiar.LugarTrabajo = dto.LugarTrabajo;
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            var existe = await _context.Familiars
-                .AnyAsync(f => f.IdFamiliar == id);
-
-            if (!existe)
-            {
-                return NotFound(new
-                {
-                    mensaje = "Familiar no encontrado."
-                });
-            }
-
-            throw;
-        }
+        await _context.SaveChangesAsync();
 
         return NoContent();
     }
@@ -112,6 +119,7 @@ public class FamiliarsController : ControllerBase
         }
 
         _context.Familiars.Remove(familiar);
+
         await _context.SaveChangesAsync();
 
         return NoContent();

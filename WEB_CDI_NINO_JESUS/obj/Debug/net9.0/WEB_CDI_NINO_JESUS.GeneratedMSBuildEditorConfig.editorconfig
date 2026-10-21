@@ -1,0 +1,81 @@
+is_global = true
+build_property.TargetFramework = net9.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = WEB_CDI_NINO_JESUS
+build_property.RootNamespace = WEB_CDI_NINO_JESUS
+build_property.ProjectDir = C:\Users\Gerald\Desktop\MONOGRAFIA\CDI-Nino-Jesus\WEB_CDI_NINO_JESUS\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\Gerald\Desktop\MONOGRAFIA\CDI-Nino-Jesus\WEB_CDI_NINO_JESUS
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 9.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/Contratos.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcQ29udHJhdG9zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/DetalleSolicitud.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcRGV0YWxsZVNvbGljaXR1ZC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/EditarSolicitud.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcRWRpdGFyU29saWNpdHVkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/Empleados.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcRW1wbGVhZG9zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/NuevaSolicitud.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcTnVldmFTb2xpY2l0dWQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/Solicitudes.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcU29saWNpdHVkZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/VerSolicitud.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcVmVyU29saWNpdHVkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-671rgx83bm
