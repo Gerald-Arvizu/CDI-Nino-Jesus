@@ -1,0 +1,276 @@
+@model WEB_CDI_NINO_JESUS.Models.EmpleadoViewModel
+
+@{
+    ViewData["Title"] = "Ver empleado";
+}
+
+<div class="container mt-4">
+
+    <div class="text-center mb-4">
+
+        <h1 class="display-5 fw-bold">
+            Información del empleado
+        </h1>
+
+        <p class="lead">
+            Datos registrados del personal del CDI Niño Jesús.
+        </p>
+
+    </div>
+
+
+    <div class="mb-3">
+
+        <a asp-controller="Personal"
+           asp-action="Empleados"
+           class="btn btn-secondary">
+
+            Volver a empleados
+
+        </a>
+
+    </div>
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <h4 class="mb-0">
+                Datos del empleado
+            </h4>
+
+        </div>
+
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <!-- ========================================== -->
+                <!-- ID DEL EMPLEADO -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>ID del empleado:</strong>
+
+                    <p>
+                        @Model.IdEmpleado
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- SOLICITUD -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>ID de solicitud:</strong>
+
+                    <p>
+                        @(Model.IdSolicitud?.ToString()
+                            ?? "No asociada")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- NOMBRES -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Nombres:</strong>
+
+                    <p>
+                        @(Model.Nombres ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- APELLIDOS -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Apellidos:</strong>
+
+                    <p>
+                        @(Model.Apellidos ?? "No registrados")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- CÉDULA -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Cédula:</strong>
+
+                    <p>
+                        @(Model.Cedula ?? "No registrada")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- FECHA DE NACIMIENTO -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Fecha de nacimiento:</strong>
+
+                    <p>
+                        @(Model.FechaNacimiento?.ToString("dd/MM/yyyy")
+                            ?? "No registrada")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- TELÉFONO -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Teléfono:</strong>
+
+                    <p>
+                        @(Model.Telefono ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- CORREO -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Correo electrónico:</strong>
+
+                    <p>
+                        @(Model.Correo ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- DIRECCIÓN -->
+                <!-- ========================================== -->
+
+                <div class="col-12 mb-3">
+
+                    <strong>Dirección:</strong>
+
+                    <p>
+                        @(Model.Direccion ?? "No registrada")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- CARGO -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Cargo:</strong>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(Model.NombreCargo)
+                            ? "No especificado"
+                            : Model.NombreCargo)
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- FECHA DE INGRESO -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Fecha de ingreso:</strong>
+
+                    <p>
+                        @(Model.FechaIngreso?.ToString("dd/MM/yyyy")
+                            ?? "No registrada")
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- ESTADO -->
+                <!-- ========================================== -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Estado:</strong>
+
+                    <p>
+
+                        @if (Model.Estado == "Activo")
+                        {
+                            <span class="badge bg-success">
+                                Activo
+                            </span>
+                        }
+                        else if (Model.Estado == "Baja")
+                        {
+                            <span class="badge bg-danger">
+                                Dado de baja
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                @(Model.Estado ?? "No registrado")
+                            </span>
+                        }
+
+                    </p>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- OBSERVACIONES -->
+                <!-- ========================================== -->
+
+                <div class="col-12 mb-3">
+
+                    <strong>Observaciones:</strong>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(Model.Observaciones)
+                            ? "Sin observaciones"
+                            : Model.Observaciones)
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -76,6 +76,45 @@
                 </div>
 
 
+                <!-- CÉDULA -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Cédula:</strong>
+
+                    <p>
+                        @(Model.Cedula ?? "No registrada")
+                    </p>
+
+                </div>
+
+
+                <!-- TELÉFONO -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Teléfono:</strong>
+
+                    <p>
+                        @(Model.Telefono ?? "No registrado")
+                    </p>
+
+                </div>
+
+
+                <!-- CORREO -->
+
+                <div class="col-md-6 mb-3">
+
+                    <strong>Correo electrónico:</strong>
+
+                    <p>
+                        @(Model.Correo ?? "No registrado")
+                    </p>
+
+                </div>
+
+
                 <div class="col-md-6 mb-3">
 
                     <strong>Lugar de nacimiento:</strong>
@@ -170,9 +209,20 @@
                     <strong>Estado de la solicitud:</strong>
 
                     <p>
-                        <span class="badge bg-warning text-dark">
-                            @Model.EstadoSolicitud
-                        </span>
+
+                        @if (Model.EstadoSolicitud == "Aprobada")
+                        {
+                            <span class="badge bg-success">
+                                @Model.EstadoSolicitud
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark">
+                                @Model.EstadoSolicitud
+                            </span>
+                        }
+
                     </p>
 
                 </div>

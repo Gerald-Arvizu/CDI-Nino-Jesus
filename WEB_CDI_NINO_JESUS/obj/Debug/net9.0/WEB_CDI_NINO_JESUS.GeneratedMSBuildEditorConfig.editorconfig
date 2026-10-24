@@ -36,6 +36,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcRGV0YWxsZVNvbGljaXR1ZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/EditarEmpleado.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcRWRpdGFyRW1wbGVhZG8uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/EditarSolicitud.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcRWRpdGFyU29saWNpdHVkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -52,8 +56,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcTnVldmFTb2xpY2l0dWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/NuevoContrato.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcTnVldm9Db250cmF0by5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/NuevoEmpleado.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcTnVldm9FbXBsZWFkby5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/Solicitudes.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcU29saWNpdHVkZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/VerEmpleado.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUGVyc29uYWxcVmVyRW1wbGVhZG8uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/Gerald/Desktop/MONOGRAFIA/CDI-Nino-Jesus/WEB_CDI_NINO_JESUS/Views/Personal/VerSolicitud.cshtml]

@@ -16,6 +16,15 @@ namespace WEB_CDI_NINO_JESUS.Models
 
         public string? Direccion { get; set; }
 
+        // ==========================================
+        // DATOS DE CONTACTO
+        // ==========================================
+        public string? Cedula { get; set; }
+
+        public string? Telefono { get; set; }
+
+        public string? Correo { get; set; }
+
         public string? EstadoCivil { get; set; }
 
         public string? ProfesionOficio { get; set; }

@@ -1,0 +1,475 @@
+@model WEB_CDI_NINO_JESUS.Models.NuevaEmpleadoViewModel
+
+@{
+    ViewData["Title"] = "Nuevo empleado";
+}
+
+<div class="container mt-4">
+
+    <div class="text-center mb-4">
+        <h1 class="display-5 fw-bold">
+            Nuevo empleado
+        </h1>
+
+        <p class="lead">
+            Registro de personal del CDI Niño Jesús.
+        </p>
+    </div>
+
+    <div class="mb-3">
+        <a asp-controller="Personal"
+           asp-action="Empleados"
+           class="btn btn-secondary">
+            Volver a empleados
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h4 class="mb-4">
+                Datos del empleado
+            </h4>
+
+            <form asp-controller="Personal"
+                  asp-action="NuevoEmpleado"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- SOLICITUD DE EMPLEO -->
+                <!-- ========================================== -->
+
+                <div class="mb-4">
+
+                    <label asp-for="IdSolicitud"
+                           class="form-label">
+                        Solicitud de empleo aprobada
+                    </label>
+
+                    <select asp-for="IdSolicitud"
+                            id="IdSolicitud"
+                            class="form-select">
+
+                        <option value="">
+                            -- Seleccione una solicitud --
+                        </option>
+
+                        @foreach (var solicitud in Model.Solicitudes)
+                        {
+                            <option value="@solicitud.IdSolicitud">
+                                @solicitud.NombresApellidos
+                                -
+                                @solicitud.IdCargo
+                            </option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="IdSolicitud"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- DATOS PERSONALES -->
+                <!-- ========================================== -->
+
+                <h5 class="mt-4 mb-3">
+                    Datos personales
+                </h5>
+
+
+                <!-- Nombres y apellidos -->
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Nombres"
+                               class="form-label">
+                            Nombres
+                        </label>
+
+                        <input asp-for="Nombres"
+                               id="Nombres"
+                               class="form-control"
+                               placeholder="Nombres" />
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Apellidos"
+                               class="form-label">
+                            Apellidos
+                        </label>
+
+                        <input asp-for="Apellidos"
+                               id="Apellidos"
+                               class="form-control"
+                               placeholder="Apellidos" />
+
+                    </div>
+
+                </div>
+
+
+                <!-- Cédula, teléfono y correo -->
+
+                <div class="row mb-3">
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Cedula"
+                               class="form-label">
+                            Cédula
+                        </label>
+
+                        <input asp-for="Cedula"
+                               id="Cedula"
+                               class="form-control"
+                               placeholder="Número de cédula" />
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Telefono"
+                               class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input asp-for="Telefono"
+                               id="Telefono"
+                               class="form-control"
+                               placeholder="Número de teléfono" />
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Correo"
+                               class="form-label">
+                            Correo electrónico
+                        </label>
+
+                        <input asp-for="Correo"
+                               id="Correo"
+                               type="email"
+                               class="form-control"
+                               placeholder="correo@ejemplo.com" />
+
+                    </div>
+
+                </div>
+
+
+                <!-- Fecha de nacimiento -->
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="FechaNacimiento"
+                               class="form-label">
+                            Fecha de nacimiento
+                        </label>
+
+                        <input asp-for="FechaNacimiento"
+                               id="FechaNacimiento"
+                               type="date"
+                               class="form-control" />
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label asp-for="IdCargo"
+                               class="form-label">
+                            Cargo
+                        </label>
+
+                        <select asp-for="IdCargo"
+                                id="IdCargo"
+                                class="form-select">
+
+                            <option value="">
+                                -- Seleccione un cargo --
+                            </option>
+
+                            @foreach (var cargo in Model.Cargos)
+                            {
+                                <option value="@cargo.IdCargo">
+                                    @cargo.NombreCargo
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Dirección -->
+
+                <div class="mb-3">
+
+                    <label asp-for="Direccion"
+                           class="form-label">
+                        Dirección
+                    </label>
+
+                    <textarea asp-for="Direccion"
+                              id="Direccion"
+                              class="form-control"
+                              rows="2"
+                              placeholder="Dirección actual"></textarea>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- DATOS LABORALES -->
+                <!-- ========================================== -->
+
+                <h5 class="mt-4 mb-3">
+                    Datos laborales
+                </h5>
+
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="FechaIngreso"
+                               class="form-label">
+                            Fecha de ingreso
+                        </label>
+
+                        <input asp-for="FechaIngreso"
+                               type="date"
+                               class="form-control" />
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Estado"
+                               class="form-label">
+                            Estado
+                        </label>
+
+                        <select asp-for="Estado"
+                                class="form-select">
+
+                            <option value="Activo">
+                                Activo
+                            </option>
+
+                            <option value="Inactivo">
+                                Inactivo
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Observaciones -->
+
+                <div class="mb-4">
+
+                    <label asp-for="Observaciones"
+                           class="form-label">
+                        Observaciones
+                    </label>
+
+                    <textarea asp-for="Observaciones"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Observaciones adicionales"></textarea>
+
+                </div>
+
+
+                <!-- Botones -->
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Guardar empleado
+                    </button>
+
+                    <a asp-controller="Personal"
+                       asp-action="Empleados"
+                       class="btn btn-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        // ==========================================
+        // SOLICITUDES DISPONIBLES
+        // ==========================================
+
+        const solicitudes =
+            @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                    Model.Solicitudes
+                )
+            );
+
+
+        // ==========================================
+        // SELECCIONAR SOLICITUD
+        // ==========================================
+
+        document
+            .getElementById("IdSolicitud")
+            .addEventListener("change", function () {
+
+                const id =
+                    parseInt(this.value);
+
+
+                if (!id) {
+                    return;
+                }
+
+
+                const solicitud =
+                    solicitudes.find(
+                        s => s.IdSolicitud === id
+                    );
+
+
+                if (!solicitud) {
+                    return;
+                }
+
+
+                // ==========================================
+                // NOMBRES Y APELLIDOS
+                // ==========================================
+
+                const nombreCompleto =
+                    solicitud.NombresApellidos || "";
+
+
+                const partes =
+                    nombreCompleto.trim().split(/\s+/);
+
+
+                if (partes.length >= 2) {
+
+                    document.getElementById("Nombres").value =
+                        partes.slice(0, Math.ceil(partes.length / 2)).join(" ");
+
+                    document.getElementById("Apellidos").value =
+                        partes.slice(Math.ceil(partes.length / 2)).join(" ");
+
+                }
+                else {
+
+                    document.getElementById("Nombres").value =
+                        nombreCompleto;
+
+                    document.getElementById("Apellidos").value =
+                        "";
+
+                }
+
+
+                // ==========================================
+                // CÉDULA
+                // ==========================================
+
+                document.getElementById("Cedula").value =
+                    solicitud.Cedula || "";
+
+
+                // ==========================================
+                // TELÉFONO
+                // ==========================================
+
+                document.getElementById("Telefono").value =
+                    solicitud.Telefono || "";
+
+
+                // ==========================================
+                // CORREO
+                // ==========================================
+
+                document.getElementById("Correo").value =
+                    solicitud.Correo || "";
+
+
+                // ==========================================
+                // FECHA DE NACIMIENTO
+                // ==========================================
+
+                if (solicitud.FechaNacimiento) {
+
+                    document.getElementById("FechaNacimiento").value =
+                        solicitud.FechaNacimiento.substring(0, 10);
+
+                }
+                else {
+
+                    document.getElementById("FechaNacimiento").value =
+                        "";
+
+                }
+
+
+                // ==========================================
+                // DIRECCIÓN
+                // ==========================================
+
+                document.getElementById("Direccion").value =
+                    solicitud.Direccion || "";
+
+
+                // ==========================================
+                // CARGO
+                // ==========================================
+
+                document.getElementById("IdCargo").value =
+                    solicitud.IdCargo;
+
+            });
+
+    </script>
+}

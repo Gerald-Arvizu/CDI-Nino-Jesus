@@ -19,6 +19,10 @@
     </div>
 
 
+    <!-- ========================================== -->
+    <!-- VOLVER A PERSONAL -->
+    <!-- ========================================== -->
+
     <div class="mb-3">
 
         <a asp-controller="Personal"
@@ -34,104 +38,413 @@
 
         <div class="card-body">
 
+
+            <!-- ========================================== -->
+            <!-- ENCABEZADO -->
+            <!-- ========================================== -->
+
             <div class="d-flex justify-content-between align-items-center mb-3">
 
                 <h4 class="mb-0">
                     Solicitudes registradas
                 </h4>
 
-  <a asp-controller="Personal"
-   asp-action="NuevaSolicitud"
-   class="btn btn-primary">
-    Nueva solicitud
-</a>
+                <a asp-controller="Personal"
+                   asp-action="NuevaSolicitud"
+                   class="btn btn-primary">
+                    Nueva solicitud
+                </a>
 
             </div>
 
+
+            <!-- ========================================== -->
+            <!-- FILTROS -->
+            <!-- ========================================== -->
+
+            <form asp-controller="Personal"
+                  asp-action="Solicitudes"
+                  method="get">
+
+                <div class="row mb-4">
+
+
+                    <!-- ========================================== -->
+                    <!-- FILTRO POR ESTADO -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="filtro"
+                               class="form-label fw-bold">
+                            Estado de la solicitud
+                        </label>
+
+                        <select name="filtro"
+                                id="filtro"
+                                class="form-select">
+
+                            @if (ViewBag.Filtro == "Todas")
+                            {
+                                <option value="Todas" selected>
+                                    Todas
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Todas">
+                                    Todas
+                                </option>
+                            }
+
+
+                            @if (ViewBag.Filtro == "Pendientes")
+                            {
+                                <option value="Pendientes" selected>
+                                    Pendientes
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Pendientes">
+                                    Pendientes
+                                </option>
+                            }
+
+
+                            @if (ViewBag.Filtro == "Aprobadas")
+                            {
+                                <option value="Aprobadas" selected>
+                                    Aprobadas
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Aprobadas">
+                                    Aprobadas
+                                </option>
+                            }
+
+
+                            @if (ViewBag.Filtro == "Rechazadas")
+                            {
+                                <option value="Rechazadas" selected>
+                                    Rechazadas
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="Rechazadas">
+                                    Rechazadas
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- FILTRO POR CARGO -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="cargo"
+                               class="form-label fw-bold">
+                            Filtrar por cargo
+                        </label>
+
+                        <select name="cargo"
+                                id="cargo"
+                                class="form-select">
+
+                            @if (ViewBag.CargoSeleccionado == null)
+                            {
+                                <option value="" selected>
+                                    Todos los cargos
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="">
+                                    Todos los cargos
+                                </option>
+                            }
+
+
+                            @foreach (
+                                var cargoItem in
+                                (ViewBag.Cargos as List<WEB_CDI_NINO_JESUS.Models.CargoViewModel>)
+                                ?? new List<WEB_CDI_NINO_JESUS.Models.CargoViewModel>()
+                            )
+                            {
+
+                                @if (ViewBag.CargoSeleccionado != null &&
+                                     (int)ViewBag.CargoSeleccionado == cargoItem.IdCargo)
+                                {
+                                    <option value="@cargoItem.IdCargo"
+                                            selected>
+                                        @cargoItem.NombreCargo
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@cargoItem.IdCargo">
+                                        @cargoItem.NombreCargo
+                                    </option>
+                                }
+
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- FECHA DESDE -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="fechaDesde"
+                               class="form-label fw-bold">
+                            Fecha desde
+                        </label>
+
+                        <input type="date"
+                               name="fechaDesde"
+                               id="fechaDesde"
+                               class="form-control"
+                               value="@ViewBag.FechaDesde" />
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- FECHA HASTA -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="fechaHasta"
+                               class="form-label fw-bold">
+                            Fecha hasta
+                        </label>
+
+                        <input type="date"
+                               name="fechaHasta"
+                               id="fechaHasta"
+                               class="form-control"
+                               value="@ViewBag.FechaHasta" />
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- BOTONES -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-8 mb-3 d-flex align-items-end gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Filtrar
+                        </button>
+
+
+                        <a asp-controller="Personal"
+                           asp-action="Solicitudes"
+                           class="btn btn-secondary">
+                            Limpiar filtros
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            <!-- ========================================== -->
+            <!-- SIN RESULTADOS -->
+            <!-- ========================================== -->
 
             @if (Model == null || Model.Count == 0)
             {
                 <div class="alert alert-info">
 
-                    No hay solicitudes de empleo registradas.
+                    No hay solicitudes de empleo que coincidan
+                    con los filtros seleccionados.
 
                 </div>
             }
             else
             {
+
+                <!-- ========================================== -->
+                <!-- TABLA -->
+                <!-- ========================================== -->
+
                 <div class="table-responsive">
 
                     <table class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Fecha</th>
-                            <th>Nombres y apellidos</th>
-                            <th>Profesión / oficio</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
 
-                    <tbody>
-                        @foreach (var solicitud in Model)
-                        {
+                        <thead>
+
                             <tr>
-                                <td>@solicitud.IdSolicitud</td>
 
-                                <td>
-                                    @solicitud.FechaSolicitud.ToString("dd/MM/yyyy")
-                                </td>
+                                <th>
+                                    ID
+                                </th>
 
-                                <td>
-                                    @solicitud.NombresApellidos
-                                </td>
+                                <th>
+                                    Fecha
+                                </th>
 
-                                <td>
-                                    @solicitud.ProfesionOficio
-                                </td>
+                                <th>
+                                    Nombres y apellidos
+                                </th>
 
-                                <td>
-                                    @solicitud.EstadoSolicitud
-                                </td>
+                                <th>
+                                    Profesión / oficio
+                                </th>
 
-                              <td>
-                                <a asp-controller="Personal"
-                                asp-action="VerSolicitud"
-                                asp-route-id="@solicitud.IdSolicitud"
-                                class="btn btn-primary btn-sm">
-                                    Ver
-                                </a>
+                                <th>
+                                    Estado
+                                </th>
 
-                                <a asp-controller="Personal"
-                                asp-action="EditarSolicitud"
-                                asp-route-id="@solicitud.IdSolicitud"
-                                class="btn btn-warning btn-sm">
-                                    Editar
-                                </a>
+                                <th>
+                                    Acciones
+                                </th>
 
-                                <form asp-controller="Personal"
-                                    asp-action="EliminarSolicitud"
-                                    asp-route-id="@solicitud.IdSolicitud"
-                                    method="post"
-                                    class="d-inline"
-                                    onsubmit="return confirm('¿Está seguro de que desea eliminar esta solicitud?');">
-
-                                    @Html.AntiForgeryToken()
-
-                                    <button type="submit"
-                                            class="btn btn-danger btn-sm">
-                                        Eliminar
-                                    </button>
-
-                                </form>
-                            </td>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            @foreach (var solicitud in Model)
+                            {
+                                <tr>
+
+                                    <!-- ID -->
+
+                                    <td>
+                                        @solicitud.IdSolicitud
+                                    </td>
+
+
+                                    <!-- FECHA -->
+
+                                    <td>
+                                        @solicitud.FechaSolicitud.ToString("dd/MM/yyyy")
+                                    </td>
+
+
+                                    <!-- NOMBRES -->
+
+                                    <td>
+                                        @solicitud.NombresApellidos
+                                    </td>
+
+
+                                    <!-- PROFESIÓN -->
+
+                                    <td>
+                                        @solicitud.ProfesionOficio
+                                    </td>
+
+
+                                    <!-- ESTADO -->
+
+                                    <td>
+
+                                        @if (solicitud.EstadoSolicitud == "Pendiente")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                Pendiente
+                                            </span>
+                                        }
+                                        else if (solicitud.EstadoSolicitud == "Aprobada")
+                                        {
+                                            <span class="badge bg-success">
+                                                Aprobada
+                                            </span>
+                                        }
+                                        else if (solicitud.EstadoSolicitud == "Rechazada")
+                                        {
+                                            <span class="badge bg-danger">
+                                                Rechazada
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @solicitud.EstadoSolicitud
+                                            </span>
+                                        }
+
+                                    </td>
+
+
+                                    <!-- ========================================== -->
+                                    <!-- ACCIONES -->
+                                    <!-- ========================================== -->
+
+                                    <td>
+
+                                        <!-- VER -->
+
+                                        <a asp-controller="Personal"
+                                           asp-action="VerSolicitud"
+                                           asp-route-id="@solicitud.IdSolicitud"
+                                           class="btn btn-primary btn-sm">
+                                            Ver
+                                        </a>
+
+
+                                        <!-- EDITAR -->
+
+                                        <a asp-controller="Personal"
+                                           asp-action="EditarSolicitud"
+                                           asp-route-id="@solicitud.IdSolicitud"
+                                           class="btn btn-warning btn-sm">
+                                            Editar
+                                        </a>
+
+
+                                        <!-- ELIMINAR -->
+
+                                        <form asp-controller="Personal"
+                                              asp-action="EliminarSolicitud"
+                                              asp-route-id="@solicitud.IdSolicitud"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('¿Está seguro de que desea eliminar esta solicitud?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Eliminar
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
 
                 </div>
+
             }
 
         </div>

@@ -110,6 +110,12 @@ namespace API_CDI_NINO_JESUS.Controllers
 
                 Direccion = request.Direccion,
 
+                Cedula = request.Cedula,
+
+                Telefono = request.Telefono,
+
+                Correo = request.Correo,
+
                 EstadoCivil = request.EstadoCivil,
 
                 ProfesionOficio = request.ProfesionOficio,
@@ -196,6 +202,15 @@ namespace API_CDI_NINO_JESUS.Controllers
 
             solicitud.Direccion =
                 request.Direccion;
+
+                solicitud.Cedula =
+                request.Cedula;
+
+            solicitud.Telefono =
+                request.Telefono;
+
+            solicitud.Correo =
+                request.Correo;
 
             solicitud.EstadoCivil =
                 request.EstadoCivil;

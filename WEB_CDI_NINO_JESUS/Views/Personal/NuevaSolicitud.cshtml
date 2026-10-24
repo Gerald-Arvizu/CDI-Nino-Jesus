@@ -115,6 +115,54 @@
                 </div>
 
 
+                <!-- Cédula, teléfono y correo -->
+                <div class="row mb-3">
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Cedula"
+                               class="form-label">
+                            Cédula
+                        </label>
+
+                        <input asp-for="Cedula"
+                               class="form-control"
+                               placeholder="Número de cédula" />
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Telefono"
+                               class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input asp-for="Telefono"
+                               class="form-control"
+                               placeholder="Número de teléfono" />
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Correo"
+                               class="form-label">
+                            Correo electrónico
+                        </label>
+
+                        <input asp-for="Correo"
+                               type="email"
+                               class="form-control"
+                               placeholder="correo@ejemplo.com" />
+
+                    </div>
+
+                </div>
+
+
                 <!-- Lugar y fecha de nacimiento -->
                 <div class="row mb-3">
 
@@ -159,8 +207,7 @@
                     <textarea asp-for="Direccion"
                               class="form-control"
                               rows="2"
-                              placeholder="Dirección actual">
-                    </textarea>
+                              placeholder="Dirección actual"></textarea>
 
                 </div>
 
@@ -282,8 +329,7 @@
                     <textarea asp-for="Observaciones"
                               class="form-control"
                               rows="3"
-                              placeholder="Observaciones adicionales">
-                    </textarea>
+                              placeholder="Observaciones adicionales"></textarea>
 
                 </div>
 

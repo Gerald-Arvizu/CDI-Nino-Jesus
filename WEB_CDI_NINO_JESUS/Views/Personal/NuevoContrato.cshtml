@@ -1,0 +1,418 @@
+@using WEB_CDI_NINO_JESUS.Models
+
+@{
+    ViewData["Title"] = "Nuevo contrato";
+
+    var empleados =
+        ViewBag.Empleados as List<EmpleadoViewModel>
+        ?? new List<EmpleadoViewModel>();
+
+    var cargos =
+        ViewBag.Cargos as List<CargoViewModel>
+        ?? new List<CargoViewModel>();
+}
+
+<div class="container mt-4">
+
+    <!-- ========================================== -->
+    <!-- ENCABEZADO -->
+    <!-- ========================================== -->
+
+    <div class="text-center mb-4">
+
+        <h1 class="display-5 fw-bold">
+            Nuevo contrato
+        </h1>
+
+        <p class="lead">
+            Registro de un nuevo contrato para el personal del CDI Niño Jesús.
+        </p>
+
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- VOLVER -->
+    <!-- ========================================== -->
+
+    <div class="mb-3">
+
+        <a asp-controller="Personal"
+           asp-action="Contratos"
+           class="btn btn-secondary">
+            Volver a Contratos
+        </a>
+
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- FORMULARIO -->
+    <!-- ========================================== -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <form asp-controller="Personal"
+                  asp-action="NuevoContrato"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- ========================================== -->
+                <!-- DATOS DEL PERSONAL -->
+                <!-- ========================================== -->
+
+                <h4 class="mb-3">
+                    Datos del contrato
+                </h4>
+
+
+                <div class="row">
+
+
+                    <!-- EMPLEADO -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label for="IdEmpleado"
+                               class="form-label fw-bold">
+                            Empleado
+                        </label>
+
+                        <select name="IdEmpleado"
+                                id="IdEmpleado"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Seleccione un empleado
+                            </option>
+
+                            @foreach (var empleado in empleados)
+                            {
+                                <option value="@empleado.IdEmpleado">
+
+                                    @empleado.Nombres @empleado.Apellidos
+
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CARGO -->
+
+                    <div class="col-md-6 mb-3">
+
+                        <label for="IdCargo"
+                               class="form-label fw-bold">
+                            Cargo
+                        </label>
+
+                        <select name="IdCargo"
+                                id="IdCargo"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Seleccione un cargo
+                            </option>
+
+                            @foreach (var cargo in cargos)
+                            {
+                                <option value="@cargo.IdCargo">
+
+                                    @cargo.NombreCargo
+
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- FECHA DE INICIO -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="FechaInicio"
+                               class="form-label fw-bold">
+                            Fecha de inicio
+                        </label>
+
+                        <input type="date"
+                               name="FechaInicio"
+                               id="FechaInicio"
+                               class="form-control"
+                               required />
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- FECHA DE FINALIZACIÓN -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="FechaFin"
+                               class="form-label fw-bold">
+                            Fecha de finalización
+                        </label>
+
+                        <input type="date"
+                               name="FechaFin"
+                               id="FechaFin"
+                               class="form-control" />
+
+                        <small class="text-muted">
+                            Dejar vacío si el contrato es indefinido.
+                        </small>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- PERÍODO DE PRUEBA -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="PeriodoPruebaMeses"
+                               class="form-label fw-bold">
+                            Período de prueba
+                        </label>
+
+                        <select name="PeriodoPruebaMeses"
+                                id="PeriodoPruebaMeses"
+                                class="form-select">
+
+                            <option value="">
+                                Sin especificar
+                            </option>
+
+                            <option value="1">
+                                1 mes
+                            </option>
+
+                            <option value="2">
+                                2 meses
+                            </option>
+
+                            <option value="3">
+                                3 meses
+                            </option>
+
+                            <option value="6">
+                                6 meses
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- SALARIO -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="Salario"
+                               class="form-label fw-bold">
+                            Salario
+                        </label>
+
+                        <input type="number"
+                               name="Salario"
+                               id="Salario"
+                               class="form-control"
+                               step="0.01"
+                               min="0"
+                               placeholder="Ej. 10000.00" />
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- TIPO DE CONTRATO -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="TipoContrato"
+                               class="form-label fw-bold">
+                            Tipo de contrato
+                        </label>
+
+                        <select name="TipoContrato"
+                                id="TipoContrato"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Seleccione
+                            </option>
+
+                            <option value="Indefinido">
+                                Indefinido
+                            </option>
+
+                            <option value="Temporal">
+                                Temporal
+                            </option>
+
+                            <option value="Por servicios">
+                                Por servicios
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- JORNADA -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="Jornada"
+                               class="form-label fw-bold">
+                            Jornada
+                        </label>
+
+                        <select name="Jornada"
+                                id="Jornada"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                Seleccione
+                            </option>
+
+                            <option value="Tiempo completo">
+                                Tiempo completo
+                            </option>
+
+                            <option value="Medio tiempo">
+                                Medio tiempo
+                            </option>
+
+                            <option value="Por horas">
+                                Por horas
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- ESTADO -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="Estado"
+                               class="form-label fw-bold">
+                            Estado
+                        </label>
+
+                        <select name="Estado"
+                                id="Estado"
+                                class="form-select"
+                                required>
+
+                            <option value="Activo" selected>
+                                Activo
+                            </option>
+
+                            <option value="Finalizado">
+                                Finalizado
+                            </option>
+
+                            <option value="Suspendido">
+                                Suspendido
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- FECHA DE FIRMA -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-4 mb-3">
+
+                        <label for="FechaFirma"
+                               class="form-label fw-bold">
+                            Fecha de firma
+                        </label>
+
+                        <input type="date"
+                               name="FechaFirma"
+                               id="FechaFirma"
+                               class="form-control" />
+
+                    </div>
+
+
+                    <!-- ========================================== -->
+                    <!-- OBSERVACIONES -->
+                    <!-- ========================================== -->
+
+                    <div class="col-md-12 mb-3">
+
+                        <label for="Observaciones"
+                               class="form-label fw-bold">
+                            Observaciones
+                        </label>
+
+                        <textarea name="Observaciones"
+                                  id="Observaciones"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Escriba alguna observación relacionada con el contrato..."></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- BOTONES -->
+                <!-- ========================================== -->
+
+                <div class="mt-3">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Guardar contrato
+                    </button>
+
+                    <a asp-controller="Personal"
+                       asp-action="Contratos"
+                       class="btn btn-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

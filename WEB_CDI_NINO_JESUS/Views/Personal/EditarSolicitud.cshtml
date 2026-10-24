@@ -1,232 +1,452 @@
-using API_CDI_NINO_JESUS.Data.PersonalGenerado;
-using API_CDI_NINO_JESUS.Models;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+@model WEB_CDI_NINO_JESUS.Models.NuevaSolicitudViewModel
 
-namespace API_CDI_NINO_JESUS.Controllers
-{
-    [ApiController]
-    [Route("api/[controller]")]
-    public class SolicitudesEmpleoController : ControllerBase
-    {
-        private readonly CdiPersonalContext _context;
+@{
+    ViewData["Title"] = "Editar solicitud de empleo";
+}
 
-        public SolicitudesEmpleoController(CdiPersonalContext context)
-        {
-            _context = context;
-        }
+<div class="container mt-4">
 
+    <div class="text-center mb-4">
 
-        // ==========================================
-        // GET: api/SolicitudesEmpleo
-        // ==========================================
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<SolicitudEmpleo>>> GetSolicitudes()
-        {
-            var solicitudes = await _context.SolicitudEmpleos
-                .Include(s => s.IdCargoNavigation)
-                .ToListAsync();
+        <h1 class="display-5 fw-bold">
+            Editar solicitud de empleo
+        </h1>
 
-            return Ok(solicitudes);
-        }
+        <p class="lead">
+            Modifique los datos de la solicitud de empleo.
+        </p>
 
+    </div>
 
-        // ==========================================
-        // GET: api/SolicitudesEmpleo/5
-        // ==========================================
-        [HttpGet("{id}")]
-        public async Task<ActionResult<SolicitudEmpleo>> GetSolicitud(int id)
-        {
-            var solicitud = await _context.SolicitudEmpleos
-                .Include(s => s.IdCargoNavigation)
-                .FirstOrDefaultAsync(s => s.IdSolicitud == id);
+    <div class="mb-3">
 
-            if (solicitud == null)
+        <a asp-controller="Personal"
+           asp-action="Solicitudes"
+           class="btn btn-secondary">
+            Volver a solicitudes
+        </a>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h4 class="mb-4">
+                Datos del solicitante
+            </h4>
+
+            @if (!ViewData.ModelState.IsValid)
             {
-                return NotFound();
+                <div asp-validation-summary="All"
+                     class="alert alert-danger">
+                </div>
             }
 
-            return Ok(solicitud);
-        }
+            <form asp-controller="Personal"
+                  asp-action="EditarSolicitud"
+                  asp-route-id="@ViewBag.IdSolicitud"
+                  method="post">
+
+                <!-- ========================================== -->
+                <!-- FECHA Y CARGO -->
+                <!-- ========================================== -->
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="FechaSolicitud"
+                               class="form-label">
+                            Fecha de solicitud
+                        </label>
+
+                        <input asp-for="FechaSolicitud"
+                               class="form-control"
+                               type="date" />
+
+                        <span asp-validation-for="FechaSolicitud"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="IdCargo"
+                               class="form-label">
+                            Cargo al que aplica
+                        </label>
+
+                        <select asp-for="IdCargo"
+                                class="form-select">
+
+                            <option value="">
+                                -- Seleccione un cargo --
+                            </option>
+
+                            @foreach (var cargo in Model.Cargos)
+                            {
+                                <option value="@cargo.IdCargo">
+                                    @cargo.NombreCargo
+                                </option>
+                            }
+
+                        </select>
+
+                        <span asp-validation-for="IdCargo"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
 
 
-        // ==========================================
-        // GET: api/SolicitudesEmpleo/cargos
-        // ==========================================
-        [HttpGet("cargos")]
-        public async Task<ActionResult> GetCargos()
-        {
-            var cargos = await _context.Cargos
-                .Where(c => c.Activo)
-                .Select(c => new
-                {
-                    c.IdCargo,
-                    c.NombreCargo,
-                    c.Descripcion
-                })
-                .ToListAsync();
+                <!-- ========================================== -->
+                <!-- NOMBRES -->
+                <!-- ========================================== -->
 
-            return Ok(cargos);
-        }
+                <div class="mb-3">
 
+                    <label asp-for="NombresApellidos"
+                           class="form-label">
+                        Nombres y apellidos
+                    </label>
 
-        // ==========================================
-        // POST: api/SolicitudesEmpleo
-        // ==========================================
-        [HttpPost]
-        public async Task<ActionResult> CrearSolicitud(
-            SolicitudEmpleoRequest request)
-        {
-            // Verificar que el cargo exista
-            var cargoExiste = await _context.Cargos
-                .AnyAsync(c => c.IdCargo == request.IdCargo);
+                    <input asp-for="NombresApellidos"
+                           class="form-control"
+                           placeholder="Nombres y apellidos" />
 
-            if (!cargoExiste)
-            {
-                return BadRequest(new
-                {
-                    mensaje = "El cargo seleccionado no existe."
-                });
-            }
+                    <span asp-validation-for="NombresApellidos"
+                          class="text-danger">
+                    </span>
+
+                </div>
 
 
-            // Crear la entidad
-            var solicitud = new SolicitudEmpleo
-            {
-                FechaSolicitud = request.FechaSolicitud,
+                <!-- ========================================== -->
+                <!-- DATOS DE CONTACTO -->
+                <!-- ========================================== -->
 
-                NombresApellidos = request.NombresApellidos,
+                <h5 class="mt-4 mb-3">
+                    Datos de contacto
+                </h5>
 
-                LugarNacimiento = request.LugarNacimiento,
+                <div class="row mb-3">
 
-                FechaNacimiento = request.FechaNacimiento,
+                    <!-- CÉDULA -->
 
-                Direccion = request.Direccion,
+                    <div class="col-md-4">
 
-                EstadoCivil = request.EstadoCivil,
+                        <label asp-for="Cedula"
+                               class="form-label">
+                            Cédula
+                        </label>
 
-                ProfesionOficio = request.ProfesionOficio,
+                        <input asp-for="Cedula"
+                               class="form-control"
+                               placeholder="Número de cédula" />
 
-                NombreConyuge = request.NombreConyuge,
+                        <span asp-validation-for="Cedula"
+                              class="text-danger">
+                        </span>
 
-                OcupacionConyuge = request.OcupacionConyuge,
-
-                LugarTrabajoConyuge = request.LugarTrabajoConyuge,
-
-                IdCargo = request.IdCargo,
-
-                EstadoSolicitud = request.EstadoSolicitud,
-
-                Observaciones = request.Observaciones
-            };
-
-
-            // Agregar a la base de datos
-            _context.SolicitudEmpleos.Add(solicitud);
-
-            await _context.SaveChangesAsync();
+                    </div>
 
 
-            // Devolver solicitud creada
-            return CreatedAtAction(
-                nameof(GetSolicitud),
-                new { id = solicitud.IdSolicitud },
-                solicitud
-            );
-        }
+                    <!-- TELÉFONO -->
+
+                    <div class="col-md-4">
+
+                        <label asp-for="Telefono"
+                               class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input asp-for="Telefono"
+                               class="form-control"
+                               placeholder="Número de teléfono" />
+
+                        <span asp-validation-for="Telefono"
+                              class="text-danger">
+                        </span>
+
+                    </div>
 
 
-        // ==========================================
-        // PUT: api/SolicitudesEmpleo/5
-        // ==========================================
-        [HttpPut("{id}")]
-        public async Task<ActionResult> EditarSolicitud(
-            int id,
-            SolicitudEmpleoRequest request)
-        {
-            // Buscar la solicitud
-            var solicitud = await _context.SolicitudEmpleos
-                .FirstOrDefaultAsync(s => s.IdSolicitud == id);
+                    <!-- CORREO -->
 
-            if (solicitud == null)
-            {
-                return NotFound(new
-                {
-                    mensaje = "La solicitud no existe."
-                });
-            }
+                    <div class="col-md-4">
 
+                        <label asp-for="Correo"
+                               class="form-label">
+                            Correo electrónico
+                        </label>
 
-            // Verificar que el cargo exista
-            var cargoExiste = await _context.Cargos
-                .AnyAsync(c => c.IdCargo == request.IdCargo);
+                        <input asp-for="Correo"
+                               type="email"
+                               class="form-control"
+                               placeholder="correo@ejemplo.com" />
 
-            if (!cargoExiste)
-            {
-                return BadRequest(new
-                {
-                    mensaje = "El cargo seleccionado no existe."
-                });
-            }
+                        <span asp-validation-for="Correo"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
 
 
-            // ==========================================
-            // ACTUALIZAR DATOS
-            // ==========================================
+                <!-- ========================================== -->
+                <!-- LUGAR Y FECHA DE NACIMIENTO -->
+                <!-- ========================================== -->
 
-            solicitud.FechaSolicitud =
-                request.FechaSolicitud;
+                <div class="row mb-3">
 
-            solicitud.NombresApellidos =
-                request.NombresApellidos;
+                    <div class="col-md-6">
 
-            solicitud.LugarNacimiento =
-                request.LugarNacimiento;
+                        <label asp-for="LugarNacimiento"
+                               class="form-label">
+                            Lugar de nacimiento
+                        </label>
 
-            solicitud.FechaNacimiento =
-                request.FechaNacimiento;
+                        <input asp-for="LugarNacimiento"
+                               class="form-control"
+                               placeholder="Lugar de nacimiento" />
 
-            solicitud.Direccion =
-                request.Direccion;
+                    </div>
 
-            solicitud.EstadoCivil =
-                request.EstadoCivil;
+                    <div class="col-md-6">
 
-            solicitud.ProfesionOficio =
-                request.ProfesionOficio;
+                        <label asp-for="FechaNacimiento"
+                               class="form-label">
+                            Fecha de nacimiento
+                        </label>
 
-            solicitud.NombreConyuge =
-                request.NombreConyuge;
+                        <input asp-for="FechaNacimiento"
+                               class="form-control"
+                               type="date" />
 
-            solicitud.OcupacionConyuge =
-                request.OcupacionConyuge;
+                    </div>
 
-            solicitud.LugarTrabajoConyuge =
-                request.LugarTrabajoConyuge;
-
-            solicitud.IdCargo =
-                request.IdCargo;
-
-            solicitud.EstadoSolicitud =
-                request.EstadoSolicitud;
-
-            solicitud.Observaciones =
-                request.Observaciones;
+                </div>
 
 
-            // Guardar cambios
-            await _context.SaveChangesAsync();
+                <!-- ========================================== -->
+                <!-- DIRECCIÓN -->
+                <!-- ========================================== -->
+
+                <div class="mb-3">
+
+                    <label asp-for="Direccion"
+                           class="form-label">
+                        Dirección
+                    </label>
+
+                    <textarea asp-for="Direccion"
+                              class="form-control"
+                              rows="2"
+                              placeholder="Dirección actual"></textarea>
+
+                </div>
 
 
-            // Devolver solicitud actualizada
-            return Ok(new
-            {
-                mensaje = "Solicitud actualizada correctamente.",
-                solicitud = solicitud
-            });
-        }
+                <!-- ========================================== -->
+                <!-- ESTADO CIVIL Y PROFESIÓN -->
+                <!-- ========================================== -->
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="EstadoCivil"
+                               class="form-label">
+                            Estado civil
+                        </label>
+
+                        <select asp-for="EstadoCivil"
+                                class="form-select">
+
+                            <option value="">
+                                -- Seleccione --
+                            </option>
+
+                            <option value="Soltero(a)">
+                                Soltero(a)
+                            </option>
+
+                            <option value="Casado(a)">
+                                Casado(a)
+                            </option>
+
+                            <option value="Unión de hecho">
+                                Unión de hecho
+                            </option>
+
+                            <option value="Divorciado(a)">
+                                Divorciado(a)
+                            </option>
+
+                            <option value="Viudo(a)">
+                                Viudo(a)
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="ProfesionOficio"
+                               class="form-label">
+                            Profesión / oficio
+                        </label>
+
+                        <input asp-for="ProfesionOficio"
+                               class="form-control"
+                               placeholder="Profesión u oficio" />
+
+                    </div>
+
+                </div>
 
 
-      
+                <!-- ========================================== -->
+                <!-- DATOS DEL CÓNYUGE -->
+                <!-- ========================================== -->
+
+                <h5 class="mt-4 mb-3">
+                    Datos del cónyuge
+                </h5>
+
+                <div class="mb-3">
+
+                    <label asp-for="NombreConyuge"
+                           class="form-label">
+                        Nombre del cónyuge
+                    </label>
+
+                    <input asp-for="NombreConyuge"
+                           class="form-control" />
+
+                </div>
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="OcupacionConyuge"
+                               class="form-label">
+                            Ocupación del cónyuge
+                        </label>
+
+                        <input asp-for="OcupacionConyuge"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="LugarTrabajoConyuge"
+                               class="form-label">
+                            Lugar de trabajo del cónyuge
+                        </label>
+
+                        <input asp-for="LugarTrabajoConyuge"
+                               class="form-control" />
+
+                    </div>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- ESTADO -->
+                <!-- ========================================== -->
+
+                <div class="row mb-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="EstadoSolicitud"
+                               class="form-label">
+                            Estado de la solicitud
+                        </label>
+
+                        <select asp-for="EstadoSolicitud"
+                                class="form-select">
+
+                            <option value="Pendiente">
+                                Pendiente
+                            </option>
+
+                            <option value="Aprobada">
+                                Aprobada
+                            </option>
+
+                            <option value="Rechazada">
+                                Rechazada
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- OBSERVACIONES -->
+                <!-- ========================================== -->
+
+                <div class="mb-4">
+
+                    <label asp-for="Observaciones"
+                           class="form-label">
+                        Observaciones
+                    </label>
+
+                    <textarea asp-for="Observaciones"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Observaciones adicionales"></textarea>
+
+                </div>
+
+
+                <!-- ========================================== -->
+                <!-- BOTONES -->
+                <!-- ========================================== -->
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Guardar cambios
+                    </button>
+
+                    <a asp-controller="Personal"
+                       asp-action="Solicitudes"
+                       class="btn btn-secondary">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
 }
