@@ -1356,26 +1356,10 @@ public async Task<IActionResult> EliminarEmpleado(int id)
         var client =
             _httpClientFactory.CreateClient("API");
 
-        try
-        {
-            var contratos =
-                await client.GetFromJsonAsync<
-                    List<ContratoViewModel>
-                >(
-                    "api/Contratos"
-                );
-
-            contratos ??=
-                new List<ContratoViewModel>();
-
-            return View(contratos);
-        }
-        catch (Exception)
-        {
-            return View(
-                new List<ContratoViewModel>()
-            );
-        }
+        var response = await client.GetAsync("api/Contratos");
+        response.EnsureSuccessStatusCode();
+        var contratos = await response.Content.ReadFromJsonAsync<List<ContratoViewModel>>();
+        return View(contratos ?? new List<ContratoViewModel>());
     }
 
     // ==========================================
@@ -1486,14 +1470,7 @@ public async Task<IActionResult> NuevoContrato(
         // MOSTRAR ERROR DE LA API
         // ==========================================
 
-        ModelState.AddModelError(
-            "",
-            "No se pudo guardar el contrato. " +
-            "Código: " +
-            response.StatusCode +
-            ". Respuesta: " +
-            respuestaApi
-        );
+        ModelState.AddModelError(string.Empty, $"No se pudo guardar el contrato (HTTP {(int)response.StatusCode}): {ExtraerMensajeApi(respuestaApi)}");
     }
     catch (Exception ex)
     {
@@ -1501,11 +1478,7 @@ public async Task<IActionResult> NuevoContrato(
         // ERROR DE COMUNICACIÓN
         // ==========================================
 
-        ModelState.AddModelError(
-            "",
-            "Ocurrió un error al comunicarse con la API: " +
-            ex.Message
-        );
+        ModelState.AddModelError(string.Empty, $"No se pudo comunicar con la API para guardar el contrato: {ex.Message}");
     }
 
 
@@ -1556,6 +1529,28 @@ public async Task<IActionResult> NuevoContrato(
     // ==========================================
 
     return View(contrato);
+}
+private static string ExtraerMensajeApi(string contenido)
+{
+    if (string.IsNullOrWhiteSpace(contenido)) return "La API no devolvió detalles.";
+    try
+    {
+        using var json = System.Text.Json.JsonDocument.Parse(contenido);
+        if (json.RootElement.TryGetProperty("errors", out var errores) && errores.ValueKind == System.Text.Json.JsonValueKind.Object)
+        {
+            var detalles = errores.EnumerateObject()
+                .SelectMany(campo => campo.Value.ValueKind == System.Text.Json.JsonValueKind.Array
+                    ? campo.Value.EnumerateArray().Select(error => $"{campo.Name}: {error.GetString()}")
+                    : Enumerable.Empty<string>());
+            var textoErrores = string.Join("; ", detalles);
+            if (!string.IsNullOrWhiteSpace(textoErrores)) return textoErrores;
+        }
+        foreach (var clave in new[] { "mensaje", "message", "detail", "title" })
+            if (json.RootElement.TryGetProperty(clave, out var valor) && valor.ValueKind == System.Text.Json.JsonValueKind.String)
+                return valor.GetString() ?? contenido;
+    }
+    catch (System.Text.Json.JsonException) { }
+    return contenido;
 }
 }
 }

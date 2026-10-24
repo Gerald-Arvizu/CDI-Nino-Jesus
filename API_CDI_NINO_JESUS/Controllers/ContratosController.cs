@@ -1,4 +1,5 @@
 using API_CDI_NINO_JESUS.Data.PersonalGenerado;
+using API_CDI_NINO_JESUS.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,10 +10,12 @@ namespace API_CDI_NINO_JESUS.Controllers
     public class ContratosController : ControllerBase
     {
         private readonly CdiPersonalContext _context;
+        private readonly ILogger<ContratosController> _logger;
 
-        public ContratosController(CdiPersonalContext context)
+        public ContratosController(CdiPersonalContext context, ILogger<ContratosController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
 
@@ -22,11 +25,29 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Contrato>>> GetContratos()
+        public async Task<ActionResult> GetContratos()
         {
             var contratos = await _context.Contratos
                 .Include(c => c.IdEmpleadoNavigation)
                 .Include(c => c.IdCargoNavigation)
+                .Select(c => new
+                {
+                    c.IdContrato,
+                    c.IdEmpleado,
+                    NombresEmpleado = c.IdEmpleadoNavigation.Nombres,
+                    ApellidosEmpleado = c.IdEmpleadoNavigation.Apellidos,
+                    c.IdCargo,
+                    NombreCargo = c.IdCargoNavigation.NombreCargo,
+                    c.FechaInicio,
+                    c.FechaFin,
+                    c.PeriodoPruebaMeses,
+                    c.Salario,
+                    c.TipoContrato,
+                    c.Jornada,
+                    c.Estado,
+                    c.FechaFirma,
+                    c.Observaciones
+                })
                 .ToListAsync();
 
             return Ok(contratos);
@@ -109,7 +130,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpPost]
-        public async Task<ActionResult> CrearContrato(Contrato contrato)
+        public async Task<ActionResult> CrearContrato([FromBody] ContratoCreateRequest contrato)
         {
             // ==========================================
             // VERIFICAR EMPLEADO
@@ -177,7 +198,22 @@ namespace API_CDI_NINO_JESUS.Controllers
 
             _context.Contratos.Add(nuevoContrato);
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                var traceId = HttpContext.TraceIdentifier;
+                _logger.LogError(ex,
+                    "Error al guardar contrato. TraceId={TraceId}, IdEmpleado={IdEmpleado}, IdCargo={IdCargo}, FechaInicio={FechaInicio}, FechaFin={FechaFin}, Salario={Salario}",
+                    traceId, contrato.IdEmpleado, contrato.IdCargo, contrato.FechaInicio,
+                    contrato.FechaFin, contrato.Salario);
+                return Problem(
+                    title: "Error del servidor al guardar el contrato.",
+                    detail: $"No fue posible persistir el contrato. Referencia: {traceId}",
+                    statusCode: StatusCodes.Status500InternalServerError);
+            }
 
 
             return CreatedAtAction(
