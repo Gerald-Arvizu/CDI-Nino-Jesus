@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -19,6 +20,7 @@ public class MatriculasController : ControllerBase
 
     // GET: api/Matriculas
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.MatriculasVer)]
     public async Task<ActionResult<IEnumerable<Matricula>>> GetMatriculas()
     {
         return await _context.Matriculas
@@ -28,6 +30,7 @@ public class MatriculasController : ControllerBase
 
     // GET: api/Matriculas/5
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.MatriculasVer)]
     public async Task<ActionResult<Matricula>> GetMatricula(int id)
     {
         var matricula = await _context.Matriculas
@@ -47,6 +50,7 @@ public class MatriculasController : ControllerBase
 
     // POST: api/Matriculas
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.MatriculasGestionar)]
     public async Task<ActionResult<Matricula>> PostMatricula(MatriculaDto dto)
     {
         // Verificar que el niño exista
@@ -84,6 +88,7 @@ public class MatriculasController : ControllerBase
 
     // PUT: api/Matriculas/5
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.MatriculasGestionar)]
     public async Task<IActionResult> PutMatricula(
         int id,
         MatriculaDto dto)
@@ -135,6 +140,7 @@ public class MatriculasController : ControllerBase
 
     // DELETE: api/Matriculas/5
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.MatriculasGestionar)]
     public async Task<IActionResult> DeleteMatricula(int id)
     {
         var matricula = await _context.Matriculas

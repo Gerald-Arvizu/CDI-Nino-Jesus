@@ -3,6 +3,7 @@ using API_CDI_NINO_JESUS.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -20,6 +21,7 @@ public class MatriculaResponsablesController : ControllerBase
 
     // GET: api/MatriculaResponsables
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.MatriculasVer)]
     public async Task<ActionResult<IEnumerable<MatriculaResponsable>>> GetMatriculaResponsables()
     {
         return await _context.MatriculaResponsables
@@ -29,6 +31,7 @@ public class MatriculaResponsablesController : ControllerBase
 
     // GET: api/MatriculaResponsables/1/1
     [HttpGet("{idMatricula}/{idResponsable}")]
+    [Authorize(Policy = ApiPermissions.MatriculasVer)]
     public async Task<ActionResult<MatriculaResponsable>> GetMatriculaResponsable(
         int idMatricula,
         int idResponsable)
@@ -52,6 +55,7 @@ public class MatriculaResponsablesController : ControllerBase
 
     // POST: api/MatriculaResponsables
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.MatriculasGestionar)]
     public async Task<ActionResult<MatriculaResponsable>> PostMatriculaResponsable(
         MatriculaResponsableDto dto)
     {
@@ -118,6 +122,7 @@ public class MatriculaResponsablesController : ControllerBase
 
     // PUT: api/MatriculaResponsables/1/1
     [HttpPut("{idMatricula}/{idResponsable}")]
+    [Authorize(Policy = ApiPermissions.MatriculasGestionar)]
     public async Task<IActionResult> PutMatriculaResponsable(
         int idMatricula,
         int idResponsable,
@@ -154,6 +159,7 @@ public class MatriculaResponsablesController : ControllerBase
 
     // DELETE: api/MatriculaResponsables/1/1
     [HttpDelete("{idMatricula}/{idResponsable}")]
+    [Authorize(Policy = ApiPermissions.MatriculasGestionar)]
     public async Task<IActionResult> DeleteMatriculaResponsable(
         int idMatricula,
         int idResponsable)

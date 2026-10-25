@@ -1,9 +1,12 @@
 using API_CDI_NINO_JESUS.Data;
 using API_CDI_NINO_JESUS.Data.PersonalGenerado;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -34,14 +37,7 @@ builder.Services.AddSwaggerGen(options =>
             "Ingrese el token JWT obtenido mediante /api/Auth/login."
     });
 
-    options.AddSecurityRequirement(document =>
-        new OpenApiSecurityRequirement
-        {
-            [new OpenApiSecuritySchemeReference(
-                "Bearer",
-                document
-            )] = []
-        });
+    options.OperationFilter<JwtSecurityOperationFilter>();
 });
 
 
@@ -120,7 +116,22 @@ builder.Services
     });
 
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
+    foreach (var permission in ApiPermissions.All)
+    {
+        options.AddPolicy(permission, policy =>
+        {
+            policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(ApiPermissions.ClaimType, permission);
+        });
+    }
+});
 
 
 // ==========================================
@@ -174,3 +185,37 @@ app.MapControllers();
 // ==========================================
 
 app.Run();
+
+public sealed class JwtSecurityOperationFilter : IOperationFilter
+{
+    public void Apply(
+        OpenApiOperation operation,
+        OperationFilterContext context)
+    {
+        var allowsAnonymous =
+            context.MethodInfo
+                .GetCustomAttributes(inherit: true)
+                .OfType<IAllowAnonymous>()
+                .Any()
+            || context.MethodInfo.DeclaringType?
+                .GetCustomAttributes(inherit: true)
+                .OfType<IAllowAnonymous>()
+                .Any() == true;
+
+        if (allowsAnonymous)
+        {
+            return;
+        }
+
+        operation.Security ??= [];
+        operation.Security.Add(
+            new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference(
+                    "Bearer",
+                    context.Document
+                )] = []
+            }
+        );
+    }
+}

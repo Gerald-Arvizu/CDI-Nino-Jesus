@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Solicitud recibida";
+}
+
+<div class="cdi-confirmation-page">
+    <div class="container py-5 py-lg-6">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <section class="cdi-confirmation-card text-center">
+                    <div class="cdi-confirmation-icon" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" focusable="false">
+                            <circle cx="24" cy="24" r="21" />
+                            <path d="m14 24 7 7 14-15" />
+                        </svg>
+                    </div>
+                    <p class="cdi-section-label">Trabaja con nosotros</p>
+                    <h1>¡Solicitud enviada correctamente!</h1>
+                    <p class="cdi-confirmation-message">
+                        Hemos recibido su solicitud de empleo. El personal responsable del CDI Niño Jesús revisará
+                        la información proporcionada.
+                    </p>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-cdi-primary mt-3">
+                        Regresar a la página principal
+                    </a>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>

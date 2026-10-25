@@ -1,20 +1,74 @@
+using System.Net;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using WEB_CDI_NINO_JESUS.Models;
+using WEB_CDI_NINO_JESUS.Security;
+using WEB_CDI_NINO_JESUS.Services;
 
 namespace WEB_CDI_NINO_JESUS.Controllers
 {
     public class PersonalController : Controller
     {
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly ILogger<PersonalController> _logger;
 
-        public PersonalController(IHttpClientFactory httpClientFactory)
+        public PersonalController(
+            IHttpClientFactory httpClientFactory,
+            ILogger<PersonalController> logger)
         {
             _httpClientFactory = httpClientFactory;
+            _logger = logger;
         }
+
+        private async Task CargarCargosFormularioAsync(HttpClient client, NuevaSolicitudViewModel modelo)
+        {
+            try
+            {
+                using var response = await client.GetAsync("api/SolicitudesEmpleo/cargos");
+                if (!response.IsSuccessStatusCode)
+                {
+                    ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(
+                        response,
+                        "No se pudieron cargar los cargos disponibles."));
+                    modelo.Cargos = [];
+                    return;
+                }
+
+                modelo.Cargos = await response.Content.ReadFromJsonAsync<List<CargoViewModel>>() ?? [];
+            }
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+            {
+                _logger.LogError(exception, "No se pudo cargar el catálogo de cargos para solicitudes de empleo.");
+                ModelState.AddModelError(string.Empty, "No se pudo conectar con el catálogo de cargos.");
+                modelo.Cargos = [];
+            }
+        }
+
+        private static object CrearSolicitudPayload(NuevaSolicitudViewModel modelo) => new
+        {
+            modelo.FechaSolicitud,
+            modelo.NombresApellidos,
+            modelo.LugarNacimiento,
+            modelo.FechaNacimiento,
+            modelo.Direccion,
+            modelo.Cedula,
+            modelo.Telefono,
+            modelo.Correo,
+            modelo.EstadoCivil,
+            modelo.ProfesionOficio,
+            modelo.NombreConyuge,
+            modelo.OcupacionConyuge,
+            modelo.LugarTrabajoConyuge,
+            modelo.IdCargo,
+            modelo.EstadoSolicitud,
+            modelo.Observaciones
+        };
 
         // ==========================================
         // PÁGINA PRINCIPAL DE PERSONAL
         // ==========================================
+        [Authorize(Policy = WebPermissions.PersonalAccess)]
         public IActionResult Index()
         {
             return View();
@@ -27,120 +81,112 @@ namespace WEB_CDI_NINO_JESUS.Controllers
         // ==========================================
 // SOLICITUDES DE EMPLEO - LISTAR Y FILTRAR
 // ==========================================
+[Authorize(Policy = WebPermissions.SolicitudesEmpleoVer)]
 public async Task<IActionResult> Solicitudes(
             string? filtro = "Todas",
             int? cargo = null,
             DateTime? fechaDesde = null,
-            DateTime? fechaHasta = null)
+            DateTime? fechaHasta = null,
+            string? busqueda = null)
         {
-            var client =
-                _httpClientFactory.CreateClient("API");
+            var client = _httpClientFactory.CreateClient("API");
+            var solicitudes = new List<SolicitudEmpleoViewModel>();
+            var estados = new List<string>();
 
             try
             {
-                var solicitudes =
-                    await client.GetFromJsonAsync<
-                        List<SolicitudEmpleoViewModel>
-                    >(
-                        "api/SolicitudesEmpleo"
-                    )
-                    ?? new List<SolicitudEmpleoViewModel>();
-
-                var cargos =
-                    await client.GetFromJsonAsync<
-                        List<CargoViewModel>
-                    >(
-                        "api/SolicitudesEmpleo/cargos"
-                    )
-                    ?? new List<CargoViewModel>();
-
-                if (filtro == "Pendientes")
+                using var response = await client.GetAsync("api/SolicitudesEmpleo");
+                if (!response.IsSuccessStatusCode)
                 {
-                    solicitudes = solicitudes
-                        .Where(s => s.EstadoSolicitud == "Pendiente")
-                        .ToList();
+                    ViewBag.Error = await ApiResponseHelper.ErrorMessageAsync(
+                        response,
+                        "No se pudieron cargar las solicitudes de empleo.");
+                    _logger.LogWarning("La API rechazó el listado de solicitudes. HTTP {StatusCode}.", (int)response.StatusCode);
                 }
-                else if (filtro == "Aprobadas")
+                else
                 {
-                    solicitudes = solicitudes
-                        .Where(s => s.EstadoSolicitud == "Aprobada")
+                    solicitudes = await response.Content.ReadFromJsonAsync<List<SolicitudEmpleoViewModel>>() ?? [];
+                    estados = solicitudes
+                        .Select(s => s.EstadoSolicitud)
+                        .Where(estado => !string.IsNullOrWhiteSpace(estado))
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(estado => estado)
                         .ToList();
-                }
-                else if (filtro == "Rechazadas")
-                {
-                    solicitudes = solicitudes
-                        .Where(s => s.EstadoSolicitud == "Rechazada")
+
+                    var cargos = solicitudes
+                        .Where(s => s.IdCargoNavigation is not null)
+                        .Select(s => s.IdCargoNavigation!)
+                        .GroupBy(c => c.IdCargo)
+                        .Select(group => group.First())
+                        .OrderBy(c => c.NombreCargo)
                         .ToList();
+                    ViewBag.Cargos = cargos;
+
+                    if (!string.IsNullOrWhiteSpace(filtro) && filtro != "Todas")
+                    {
+                        if (estados.Contains(filtro, StringComparer.OrdinalIgnoreCase))
+                            solicitudes = solicitudes.Where(s => string.Equals(s.EstadoSolicitud, filtro, StringComparison.OrdinalIgnoreCase)).ToList();
+                        else
+                            filtro = "Todas";
+                    }
+
+                    if (cargo is > 0)
+                        solicitudes = solicitudes.Where(s => s.IdCargo == cargo.Value).ToList();
+
+                    if (fechaDesde.HasValue)
+                    {
+                        var inicio = DateOnly.FromDateTime(fechaDesde.Value);
+                        solicitudes = solicitudes.Where(s => s.FechaSolicitud >= inicio).ToList();
+                    }
+
+                    if (fechaHasta.HasValue)
+                    {
+                        var fin = DateOnly.FromDateTime(fechaHasta.Value);
+                        solicitudes = solicitudes.Where(s => s.FechaSolicitud <= fin).ToList();
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(busqueda))
+                    {
+                        var termino = busqueda.Trim();
+                        solicitudes = solicitudes.Where(s =>
+                                s.NombresApellidos.Contains(termino, StringComparison.OrdinalIgnoreCase) ||
+                                (s.Cedula?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                                (s.Telefono?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                                (s.Correo?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                                (s.ProfesionOficio?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                                (s.IdCargoNavigation?.NombreCargo.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false))
+                            .ToList();
+                    }
                 }
-
-                if (cargo.HasValue && cargo.Value > 0)
-                {
-                    solicitudes = solicitudes
-                        .Where(s => s.IdCargo == cargo.Value)
-                        .ToList();
-                }
-
-                if (fechaDesde.HasValue)
-                {
-                    var inicio = DateOnly.FromDateTime(fechaDesde.Value);
-                    solicitudes = solicitudes
-                        .Where(s => s.FechaSolicitud >= inicio)
-                        .ToList();
-                }
-
-                if (fechaHasta.HasValue)
-                {
-                    var fin = DateOnly.FromDateTime(fechaHasta.Value);
-                    solicitudes = solicitudes
-                        .Where(s => s.FechaSolicitud <= fin)
-                        .ToList();
-                }
-
-                ViewBag.Filtro = filtro;
-                ViewBag.CargoSeleccionado = cargo;
-                ViewBag.Cargos = cargos;
-                ViewBag.FechaDesde = fechaDesde?.ToString("yyyy-MM-dd");
-                ViewBag.FechaHasta = fechaHasta?.ToString("yyyy-MM-dd");
-
-                return View(solicitudes);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
             {
-                ViewBag.Filtro = filtro;
-                ViewBag.CargoSeleccionado = cargo;
-                ViewBag.Cargos = new List<CargoViewModel>();
-                ViewBag.FechaDesde = fechaDesde?.ToString("yyyy-MM-dd");
-                ViewBag.FechaHasta = fechaHasta?.ToString("yyyy-MM-dd");
-
-                return View(new List<SolicitudEmpleoViewModel>());
+                _logger.LogError(exception, "No se pudo consultar las solicitudes de empleo.");
+                ViewBag.Error = "No se pudo conectar con el servicio de solicitudes de empleo.";
             }
+
+            ViewBag.Filtro = filtro ?? "Todas";
+            ViewBag.Estados = estados;
+            ViewBag.CargoSeleccionado = cargo;
+            ViewBag.FechaDesde = fechaDesde?.ToString("yyyy-MM-dd");
+            ViewBag.FechaHasta = fechaHasta?.ToString("yyyy-MM-dd");
+            ViewBag.Busqueda = busqueda;
+            return View(solicitudes.OrderByDescending(s => s.FechaSolicitud).ThenBy(s => s.NombresApellidos).ToList());
         }
 
         // ==========================================
         // NUEVA SOLICITUD - MOSTRAR FORMULARIO
         // ==========================================
+        [Authorize(Policy = WebPermissions.SolicitudesEmpleoGestionar)]
         public async Task<IActionResult> NuevaSolicitud()
         {
             var client = _httpClientFactory.CreateClient("API");
-
-            var cargos =
-                await client.GetFromJsonAsync<
-                    List<CargoViewModel>
-                >("api/SolicitudesEmpleo/cargos");
-
-            cargos ??=
-                new List<CargoViewModel>();
-
             var modelo = new NuevaSolicitudViewModel
             {
-                FechaSolicitud =
-                    DateOnly.FromDateTime(DateTime.Today),
-
-                EstadoSolicitud = "Pendiente",
-
-                Cargos = cargos
+                FechaSolicitud = DateOnly.FromDateTime(DateTime.Today),
+                EstadoSolicitud = "Pendiente"
             };
-
+            await CargarCargosFormularioAsync(client, modelo);
             return View(modelo);
         }
 
@@ -149,44 +195,37 @@ public async Task<IActionResult> Solicitudes(
         // NUEVA SOLICITUD - GUARDAR
         // ==========================================
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = WebPermissions.SolicitudesEmpleoGestionar)]
         public async Task<IActionResult> NuevaSolicitud(
             NuevaSolicitudViewModel modelo)
         {
+            var client = _httpClientFactory.CreateClient("API");
             if (!ModelState.IsValid)
             {
-                var client =
-                    _httpClientFactory.CreateClient("API");
-
-                modelo.Cargos =
-                    await client.GetFromJsonAsync<
-                        List<CargoViewModel>
-                    >("api/SolicitudesEmpleo/cargos")
-                    ?? new List<CargoViewModel>();
-
+                await CargarCargosFormularioAsync(client, modelo);
                 return View(modelo);
             }
 
-            var apiClient =
-                _httpClientFactory.CreateClient("API");
-
-            var respuesta =
-                await apiClient.PostAsJsonAsync(
-                    "api/SolicitudesEmpleo",
-                    modelo
-                );
-
-            if (respuesta.IsSuccessStatusCode)
+            try
             {
-                return RedirectToAction(
-                    nameof(Solicitudes)
-                );
+                using var respuesta = await client.PostAsJsonAsync("api/SolicitudesEmpleo", CrearSolicitudPayload(modelo));
+                if (respuesta.IsSuccessStatusCode)
+                {
+                    TempData["SolicitudesExito"] = "La solicitud de empleo se registró correctamente.";
+                    return RedirectToAction(nameof(Solicitudes));
+                }
+
+                ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(respuesta, "No se pudo registrar la solicitud."));
+                _logger.LogWarning("La API rechazó la creación administrativa de una solicitud. HTTP {StatusCode}.", (int)respuesta.StatusCode);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogError(exception, "No se pudo registrar una solicitud administrativa de empleo.");
+                ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
             }
 
-            ModelState.AddModelError(
-                "",
-                "No se pudo registrar la solicitud."
-            );
-
+            await CargarCargosFormularioAsync(client, modelo);
             return View(modelo);
         }
 
@@ -194,30 +233,31 @@ public async Task<IActionResult> Solicitudes(
         // ==========================================
         // VER SOLICITUD
         // ==========================================
+        [Authorize(Policy = WebPermissions.SolicitudesEmpleoVer)]
         public async Task<IActionResult> VerSolicitud(int id)
         {
-            var client =
-                _httpClientFactory.CreateClient("API");
-
+            var client = _httpClientFactory.CreateClient("API");
             try
             {
-                var solicitud =
-                    await client.GetFromJsonAsync<
-                        SolicitudEmpleoViewModel
-                    >(
-                        $"api/SolicitudesEmpleo/{id}"
-                    );
-
-                if (solicitud == null)
-                {
+                using var response = await client.GetAsync($"api/SolicitudesEmpleo/{id}");
+                if (response.StatusCode == HttpStatusCode.NotFound)
                     return NotFound();
+                if (!response.IsSuccessStatusCode)
+                {
+                    TempData["SolicitudesError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo consultar la solicitud.");
+                    return RedirectToAction(nameof(Solicitudes));
                 }
+
+                var solicitud = await response.Content.ReadFromJsonAsync<SolicitudEmpleoViewModel>();
+                if (solicitud is null) return NotFound();
 
                 return View(solicitud);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
             {
-                return NotFound();
+                _logger.LogError(exception, "No se pudo cargar la solicitud {IdSolicitud}.", id);
+                TempData["SolicitudesError"] = "No se pudo conectar con el servicio de solicitudes de empleo.";
+                return RedirectToAction(nameof(Solicitudes));
             }
         }
 
@@ -226,35 +266,24 @@ public async Task<IActionResult> Solicitudes(
 // EDITAR SOLICITUD - MOSTRAR FORMULARIO
 // ==========================================
 [HttpGet]
+[Authorize(Policy = WebPermissions.SolicitudesEmpleoGestionar)]
 public async Task<IActionResult> EditarSolicitud(int id)
 {
-    var client =
-        _httpClientFactory.CreateClient("API");
+    var client = _httpClientFactory.CreateClient("API");
 
     try
     {
-        var solicitud =
-            await client.GetFromJsonAsync<
-                SolicitudEmpleoViewModel
-            >(
-                $"api/SolicitudesEmpleo/{id}"
-            );
-
-        if (solicitud == null)
-        {
+        using var response = await client.GetAsync($"api/SolicitudesEmpleo/{id}");
+        if (response.StatusCode == HttpStatusCode.NotFound)
             return NotFound();
+        if (!response.IsSuccessStatusCode)
+        {
+            TempData["SolicitudesError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo cargar la solicitud para editar.");
+            return RedirectToAction(nameof(Solicitudes));
         }
 
-        var cargos =
-            await client.GetFromJsonAsync<
-                List<CargoViewModel>
-            >(
-                "api/SolicitudesEmpleo/cargos"
-            );
-
-        cargos ??=
-            new List<CargoViewModel>();
-
+        var solicitud = await response.Content.ReadFromJsonAsync<SolicitudEmpleoViewModel>();
+        if (solicitud is null) return NotFound();
 
         var modelo =
             new NuevaSolicitudViewModel
@@ -313,10 +342,15 @@ public async Task<IActionResult> EditarSolicitud(int id)
                 Observaciones =
                     solicitud.Observaciones,
 
-                Cargos =
-                    cargos
+                Cargos = []
             };
 
+        await CargarCargosFormularioAsync(client, modelo);
+        if (solicitud.IdCargoNavigation is not null &&
+            modelo.Cargos.All(c => c.IdCargo != solicitud.IdCargo))
+        {
+            modelo.Cargos.Add(solicitud.IdCargoNavigation);
+        }
 
         ViewBag.IdSolicitud = id;
 
@@ -325,9 +359,11 @@ public async Task<IActionResult> EditarSolicitud(int id)
             modelo
         );
     }
-    catch (Exception)
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
     {
-        return NotFound();
+        _logger.LogError(exception, "No se pudo cargar la solicitud {IdSolicitud} para editar.", id);
+        TempData["SolicitudesError"] = "No se pudo conectar con el servicio de solicitudes de empleo.";
+        return RedirectToAction(nameof(Solicitudes));
     }
 }
 
@@ -336,62 +372,44 @@ public async Task<IActionResult> EditarSolicitud(int id)
         // EDITAR SOLICITUD - GUARDAR CAMBIOS
         // ==========================================
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = WebPermissions.SolicitudesEmpleoGestionar)]
         public async Task<IActionResult> EditarSolicitud(
             int id,
             NuevaSolicitudViewModel modelo)
         {
+            var apiClient = _httpClientFactory.CreateClient("API");
             if (!ModelState.IsValid)
             {
-                var client =
-                    _httpClientFactory.CreateClient("API");
-
-                modelo.Cargos =
-                    await client.GetFromJsonAsync<
-                        List<CargoViewModel>
-                    >(
-                        "api/SolicitudesEmpleo/cargos"
-                    )
-                    ?? new List<CargoViewModel>();
-
+                await CargarCargosFormularioAsync(apiClient, modelo);
                 ViewBag.IdSolicitud = id;
-
                 return View(modelo);
             }
 
-            var apiClient =
-                _httpClientFactory.CreateClient("API");
-
-            var respuesta =
-                await apiClient.PutAsJsonAsync(
-                    $"api/SolicitudesEmpleo/{id}",
-                    modelo
-                );
-
-            if (respuesta.IsSuccessStatusCode)
+            try
             {
-                return RedirectToAction(
-                    nameof(Solicitudes)
-                );
+                using var respuesta = await apiClient.PutAsJsonAsync(
+                    $"api/SolicitudesEmpleo/{id}",
+                    CrearSolicitudPayload(modelo));
+                if (respuesta.IsSuccessStatusCode)
+                {
+                    TempData["SolicitudesExito"] = "La solicitud de empleo se actualizó correctamente.";
+                    return RedirectToAction(nameof(Solicitudes));
+                }
+                if (respuesta.StatusCode == HttpStatusCode.NotFound)
+                    return NotFound();
+
+                ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(respuesta, "No se pudo actualizar la solicitud."));
+                _logger.LogWarning("La API rechazó la actualización de la solicitud {IdSolicitud}. HTTP {StatusCode}.", id, (int)respuesta.StatusCode);
+            }
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+            {
+                _logger.LogError(exception, "No se pudo actualizar la solicitud {IdSolicitud}.", id);
+                ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
             }
 
-            var detalle =
-                await respuesta.Content.ReadAsStringAsync();
-
-            ModelState.AddModelError(
-                "",
-                $"No se pudo actualizar la solicitud. Código: {(int)respuesta.StatusCode}. Detalle: {detalle}"
-            );
-
-            modelo.Cargos =
-                await apiClient.GetFromJsonAsync<
-                    List<CargoViewModel>
-                >(
-                    "api/SolicitudesEmpleo/cargos"
-                )
-                ?? new List<CargoViewModel>();
-
+            await CargarCargosFormularioAsync(apiClient, modelo);
             ViewBag.IdSolicitud = id;
-
             return View(modelo);
         }
 
@@ -400,47 +418,44 @@ public async Task<IActionResult> EditarSolicitud(int id)
         // POST: Eliminar solicitud de empleo
         // ==========================================
         [HttpPost]
+        [Authorize(Policy = WebPermissions.SolicitudesEmpleoGestionar)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EliminarSolicitud(int id)
         {
-            var client =
-                _httpClientFactory.CreateClient("API");
+            var client = _httpClientFactory.CreateClient("API");
 
             try
             {
-                var response =
-                    await client.DeleteAsync(
-                        $"api/SolicitudesEmpleo/{id}"
-                    );
-
+                using var response = await client.DeleteAsync($"api/SolicitudesEmpleo/{id}");
                 if (response.IsSuccessStatusCode)
                 {
-                    return RedirectToAction(
-                        nameof(Solicitudes)
-                    );
+                    TempData["SolicitudesExito"] = "La solicitud de empleo se eliminó correctamente.";
+                    return RedirectToAction(nameof(Solicitudes));
                 }
-
-                if (response.StatusCode ==
-                    System.Net.HttpStatusCode.NotFound)
-                {
+                if (response.StatusCode == HttpStatusCode.NotFound)
                     return NotFound();
-                }
 
-                return BadRequest();
+                TempData["SolicitudesError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo eliminar la solicitud.");
+                _logger.LogWarning("La API rechazó la eliminación de la solicitud {IdSolicitud}. HTTP {StatusCode}.", id, (int)response.StatusCode);
             }
-            catch (Exception)
+            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
             {
-                return BadRequest();
+                _logger.LogError(exception, "No se pudo eliminar la solicitud {IdSolicitud}.", id);
+                TempData["SolicitudesError"] = "No se pudo conectar con el servicio. La solicitud no se eliminó desde la WEB.";
             }
+
+            return RedirectToAction(nameof(Solicitudes));
         }
 
 
 // ==========================================
 // EMPLEADOS - LISTAR
 // ==========================================
+[Authorize(Policy = WebPermissions.EmpleadosVer)]
 public async Task<IActionResult> Empleados(
     string? filtro = "Todos",
-    int? cargo = null)
+    int? cargo = null,
+    string? busqueda = null)
 {
     var client =
         _httpClientFactory.CreateClient("API");
@@ -458,6 +473,8 @@ public async Task<IActionResult> Empleados(
                 "api/Empleados"
             )
             ?? new List<EmpleadoViewModel>();
+
+        var filtroNormalizado = filtro is "Activos" or "Baja" ? filtro : "Todos";
 
 
         // ==========================================
@@ -480,14 +497,14 @@ public async Task<IActionResult> Empleados(
         // FILTRO POR ESTADO
         // ==========================================
 
-        if (filtro == "Activos")
+        if (filtroNormalizado == "Activos")
         {
             empleados =
                 empleados
                     .Where(e => e.Estado == "Activo")
                     .ToList();
         }
-        else if (filtro == "Baja")
+        else if (filtroNormalizado == "Baja")
         {
             empleados =
                 empleados
@@ -508,28 +525,44 @@ public async Task<IActionResult> Empleados(
                     .ToList();
         }
 
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            var termino = busqueda.Trim();
+            empleados = empleados.Where(e =>
+                $"{e.Nombres} {e.Apellidos}".Contains(termino, StringComparison.OrdinalIgnoreCase) ||
+                (e.Nombres?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Apellidos?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Cedula?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Telefono?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Correo?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.NombreCargo?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                e.IdEmpleado.ToString().Contains(termino, StringComparison.OrdinalIgnoreCase)).ToList();
+        }
+
 
         // ==========================================
         // ENVIAR DATOS A LA VISTA
         // ==========================================
 
-        ViewBag.Filtro = filtro;
+        ViewBag.Filtro = filtroNormalizado;
 
         ViewBag.CargoSeleccionado = cargo;
 
         ViewBag.Cargos = cargos;
+        ViewBag.Busqueda = busqueda;
 
 
         return View(empleados);
     }
     catch (Exception)
     {
-        ViewBag.Filtro = filtro;
+        ViewBag.Filtro = filtro is "Activos" or "Baja" ? filtro : "Todos";
 
         ViewBag.CargoSeleccionado = cargo;
 
         ViewBag.Cargos =
             new List<CargoViewModel>();
+        ViewBag.Busqueda = busqueda;
 
         return View(
             new List<EmpleadoViewModel>()
@@ -542,6 +575,7 @@ public async Task<IActionResult> Empleados(
 // NUEVO EMPLEADO - MOSTRAR FORMULARIO
 // ==========================================
         [HttpGet]
+        [Authorize(Policy = WebPermissions.EmpleadosCrear)]
         public async Task<IActionResult> NuevoEmpleado()
         {
             var client =
@@ -617,6 +651,7 @@ public async Task<IActionResult> Empleados(
 // NUEVO EMPLEADO - GUARDAR
 // ==========================================
 [HttpPost]
+[Authorize(Policy = WebPermissions.EmpleadosCrear)]
 [ValidateAntiForgeryToken]
 public async Task<IActionResult> NuevoEmpleado(
     NuevaEmpleadoViewModel modelo)
@@ -790,6 +825,7 @@ public async Task<IActionResult> NuevoEmpleado(
 // VER EMPLEADO
 // ==========================================
     [HttpGet]
+    [Authorize(Policy = WebPermissions.EmpleadosVer)]
     public async Task<IActionResult> VerEmpleado(int id)
     {
         var client =
@@ -819,6 +855,7 @@ public async Task<IActionResult> NuevoEmpleado(
 // DAR DE BAJA EMPLEADO
 // ==========================================
 [HttpPost]
+[Authorize(Policy = WebPermissions.EmpleadosEditar)]
 [ValidateAntiForgeryToken]
 public async Task<IActionResult> DarDeBajaEmpleado(int id)
 {
@@ -851,6 +888,7 @@ public async Task<IActionResult> DarDeBajaEmpleado(int id)
 // EDITAR EMPLEADO - MOSTRAR FORMULARIO
 // ==========================================
 [HttpGet]
+[Authorize(Policy = WebPermissions.EmpleadosEditar)]
 public async Task<IActionResult> EditarEmpleado(int id)
 {
     var client =
@@ -1010,6 +1048,7 @@ public async Task<IActionResult> EditarEmpleado(int id)
 // EDITAR EMPLEADO - GUARDAR CAMBIOS
 // ==========================================
     [HttpPost]
+    [Authorize(Policy = WebPermissions.EmpleadosEditar)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditarEmpleado(
         int id,
@@ -1287,6 +1326,7 @@ public async Task<IActionResult> EditarEmpleado(int id)
 // ELIMINAR EMPLEADO
 // ==========================================
 [HttpPost]
+[Authorize(Policy = WebPermissions.EmpleadosEliminar)]
 [ValidateAntiForgeryToken]
 public async Task<IActionResult> EliminarEmpleado(int id)
 {
@@ -1351,21 +1391,60 @@ public async Task<IActionResult> EliminarEmpleado(int id)
     // ==========================================
     // CONTRATOS - LISTAR
     // ==========================================
-    public async Task<IActionResult> Contratos()
+    [Authorize(Policy = WebPermissions.ContratosVer)]
+    public async Task<IActionResult> Contratos(string? filtro = "Todos", string? busqueda = null)
     {
         var client =
             _httpClientFactory.CreateClient("API");
 
-        var response = await client.GetAsync("api/Contratos");
-        response.EnsureSuccessStatusCode();
-        var contratos = await response.Content.ReadFromJsonAsync<List<ContratoViewModel>>();
-        return View(contratos ?? new List<ContratoViewModel>());
+        try
+        {
+            using var response = await client.GetAsync("api/Contratos");
+            if (!response.IsSuccessStatusCode)
+            {
+                ViewBag.Error = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudieron cargar los contratos.");
+                return View(new List<ContratoViewModel>());
+            }
+
+            var contratos = await response.Content.ReadFromJsonAsync<List<ContratoViewModel>>() ?? [];
+            var filtroNormalizado = filtro is "Activos" or "Finalizados" ? filtro : "Todos";
+            if (filtroNormalizado == "Activos")
+                contratos = contratos.Where(c => string.Equals(c.Estado, "Activo", StringComparison.OrdinalIgnoreCase)).ToList();
+            else if (filtroNormalizado == "Finalizados")
+                contratos = contratos.Where(c => !string.Equals(c.Estado, "Activo", StringComparison.OrdinalIgnoreCase)).ToList();
+
+            if (!string.IsNullOrWhiteSpace(busqueda))
+            {
+                var termino = busqueda.Trim();
+                contratos = contratos.Where(c =>
+                    c.IdContrato.ToString().Contains(termino, StringComparison.OrdinalIgnoreCase) ||
+                    $"{c.NombresEmpleado} {c.ApellidosEmpleado}".Contains(termino, StringComparison.OrdinalIgnoreCase) ||
+                    (c.NombresEmpleado?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (c.ApellidosEmpleado?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (c.NombreCargo?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (c.TipoContrato?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (c.Estado?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+            }
+
+            ViewBag.Filtro = filtroNormalizado;
+            ViewBag.Busqueda = busqueda;
+            return View(contratos.OrderByDescending(c => c.FechaInicio).ToList());
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogError(exception, "No se pudieron cargar los contratos desde la API.");
+            ViewBag.Error = "No se pudo conectar con el servicio de contratos.";
+            ViewBag.Filtro = filtro is "Activos" or "Finalizados" ? filtro : "Todos";
+            ViewBag.Busqueda = busqueda;
+            return View(new List<ContratoViewModel>());
+        }
     }
 
     // ==========================================
     // NUEVO CONTRATO - MOSTRAR FORMULARIO
     // ==========================================
     [HttpGet]
+    [Authorize(Policy = WebPermissions.ContratosGestionar)]
     public async Task<IActionResult> NuevoContrato()
     {
         var client =
@@ -1426,6 +1505,7 @@ public async Task<IActionResult> EliminarEmpleado(int id)
 // NUEVO CONTRATO - GUARDAR
 // ==========================================
 [HttpPost]
+[Authorize(Policy = WebPermissions.ContratosGestionar)]
 [ValidateAntiForgeryToken]
 public async Task<IActionResult> NuevoContrato(
     ContratoViewModel contrato)

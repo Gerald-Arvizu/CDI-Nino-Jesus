@@ -1,6 +1,8 @@
 using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -17,6 +19,7 @@ public class ContactosEmergenciaController : ControllerBase
 
     // GET: api/ContactosEmergencia
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.ContactosEmergenciaVer)]
     public async Task<ActionResult<IEnumerable<ContactoEmergencium>>> GetContactosEmergencia()
     {
         return await _context.ContactoEmergencia
@@ -26,6 +29,7 @@ public class ContactosEmergenciaController : ControllerBase
 
     // GET: api/ContactosEmergencia/5
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.ContactosEmergenciaVer)]
     public async Task<ActionResult<ContactoEmergencium>> GetContactoEmergencia(int id)
     {
         var contacto = await _context.ContactoEmergencia
@@ -45,6 +49,7 @@ public class ContactosEmergenciaController : ControllerBase
 
     // POST: api/ContactosEmergencia
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.ContactosEmergenciaGestionar)]
     public async Task<ActionResult<ContactoEmergencium>> PostContactoEmergencia(
         ContactoEmergencium contacto)
     {
@@ -72,6 +77,7 @@ public class ContactosEmergenciaController : ControllerBase
 
     // PUT: api/ContactosEmergencia/5
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.ContactosEmergenciaGestionar)]
     public async Task<IActionResult> PutContactoEmergencia(
         int id,
         ContactoEmergencium contacto)
@@ -123,6 +129,7 @@ public class ContactosEmergenciaController : ControllerBase
 
     // DELETE: api/ContactosEmergencia/5
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.ContactosEmergenciaGestionar)]
     public async Task<IActionResult> DeleteContactoEmergencia(int id)
     {
         var contacto = await _context.ContactoEmergencia

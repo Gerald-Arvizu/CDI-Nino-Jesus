@@ -1,0 +1,147 @@
+@model WEB_CDI_NINO_JESUS.Models.PostulacionPublicaViewModel
+
+@{
+    ViewData["Title"] = "Solicitar empleo";
+}
+
+<div class="cdi-form-page">
+    <div class="container py-4 py-lg-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-9 col-xxl-8">
+                <a asp-controller="Home" asp-action="Index" class="cdi-back-link">
+                    <span aria-hidden="true">←</span> Volver al inicio
+                </a>
+
+                <div class="cdi-form-heading mt-4 mb-4">
+                    <p class="cdi-section-label">Trabaja con nosotros</p>
+                    <h1>Solicitud de empleo</h1>
+                    <p>Comparte tu información para que el equipo del CDI Niño Jesús pueda revisar tu candidatura.</p>
+                </div>
+
+                <div class="card cdi-form-card">
+                    <div class="card-body p-4 p-lg-5">
+                        <form asp-controller="Home" asp-action="SolicitarEmpleo" method="post">
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                            @if (ViewBag.CargosDisponibles != true)
+                            {
+                                <div class="alert alert-warning" role="status">
+                                    Por el momento no se pueden cargar los cargos disponibles. Inténtalo de nuevo más tarde.
+                                </div>
+                            }
+
+                            <section aria-labelledby="datosCandidatura" class="mb-4">
+                                <h2 id="datosCandidatura" class="cdi-form-section-title">Tu candidatura</h2>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="IdCargo" class="form-label"></label>
+                                        <select asp-for="IdCargo" class="form-select">
+                                            <option value="">Selecciona un cargo</option>
+                                            @foreach (var cargo in Model.Cargos)
+                                            {
+                                                <option value="@cargo.IdCargo">@cargo.NombreCargo</option>
+                                            }
+                                        </select>
+                                        <span asp-validation-for="IdCargo" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label asp-for="ProfesionOficio" class="form-label"></label>
+                                        <input asp-for="ProfesionOficio" class="form-control" autocomplete="organization-title" />
+                                        <span asp-validation-for="ProfesionOficio" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <label asp-for="NombresApellidos" class="form-label"></label>
+                                        <input asp-for="NombresApellidos" class="form-control" autocomplete="name" placeholder="Nombre y apellidos" />
+                                        <span asp-validation-for="NombresApellidos" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section aria-labelledby="datosContacto" class="mb-4">
+                                <h2 id="datosContacto" class="cdi-form-section-title">Datos de contacto</h2>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label asp-for="Cedula" class="form-label"></label>
+                                        <input asp-for="Cedula" class="form-control" autocomplete="off" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="Telefono" class="form-label"></label>
+                                        <input asp-for="Telefono" type="tel" class="form-control" autocomplete="tel" />
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="Correo" class="form-label"></label>
+                                        <input asp-for="Correo" type="email" class="form-control" autocomplete="email" />
+                                        <span asp-validation-for="Correo" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-12">
+                                        <label asp-for="Direccion" class="form-label"></label>
+                                        <input asp-for="Direccion" class="form-control" autocomplete="street-address" />
+                                        <span asp-validation-for="Direccion" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section aria-labelledby="datosPersonales" class="mb-4">
+                                <h2 id="datosPersonales" class="cdi-form-section-title">Información personal <span>(opcional)</span></h2>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label asp-for="LugarNacimiento" class="form-label"></label>
+                                        <input asp-for="LugarNacimiento" class="form-control" autocomplete="off" />
+                                        <span asp-validation-for="LugarNacimiento" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label asp-for="FechaNacimiento" class="form-label"></label>
+                                        <input asp-for="FechaNacimiento" type="date" class="form-control" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label asp-for="EstadoCivil" class="form-label"></label>
+                                        <select asp-for="EstadoCivil" class="form-select">
+                                            <option value="">Prefiero no indicar</option>
+                                            <option value="Soltero(a)">Soltero(a)</option>
+                                            <option value="Casado(a)">Casado(a)</option>
+                                            <option value="Unión de hecho">Unión de hecho</option>
+                                            <option value="Divorciado(a)">Divorciado(a)</option>
+                                            <option value="Viudo(a)">Viudo(a)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <details class="cdi-optional-details mb-4">
+                                <summary>Información adicional del cónyuge (opcional)</summary>
+                                <div class="row g-3 pt-3">
+                                    <div class="col-md-4">
+                                        <label asp-for="NombreConyuge" class="form-label"></label>
+                                        <input asp-for="NombreConyuge" class="form-control" />
+                                        <span asp-validation-for="NombreConyuge" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="OcupacionConyuge" class="form-label"></label>
+                                        <input asp-for="OcupacionConyuge" class="form-control" />
+                                        <span asp-validation-for="OcupacionConyuge" class="text-danger small"></span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label asp-for="LugarTrabajoConyuge" class="form-label"></label>
+                                        <input asp-for="LugarTrabajoConyuge" class="form-control" />
+                                        <span asp-validation-for="LugarTrabajoConyuge" class="text-danger small"></span>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 pt-2">
+                                <button type="submit" class="btn btn-cdi-primary btn-lg" disabled="@(ViewBag.CargosDisponibles != true)">
+                                    Enviar solicitud <span aria-hidden="true">→</span>
+                                </button>
+                                <span class="cdi-form-footnote">No necesitas crear una cuenta para postularte.</span>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

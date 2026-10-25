@@ -1,0 +1,470 @@
+@model WEB_CDI_NINO_JESUS.Models.NinoDetalleViewModel
+@{
+    ViewData["Title"] = "Detalle del niño";
+    var nino = Model.Nino;
+}
+
+<div class="container py-4 py-lg-5 nino-expediente">
+    <div class="cdi-record-header d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <p class="dashboard-eyebrow mb-2">Registro de niño · #@nino.IdNino</p>
+            <h1 class="h2 fw-bold mb-2">@nino.NombreNino @nino.ApellidoNino</h1>
+            <p class="text-secondary mb-0">Información registrada en el sistema.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+            @if (User.HasPermission(WebPermissions.MatriculasVer))
+            {
+                <a asp-controller="Matriculas" asp-action="Index" asp-route-idNino="@nino.IdNino" class="btn btn-outline-secondary">Ver matrículas</a>
+            }
+            @if (User.HasPermission(WebPermissions.MatriculasGestionar))
+            {
+                @if (User.HasPermission(WebPermissions.NinosVer))
+                {
+                    <a asp-controller="Matriculas" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-outline-primary">Registrar matrícula</a>
+                }
+            }
+            @if (User.HasPermission(WebPermissions.NinosGestionar))
+            {
+                <a asp-action="Editar" asp-route-id="@nino.IdNino" class="btn btn-outline-primary">Editar</a>
+            }
+        </div>
+    </div>
+
+    <nav class="cdi-record-nav" aria-label="Secciones del expediente">
+        <a href="#expediente-datos">Ficha</a>
+        @if (User.HasPermission(WebPermissions.MatriculasVer)) { <a href="#expediente-matriculas">Matrículas</a> }
+        @if (User.HasPermission(WebPermissions.FamiliaresVer)) { <a href="#expediente-familiares">Familiares</a> }
+        @if (User.HasPermission(WebPermissions.ResponsablesVer)) { <a href="#expediente-responsables">Responsables</a> }
+        @if (User.HasPermission(WebPermissions.ContactosEmergenciaVer)) { <a href="#expediente-contactos">Emergencia</a> }
+        @if (User.HasPermission(WebPermissions.SaludVer)) { <a href="#expediente-salud">Salud</a> }
+        @if (User.HasPermission(WebPermissions.VacunasVer)) { <a href="#expediente-vacunas">Vacunas</a> }
+        @if (User.HasPermission(WebPermissions.HabitosVer)) { <a href="#expediente-habitos">Hábitos</a> }
+        @if (User.HasPermission(WebPermissions.DocumentosVer) && User.HasPermission(WebPermissions.MatriculasVer)) { <a href="#expediente-documentos">Documentos</a> }
+    </nav>
+
+    @if (TempData["NinosExito"] is string mensajeExito)
+    {
+        <div class="alert alert-success" role="status">@mensajeExito</div>
+    }
+    @if (TempData["NinosError"] is string mensajeError)
+    {
+        <div class="alert alert-danger" role="alert">@mensajeError</div>
+    }
+    @if (TempData["SaludExito"] is string saludOk) { <div class="alert alert-success" role="status">@saludOk</div> }
+    @if (TempData["SaludError"] is string saludError) { <div class="alert alert-danger" role="alert">@saludError</div> }
+    @if (TempData["HabitosExito"] is string habitosOk) { <div class="alert alert-success" role="status">@habitosOk</div> }
+    @if (TempData["HabitosError"] is string habitosError) { <div class="alert alert-danger" role="alert">@habitosError</div> }
+    @if (TempData["VacunasExito"] is string vacunasOk) { <div class="alert alert-success" role="status">@vacunasOk</div> }
+    @if (TempData["VacunasError"] is string vacunasError) { <div class="alert alert-danger" role="alert">@vacunasError</div> }
+
+    <section id="expediente-datos" class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3 p-lg-4">
+            <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
+                <h2 class="h5 fw-bold mb-0">Datos personales</h2>
+                <span class="nino-status @(nino.Activo ? "is-active" : "is-inactive")">@(nino.Activo ? "Activo" : "Inactivo")</span>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6"><div class="nino-detail-field"><span>Nombres y apellidos</span><strong>@nino.NombreNino @nino.ApellidoNino</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Nombre conocido</span><strong>@(string.IsNullOrWhiteSpace(nino.NombreConocido) ? "No registrado" : nino.NombreConocido)</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Fecha de nacimiento</span><strong>@nino.FechaNacimiento?.ToString("dd/MM/yyyy")</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Lugar de nacimiento</span><strong>@nino.LugarNacimiento</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Departamento</span><strong>@(nino.DepartamentoNacimiento ?? "No registrado")</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Municipio</span><strong>@(nino.MunicipioNacimiento ?? "No registrado")</strong></div></div>
+                <div class="col-12"><div class="nino-detail-field"><span>Dirección</span><strong>@nino.Direccion</strong></div></div>
+            </div>
+            <div class="border-top mt-4 pt-4">
+                <h2 class="h5 fw-bold mb-3">Información de hermanos</h2>
+                <div class="row g-4">
+                    <div class="col-md-4"><div class="nino-detail-field"><span>¿Tiene hermanos?</span><strong>@(nino.TieneHermanos ? "Sí" : "No")</strong></div></div>
+                    <div class="col-md-4"><div class="nino-detail-field"><span>Menores de 7 años</span><strong>@(nino.HermanosMenores7?.ToString() ?? "No registrado")</strong></div></div>
+                    <div class="col-md-4"><div class="nino-detail-field"><span>De 7 años o más</span><strong>@(nino.HermanosMayores7?.ToString() ?? "No registrado")</strong></div></div>
+                </div>
+            </div>
+            @if (User.HasPermission(WebPermissions.NinosGestionar))
+            {
+                <div class="border-top mt-4 pt-4 d-flex justify-content-end">
+                    <form asp-controller="Ninos" asp-action="Eliminar" asp-route-id="@nino.IdNino" method="post" onsubmit="return confirm('¿Eliminar permanentemente este registro? Si tiene datos relacionados, la operación puede ser rechazada.');">
+                        <button type="submit" class="btn btn-outline-danger">Eliminar registro</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </section>
+
+    @if (User.HasPermission(WebPermissions.MatriculasVer))
+    {
+        <section id="expediente-matriculas" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Trayectoria del niño</p><h2 class="h5 fw-bold mb-0">Matrículas</h2></div>
+                    @if (User.HasPermission(WebPermissions.MatriculasGestionar))
+                    {
+                        @if (User.HasPermission(WebPermissions.NinosVer))
+                        {
+                            <a asp-controller="Matriculas" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar matrícula</a>
+                        }
+                    }
+                </div>
+                @if (Model.ErrorMatriculas is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorMatriculas</div>
+                }
+                else if (Model.Matriculas.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay matrículas registradas para este niño.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle ninos-table mb-0">
+                            <thead><tr><th>Fecha</th><th>Área CDI</th><th>Nivel</th><th>Cuota mensual</th><th>Observaciones</th><th class="text-end">Detalle</th></tr></thead>
+                            <tbody>
+                                @foreach (var matricula in Model.Matriculas.OrderByDescending(m => m.FechaMatricula))
+                                {
+                                    <tr>
+                                        <td><strong>#@matricula.IdMatricula</strong><small class="d-block text-secondary">@matricula.FechaMatricula?.ToString("dd/MM/yyyy")</small></td>
+                                        <td>@(matricula.AreaCdi ?? "—")</td><td>@(matricula.Nivel ?? "—")</td><td>@(matricula.CuotaMensual?.ToString("N2") ?? "—")</td><td>@(string.IsNullOrWhiteSpace(matricula.Observaciones) ? "—" : matricula.Observaciones)</td>
+                                        <td class="text-end"><a asp-controller="Matriculas" asp-action="Detalle" asp-route-id="@matricula.IdMatricula" class="btn btn-sm btn-outline-secondary">Ver matrícula</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (User.HasPermission(WebPermissions.DocumentosVer) && User.HasPermission(WebPermissions.MatriculasVer))
+    {
+        <section id="expediente-documentos" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Asociados a matrícula</p><h2 class="h5 fw-bold mb-0">Documentos</h2></div>
+                    <span class="cdi-section-hint">Consulta por cada matrícula del niño</span>
+                </div>
+                @if (Model.ErrorMatriculas is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorMatriculas</div>
+                }
+                else if (Model.Matriculas.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay matrículas registradas para consultar documentos.</p>
+                }
+                else
+                {
+                    <div class="cdi-document-shortcuts">
+                        @foreach (var matricula in Model.Matriculas.OrderByDescending(m => m.FechaMatricula))
+                        {
+                            <article class="cdi-document-shortcut"><div><strong>Matrícula #@matricula.IdMatricula</strong><small>@(matricula.AreaCdi ?? "Área no indicada") · @(matricula.Nivel ?? "Nivel no indicado")</small></div><div class="d-flex flex-wrap gap-2"><a asp-controller="Documentos" asp-action="Index" asp-route-idMatricula="@matricula.IdMatricula" class="btn btn-sm btn-outline-secondary">Ver documentos</a>@if (User.HasPermission(WebPermissions.DocumentosGestionar)) { <a asp-controller="Documentos" asp-action="Crear" asp-route-idMatricula="@matricula.IdMatricula" class="btn btn-sm btn-cdi-primary">Registrar</a> }</div></article>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (User.HasPermission(WebPermissions.SaludVer))
+    {
+        <section id="expediente-salud" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Expediente individual</p><h2 class="h5 fw-bold mb-0">Salud</h2></div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Model.Salud is not null)
+                        {
+                            <a asp-controller="Salud" asp-action="Detalle" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-secondary">Ver expediente</a>
+                            @if (User.HasPermission(WebPermissions.SaludGestionar))
+                            {
+                                <a asp-controller="Salud" asp-action="Editar" asp-route-idNino="@nino.IdNino" asp-route-id="@Model.Salud.IdSalud" class="btn btn-sm btn-outline-primary">Editar salud</a>
+                            }
+                        }
+                        else if (User.HasPermission(WebPermissions.SaludGestionar))
+                        {
+                            <a asp-controller="Salud" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar información de salud</a>
+                        }
+                    </div>
+                </div>
+                @if (Model.ErrorSalud is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorSalud</div>
+                }
+                else if (Model.Salud is null)
+                {
+                    <p class="text-secondary mb-0">No hay información de salud registrada para este niño.</p>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Nacimiento a término</span><strong>@(Model.Salud.NacimientoTermino ?? "No registrado")</strong></div></div>
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Tipo de parto</span><strong>@(Model.Salud.TipoParto ?? "No registrado")</strong></div></div>
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Lloró al nacer</span><strong>@(Model.Salud.LloroAlNacer is bool lloro ? (lloro ? "Sí" : "No") : "No registrado")</strong></div></div>
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Enfermedades</span><strong>@(Model.Salud.Enfermedades ?? "No registradas")</strong></div></div>
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Alergias</span><strong>@(Model.Salud.Alergias is bool alergias ? (alergias ? "Sí" : "No") : "No registrado")</strong></div></div>
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Discapacidad</span><strong>@(Model.Salud.Discapacidad is bool discapacidad ? (discapacidad ? "Sí" : "No") : "No registrado")</strong></div></div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (User.HasPermission(WebPermissions.HabitosVer))
+    {
+        <section id="expediente-habitos" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Rutinas y preferencias</p><h2 class="h5 fw-bold mb-0">Hábitos</h2></div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @if (Model.Habito is not null)
+                        {
+                            <a asp-controller="Habitos" asp-action="Detalle" asp-route-id="@Model.Habito.IdHabito" class="btn btn-sm btn-outline-secondary">Ver hábitos</a>
+                            @if (User.HasPermission(WebPermissions.HabitosGestionar))
+                            {
+                                <a asp-controller="Habitos" asp-action="Editar" asp-route-id="@Model.Habito.IdHabito" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <form asp-controller="Habitos" asp-action="Eliminar" asp-route-id="@Model.Habito.IdHabito" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar el registro de hábitos de este niño?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                </form>
+                            }
+                        }
+                        else if (User.HasPermission(WebPermissions.HabitosGestionar) && Model.ErrorHabitos is null)
+                        {
+                            <a asp-controller="Habitos" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar hábitos</a>
+                        }
+                    </div>
+                </div>
+                @if (Model.ErrorHabitos is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorHabitos</div>
+                }
+                else if (Model.Habito is null)
+                {
+                    <p class="text-secondary mb-0">No hay un registro de hábitos asociado a este niño.</p>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Apetito</span><strong>@(Model.Habito.Apetito ?? "No registrado")</strong></div></div>
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Sueño</span><strong>@(Model.Habito.Sueno ?? "No registrado")</strong></div></div>
+                        <div class="col-md-4"><div class="nino-detail-field"><span>Comportamiento</span><strong>@(Model.Habito.Comportamiento ?? "No registrado")</strong></div></div>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (User.HasPermission(WebPermissions.VacunasVer))
+    {
+        <section id="expediente-vacunas" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Registro de vacunación</p><h2 class="h5 fw-bold mb-0">Vacunas</h2></div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="NinoVacunas" asp-action="Index" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-secondary">Ver vacunas</a>
+                        <a asp-controller="Vacunas" asp-action="Index" class="btn btn-sm btn-outline-secondary">Catálogo</a>
+                        @if (User.HasPermission(WebPermissions.VacunasGestionar))
+                        {
+                            <a asp-controller="NinoVacunas" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar vacuna</a>
+                        }
+                    </div>
+                </div>
+                @if (Model.ErrorVacunas is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorVacunas</div>
+                }
+                else if (Model.Vacunas.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay registros de vacunas asociados a este niño.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle ninos-table mb-0">
+                            <thead><tr><th>Vacuna</th><th>Aplicada</th><th>Fecha de aplicación</th><th>Observación</th>@if (User.HasPermission(WebPermissions.VacunasGestionar)){<th class="text-end">Acciones</th>}</tr></thead>
+                            <tbody>
+                                @foreach (var registro in Model.Vacunas)
+                                {
+                                    <tr><td><strong>@(registro.NombreVacuna ?? $"Vacuna #{registro.IdVacuna}")</strong><small class="d-block text-secondary">@(registro.DescripcionVacuna ?? "")</small></td><td>@(registro.Aplicada ? "Sí" : "No")</td><td>@registro.FechaAplicacion?.ToString("dd/MM/yyyy")</td><td>@(registro.Observacion ?? "—")</td>@if (User.HasPermission(WebPermissions.VacunasGestionar)){<td class="text-end text-nowrap"><a asp-controller="NinoVacunas" asp-action="Editar" asp-route-idNino="@nino.IdNino" asp-route-idVacuna="@registro.IdVacuna" class="btn btn-sm btn-outline-primary">Editar</a><form asp-controller="NinoVacunas" asp-action="Eliminar" asp-route-idNino="@nino.IdNino" asp-route-idVacuna="@registro.IdVacuna" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar la asociación de esta vacuna con el niño?');"><button class="btn btn-sm btn-outline-danger">Desvincular</button></form></td>}</tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (User.HasPermission(WebPermissions.FamiliaresVer))
+    {
+        <section id="expediente-familiares" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Vínculos directos</p><h2 class="h5 fw-bold mb-0">Familiares</h2></div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="Familiares" asp-action="Index" class="btn btn-sm btn-outline-secondary">Ver familiares</a>
+                        @if (User.HasPermission(WebPermissions.FamiliaresGestionar))
+                        {
+                            <a asp-controller="Familiares" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Registrar y vincular</a>
+                            <a asp-controller="Familiares" asp-action="Asociar" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Vincular familiar</a>
+                        }
+                    </div>
+                </div>
+                @if (Model.ErrorFamiliares is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorFamiliares</div>
+                }
+                else if (Model.Familiares.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay familiares vinculados a este niño.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle ninos-table mb-0">
+                            <thead><tr><th>Familiar</th><th>Parentesco</th><th>Ocupación</th><th>Contacto</th>@if (User.HasPermission(WebPermissions.FamiliaresGestionar)){<th class="text-end">Acciones</th>}</tr></thead>
+                            <tbody>
+                                @foreach (var relacion in Model.Familiares)
+                                {
+                                    <tr>
+                                        <td><strong>@relacion.Familiar.Nombre @relacion.Familiar.Apellido</strong><small class="d-block text-secondary">@(relacion.Familiar.Cedula ?? "Cédula no registrada")</small></td>
+                                        <td>@relacion.Parentesco</td><td>@(relacion.Familiar.Ocupacion ?? "No registrado")</td><td>@(relacion.Familiar.LugarTrabajo ?? "No registrado")</td>
+                                        @if (User.HasPermission(WebPermissions.FamiliaresGestionar))
+                                        {
+                                            <td class="text-end text-nowrap">
+                                                <a asp-controller="Familiares" asp-action="EditarParentesco" asp-route-idNino="@nino.IdNino" asp-route-idFamiliar="@relacion.IdFamiliar" class="btn btn-sm btn-outline-primary">Parentesco</a>
+                                                <a asp-controller="Familiares" asp-action="Editar" asp-route-id="@relacion.IdFamiliar" class="btn btn-sm btn-outline-secondary">Editar datos</a>
+                                                <form asp-controller="Familiares" asp-action="Desasociar" asp-route-idNino="@nino.IdNino" asp-route-idFamiliar="@relacion.IdFamiliar" method="post" class="d-inline" onsubmit="return confirm('¿Quitar este vínculo familiar del niño? El registro del familiar se conservará.');">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Desvincular</button>
+                                                </form>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (User.HasPermission(WebPermissions.ResponsablesVer))
+    {
+        <section id="expediente-responsables" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Vinculados a matrícula</p><h2 class="h5 fw-bold mb-0">Responsables</h2></div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a asp-controller="Responsables" asp-action="Index" class="btn btn-sm btn-outline-secondary">Ver responsables</a>
+                        @if (User.HasPermission(WebPermissions.ResponsablesGestionar))
+                        {
+                            <a asp-controller="Responsables" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Registrar responsable</a>
+                        }
+                        @if (User.HasPermission(WebPermissions.MatriculasGestionar) && Model.Matriculas.Count > 0)
+                        {
+                            <a asp-controller="Responsables" asp-action="Asociar" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Vincular a matrícula</a>
+                        }
+                    </div>
+                </div>
+                @if (Model.ErrorResponsables is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorResponsables</div>
+                }
+                else if (Model.Matriculas.Count == 0)
+                {
+                    <p class="text-secondary mb-0">El niño no tiene matrículas registradas. La API vincula responsables a una matrícula existente.</p>
+                }
+                else if (Model.Responsables.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay responsables vinculados a las matrículas de este niño.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle ninos-table mb-0">
+                            <thead><tr><th>Responsable</th><th>Parentesco</th><th>Matrícula</th><th>Teléfonos</th>@if (User.HasPermission(WebPermissions.MatriculasGestionar)){<th class="text-end">Acciones</th>}</tr></thead>
+                            <tbody>
+                                @foreach (var vinculo in Model.Responsables)
+                                {
+                                    var matricula = Model.Matriculas.First(m => m.IdMatricula == vinculo.IdMatricula);
+                                    <tr>
+                                        <td><strong>@vinculo.Responsable.Nombre @vinculo.Responsable.Apellido</strong><small class="d-block text-secondary">@(vinculo.Responsable.Cedula ?? "Cédula no registrada")</small></td>
+                                        <td>@vinculo.Parentesco</td><td>#@matricula.IdMatricula · @(matricula.AreaCdi ?? matricula.Nivel ?? "Sin área indicada")</td>
+                                        <td>@(vinculo.Responsable.Celular ?? vinculo.Responsable.TelefonoCasa ?? "No registrado")</td>
+                                        @if (User.HasPermission(WebPermissions.MatriculasGestionar))
+                                        {
+                                            <td class="text-end text-nowrap">
+                                                <a asp-controller="Responsables" asp-action="EditarVinculo" asp-route-idNino="@nino.IdNino" asp-route-idMatricula="@vinculo.IdMatricula" asp-route-idResponsable="@vinculo.IdResponsable" class="btn btn-sm btn-outline-primary">Parentesco</a>
+                                                <form asp-controller="Responsables" asp-action="Desasociar" asp-route-idNino="@nino.IdNino" asp-route-idMatricula="@vinculo.IdMatricula" asp-route-idResponsable="@vinculo.IdResponsable" method="post" class="d-inline" onsubmit="return confirm('¿Quitar este responsable de la matrícula? El registro del responsable se conservará.');">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Desvincular</button>
+                                                </form>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @if (User.HasPermission(WebPermissions.ContactosEmergenciaVer))
+    {
+        <section id="expediente-contactos" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Asociados a matrícula</p><h2 class="h5 fw-bold mb-0">Contactos de emergencia</h2></div>
+                    @if (User.HasPermission(WebPermissions.ContactosEmergenciaGestionar) && Model.Matriculas.Count > 0)
+                    {
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var matricula in Model.Matriculas)
+                            {
+                                <a asp-controller="ContactosEmergencia" asp-action="Crear" asp-route-idNino="@nino.IdNino" asp-route-idMatricula="@matricula.IdMatricula" class="btn btn-sm btn-cdi-primary">Agregar a matrícula #@matricula.IdMatricula</a>
+                            }
+                        </div>
+                    }
+                </div>
+                @if (Model.ErrorContactos is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorContactos</div>
+                }
+                else if (Model.Matriculas.Count == 0)
+                {
+                    <p class="text-secondary mb-0">El niño no tiene matrículas registradas. La API asocia contactos de emergencia a una matrícula existente.</p>
+                }
+                else if (Model.ContactosEmergencia.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay contactos de emergencia en las matrículas de este niño.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle ninos-table mb-0">
+                            <thead><tr><th>Contacto</th><th>Parentesco</th><th>Celular</th><th>Matrícula</th><th>Principal</th>@if (User.HasPermission(WebPermissions.ContactosEmergenciaGestionar)){<th class="text-end">Acciones</th>}</tr></thead>
+                            <tbody>
+                                @foreach (var contacto in Model.ContactosEmergencia)
+                                {
+                                    <tr>
+                                        <td><strong>@contacto.NombreContacto @contacto.ApellidoContacto</strong><small class="d-block text-secondary">@(contacto.Direccion ?? "Dirección no registrada")</small></td>
+                                        <td>@contacto.Parentesco</td><td>@(contacto.Celular ?? "No registrado")</td><td>@contacto.MatriculaDescripcion</td><td>@(contacto.EsContactoPrincipal ? "Sí" : "No")</td>
+                                        @if (User.HasPermission(WebPermissions.ContactosEmergenciaGestionar))
+                                        {
+                                            <td class="text-end text-nowrap">
+                                                <a asp-controller="ContactosEmergencia" asp-action="Editar" asp-route-idNino="@nino.IdNino" asp-route-id="@contacto.IdContacto" class="btn btn-sm btn-outline-primary">Editar</a>
+                                                <form asp-controller="ContactosEmergencia" asp-action="Eliminar" asp-route-idNino="@nino.IdNino" asp-route-id="@contacto.IdContacto" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar este contacto de emergencia?');">
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
+                                                </form>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+</div>

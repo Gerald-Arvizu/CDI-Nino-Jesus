@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers
 {
@@ -19,6 +20,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/Saluds
         [HttpGet]
+        [Authorize(Policy = ApiPermissions.SaludVer)]
         public async Task<ActionResult<IEnumerable<SaludResponse>>> GetSaluds()
         {
             var saluds = await _context.Saluds
@@ -44,6 +46,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/Saluds/1
         [HttpGet("{id}")]
+        [Authorize(Policy = ApiPermissions.SaludVer)]
         public async Task<ActionResult<SaludResponse>> GetSalud(int id)
         {
             var salud = await _context.Saluds
@@ -78,6 +81,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // POST: api/Saluds
         [HttpPost]
+        [Authorize(Policy = ApiPermissions.SaludGestionar)]
         public async Task<ActionResult<SaludResponse>> PostSalud(
             SaludRequest request)
         {
@@ -135,6 +139,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // PUT: api/Saluds/1
         [HttpPut("{id}")]
+        [Authorize(Policy = ApiPermissions.SaludGestionar)]
         public async Task<IActionResult> PutSalud(
             int id,
             SaludRequest request)
@@ -180,6 +185,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // DELETE: api/Saluds/1
         [HttpDelete("{id}")]
+        [Authorize(Policy = ApiPermissions.SaludGestionar)]
         public async Task<IActionResult> DeleteSalud(int id)
         {
             var salud = await _context.Saluds

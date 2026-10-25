@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers
 {
@@ -19,6 +20,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/Permisos
         [HttpGet]
+        [Authorize(Policy = ApiPermissions.PermisosVer)]
         public async Task<ActionResult<IEnumerable<Permiso>>> GetPermisos()
         {
             return await _context.Permisos.ToListAsync();
@@ -26,6 +28,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/Permisos/1
         [HttpGet("{id}")]
+        [Authorize(Policy = ApiPermissions.PermisosVer)]
         public async Task<ActionResult<Permiso>> GetPermiso(int id)
         {
             var permiso = await _context.Permisos
@@ -44,6 +47,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // POST: api/Permisos
         [HttpPost]
+        [Authorize(Policy = ApiPermissions.PermisosGestionar)]
         public async Task<ActionResult<Permiso>> PostPermiso(Permiso permiso)
         {
             _context.Permisos.Add(permiso);
@@ -58,6 +62,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // PUT: api/Permisos/1
         [HttpPut("{id}")]
+        [Authorize(Policy = ApiPermissions.PermisosGestionar)]
         public async Task<IActionResult> PutPermiso(
             int id,
             Permiso permiso)
@@ -90,6 +95,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // DELETE: api/Permisos/1
         [HttpDelete("{id}")]
+        [Authorize(Policy = ApiPermissions.PermisosGestionar)]
         public async Task<IActionResult> DeletePermiso(int id)
         {
             var permiso = await _context.Permisos

@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using API_CDI_NINO_JESUS.Data;
 using API_CDI_NINO_JESUS.DTOs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,7 @@ public class AuthController : ControllerBase
 
     // POST: api/Auth/login
     [HttpPost("login")]
+    [AllowAnonymous]
     public async Task<IActionResult> Login(LoginDto dto)
     {
         // Buscar usuario por nombre de usuario

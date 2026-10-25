@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using API_CDI_NINO_JESUS;
 namespace API_CDI_NINO_JESUS.Controllers
 {
     [Route("api/[controller]")]
@@ -18,6 +19,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/NinoFamiliars
         [HttpGet]
+        [Authorize(Policy = ApiPermissions.FamiliaresVer)]
         public async Task<ActionResult<IEnumerable<NinoFamiliarResponse>>> GetNinoFamiliars()
         {
             var relaciones = await _context.NinoFamiliars
@@ -34,6 +36,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/NinoFamiliars/1/2
         [HttpGet("{idNino}/{idFamiliar}")]
+        [Authorize(Policy = ApiPermissions.FamiliaresVer)]
         public async Task<ActionResult<NinoFamiliarResponse>> GetNinoFamiliar(
             int idNino,
             int idFamiliar)
@@ -63,6 +66,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // POST: api/NinoFamiliars
         [HttpPost]
+        [Authorize(Policy = ApiPermissions.FamiliaresGestionar)]
         public async Task<ActionResult<NinoFamiliarResponse>> PostNinoFamiliar(
             NinoFamiliarRequest request)
         {
@@ -134,6 +138,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // PUT: api/NinoFamiliars/1/2
         [HttpPut("{idNino}/{idFamiliar}")]
+        [Authorize(Policy = ApiPermissions.FamiliaresGestionar)]
         public async Task<IActionResult> PutNinoFamiliar(
             int idNino,
             int idFamiliar,
@@ -170,6 +175,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // DELETE: api/NinoFamiliars/1/2
         [HttpDelete("{idNino}/{idFamiliar}")]
+        [Authorize(Policy = ApiPermissions.FamiliaresGestionar)]
         public async Task<IActionResult> DeleteNinoFamiliar(
             int idNino,
             int idFamiliar)

@@ -3,6 +3,7 @@ using API_CDI_NINO_JESUS.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -20,6 +21,7 @@ public class FamiliarsController : ControllerBase
 
     // GET: api/Familiars
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.FamiliaresVer)]
     public async Task<ActionResult<IEnumerable<Familiar>>> GetFamiliars()
     {
         return await _context.Familiars
@@ -29,6 +31,7 @@ public class FamiliarsController : ControllerBase
 
     // GET: api/Familiars/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.FamiliaresVer)]
     public async Task<ActionResult<Familiar>> GetFamiliar(int id)
     {
         var familiar = await _context.Familiars
@@ -48,6 +51,7 @@ public class FamiliarsController : ControllerBase
 
     // POST: api/Familiars
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.FamiliaresGestionar)]
     public async Task<ActionResult<Familiar>> PostFamiliar(
         FamiliarCreateDto dto)
     {
@@ -75,6 +79,7 @@ public class FamiliarsController : ControllerBase
 
     // PUT: api/Familiars/1
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.FamiliaresGestionar)]
     public async Task<IActionResult> PutFamiliar(
         int id,
         FamiliarCreateDto dto)
@@ -105,6 +110,7 @@ public class FamiliarsController : ControllerBase
 
     // DELETE: api/Familiars/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.FamiliaresGestionar)]
     public async Task<IActionResult> DeleteFamiliar(int id)
     {
         var familiar = await _context.Familiars

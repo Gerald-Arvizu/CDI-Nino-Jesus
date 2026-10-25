@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers
 {
@@ -19,6 +20,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/NinoVacunas
         [HttpGet]
+        [Authorize(Policy = ApiPermissions.VacunasVer)]
         public async Task<ActionResult<IEnumerable<NinoVacunaResponse>>> GetNinoVacunas()
         {
             var vacunas = await _context.NinoVacunas
@@ -37,6 +39,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/NinoVacunas/1/1
         [HttpGet("{idNino}/{idVacuna}")]
+        [Authorize(Policy = ApiPermissions.VacunasVer)]
         public async Task<ActionResult<NinoVacunaResponse>> GetNinoVacuna(
             int idNino,
             int idVacuna)
@@ -68,6 +71,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // POST: api/NinoVacunas
         [HttpPost]
+        [Authorize(Policy = ApiPermissions.VacunasGestionar)]
         public async Task<ActionResult<NinoVacunaResponse>> PostNinoVacuna(
             NinoVacunaRequest request)
         {
@@ -143,6 +147,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // PUT: api/NinoVacunas/1/1
         [HttpPut("{idNino}/{idVacuna}")]
+        [Authorize(Policy = ApiPermissions.VacunasGestionar)]
         public async Task<IActionResult> PutNinoVacuna(
             int idNino,
             int idVacuna,
@@ -181,6 +186,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // DELETE: api/NinoVacunas/1/1
         [HttpDelete("{idNino}/{idVacuna}")]
+        [Authorize(Policy = ApiPermissions.VacunasGestionar)]
         public async Task<IActionResult> DeleteNinoVacuna(
             int idNino,
             int idVacuna)

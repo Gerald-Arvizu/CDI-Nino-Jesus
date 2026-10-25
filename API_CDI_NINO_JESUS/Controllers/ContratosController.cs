@@ -2,6 +2,8 @@ using API_CDI_NINO_JESUS.Data.PersonalGenerado;
 using API_CDI_NINO_JESUS.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers
 {
@@ -25,6 +27,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpGet]
+        [Authorize(Policy = ApiPermissions.ContratosVer)]
         public async Task<ActionResult> GetContratos()
         {
             var contratos = await _context.Contratos
@@ -60,6 +63,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpGet("{id}")]
+        [Authorize(Policy = ApiPermissions.ContratosVer)]
         public async Task<ActionResult<Contrato>> GetContrato(int id)
         {
             var contrato = await _context.Contratos
@@ -85,6 +89,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpGet("empleados")]
+        [Authorize(Policy = ApiPermissions.ContratosVer)]
         public async Task<ActionResult> GetEmpleados()
         {
             var empleados = await _context.Empleados
@@ -108,6 +113,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpGet("cargos")]
+        [Authorize(Policy = ApiPermissions.ContratosVer)]
         public async Task<ActionResult> GetCargos()
         {
             var cargos = await _context.Cargos
@@ -130,6 +136,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpPost]
+        [Authorize(Policy = ApiPermissions.ContratosGestionar)]
         public async Task<ActionResult> CrearContrato([FromBody] ContratoCreateRequest contrato)
         {
             // ==========================================
@@ -230,6 +237,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpPut("{id}")]
+        [Authorize(Policy = ApiPermissions.ContratosGestionar)]
         public async Task<ActionResult> EditarContrato(
             int id,
             Contrato contrato)
@@ -333,6 +341,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // ==========================================
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = ApiPermissions.ContratosGestionar)]
         public async Task<ActionResult> EliminarContrato(int id)
         {
             var contrato = await _context.Contratos

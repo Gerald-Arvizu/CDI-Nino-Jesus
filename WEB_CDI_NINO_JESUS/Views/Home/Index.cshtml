@@ -1,125 +1,220 @@
-﻿@{
-    ViewData["Title"] = "Inicio";
+@using System.Security.Claims
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    ViewData["Title"] = signedIn ? "Panel principal" : "CDI Niño Jesús";
 }
 
-<div class="container mt-4">
-
-    <div class="text-center mb-5">
-        <h1 class="display-4 fw-bold">CDI Niño Jesús</h1>
-        <p class="lead">
-            Sistema de Gestión Administrativa
-        </p>
+@if (!signedIn)
+{
+    <div class="public-home">
+        <section class="cdi-hero">
+            <div class="container py-5 py-lg-6">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-7">
+                        <div class="cdi-eyebrow mb-3">
+                            <span class="cdi-eyebrow-dot" aria-hidden="true"></span>
+                            Centro de Desarrollo Infantil
+                        </div>
+                        <h1 class="cdi-hero-title">CDI Niño Jesús</h1>
+                        <p class="cdi-hero-subtitle">Sistema de gestión y espacio para crecer</p>
+                        <p class="cdi-hero-description">
+                            Acompañamos el desarrollo de niñas y niños con atención, aprendizaje y bienestar,
+                            en un entorno que valora cada etapa de su crecimiento.
+                        </p>
+                        <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+                            <a asp-controller="Login" asp-action="Index" class="btn btn-cdi-primary btn-lg">
+                                Iniciar sesión <span aria-hidden="true">→</span>
+                            </a>
+                            <a asp-controller="Home" asp-action="SolicitarEmpleo" class="btn btn-cdi-light btn-lg">
+                                Trabaja con nosotros
+                            </a>
+                        </div>
+                        <div class="cdi-hero-note mt-4">
+                            <span class="cdi-note-icon" aria-hidden="true">✦</span>
+                            Un compromiso compartido con la niñez y sus familias.
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="cdi-hero-art" aria-label="Ilustración institucional del CDI Niño Jesús">
+                            <div class="cdi-art-orbit cdi-art-orbit-one"></div>
+                            <div class="cdi-art-orbit cdi-art-orbit-two"></div>
+                            <div class="cdi-art-sun" aria-hidden="true"></div>
+                            <div class="cdi-art-card">
+                                <div class="cdi-art-mark" aria-hidden="true">
+                                    <svg viewBox="0 0 80 80" focusable="false">
+                                        <path d="M40 10c3 0 5.5 2.5 5.5 5.5v5.2a21 21 0 0 1 6.7 2.8l4.5-2.6a5.5 5.5 0 0 1 5.5 9.5l-4.5 2.6a21 21 0 0 1 0 7.8l4.5 2.6a5.5 5.5 0 1 1-5.5 9.5l-4.5-2.6a21 21 0 0 1-6.7 2.8v5.2a5.5 5.5 0 0 1-11 0v-5.2a21 21 0 0 1-6.7-2.8l-4.5 2.6a5.5 5.5 0 1 1-5.5-9.5l4.5-2.6a21 21 0 0 1 0-7.8l-4.5-2.6a5.5 5.5 0 0 1 5.5-9.5l4.5 2.6a21 21 0 0 1 6.7-2.8v-5.2C34.5 12.5 37 10 40 10Z" />
+                                        <circle cx="40" cy="37" r="10" />
+                                        <path d="M25 67c2.7-8.4 8-12.6 15-12.6S52.3 58.6 55 67" />
+                                    </svg>
+                                </div>
+                                <p class="cdi-art-kicker">CDI Niño Jesús</p>
+                                <h2>Crecer con cuidado<br />y acompañamiento</h2>
+                                <div class="cdi-art-divider"></div>
+                                <p class="cdi-art-caption">Desarrollo · Bienestar · Comunidad</p>
+                            </div>
+                            <div class="cdi-art-spark cdi-art-spark-one" aria-hidden="true">✳</div>
+                            <div class="cdi-art-spark cdi-art-spark-two" aria-hidden="true">✦</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="cdi-purpose py-5 py-lg-6">
+            <div class="container">
+                <div class="row justify-content-center text-center mb-4 mb-lg-5">
+                    <div class="col-lg-8">
+                        <p class="cdi-section-label">Nuestro propósito</p>
+                        <h2 class="cdi-section-title">Un lugar para aprender, descubrir y desarrollarse</h2>
+                        <p class="cdi-section-lead">
+                            El CDI Niño Jesús promueve una atención integral centrada en las necesidades de la niñez,
+                            con la participación de las familias y de un equipo comprometido.
+                        </p>
+                    </div>
+                </div>
+                <div class="row g-3 g-lg-4">
+                    <div class="col-md-4"><article class="cdi-purpose-card h-100"><span class="cdi-purpose-icon cdi-icon-coral" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M16 27s-11-6.7-11-14a6 6 0 0 1 11-3.2A6 6 0 0 1 27 13c0 7.3-11 14-11 14Z" /></svg></span><h3>Cuidado cercano</h3><p>Atención respetuosa y cálida, tomando en cuenta el bienestar de cada niña y niño.</p></article></div>
+                    <div class="col-md-4"><article class="cdi-purpose-card h-100"><span class="cdi-purpose-icon cdi-icon-green" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M5 25c13 0 21-7 22-20C14 6 7 13 7 22M8 24c4-6 9-10 16-14" /></svg></span><h3>Desarrollo integral</h3><p>Experiencias que acompañan el aprendizaje, la autonomía y el crecimiento.</p></article></div>
+                    <div class="col-md-4"><article class="cdi-purpose-card h-100"><span class="cdi-purpose-icon cdi-icon-blue" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="12" cy="11" r="4" /><circle cx="22" cy="13" r="3" /><path d="M4 26c0-5 3-8 8-8s8 3 8 8M19 20c4-1 8 1 9 5" /></svg></span><h3>Trabajo en comunidad</h3><p>Una relación de colaboración entre las familias y quienes acompañan a la niñez.</p></article></div>
+                </div>
+                <div class="cdi-employment-cta mt-5 mt-lg-6">
+                    <div><p class="cdi-section-label mb-2">Forma parte del equipo</p><h2>¿Te gustaría trabajar con nosotros?</h2><p>Conoce las oportunidades y envía tu solicitud de empleo.</p></div>
+                    <a asp-controller="Home" asp-action="SolicitarEmpleo" class="btn btn-cdi-primary">Solicitar empleo <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </section>
     </div>
+}
+else
+{
+    var canPersonal = User.HasAnyPermission(WebPermissions.PersonalSections);
+    var canChildren = User.HasPermission(WebPermissions.NinosVer);
+    var canInventory = User.HasAnyPermission(new[] { WebPermissions.ProductosVer, WebPermissions.CategoriasVer, WebPermissions.MovimientosInventarioVer });
+    var canDocuments = User.HasAnyPermission(new[] { WebPermissions.DocumentosVer, WebPermissions.TiposDocumentoVer });
+    var canRetiros = User.HasPermission(WebPermissions.RetirosVer);
+    var canSecurity = User.HasAnyPermission(new[] { WebPermissions.RolesVer, WebPermissions.RolesGestionar, WebPermissions.PermisosVer, WebPermissions.PermisosGestionar });
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Usuario";
 
-    <div class="row g-4">
+    <div class="dashboard-shell">
+        <aside class="dashboard-sidebar" aria-label="Navegación del sistema">
+            <div class="dashboard-sidebar-heading">Espacio de trabajo</div>
+            <nav class="dashboard-nav">
+                <a class="dashboard-nav-link active" asp-controller="Home" asp-action="Index" aria-current="page">
+                    <span class="dashboard-nav-icon" aria-hidden="true">⌂</span><span>Inicio</span>
+                </a>
+                @if (canPersonal)
+                {
+                    <a class="dashboard-nav-link" asp-controller="Personal" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">♙</span><span>Personal</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.UsuariosVer)) { <a class="dashboard-nav-link" asp-controller="Usuarios" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">♙</span><span>Usuarios</span></a> }
+                @if (canRetiros) { <a class="dashboard-nav-link" asp-controller="Retiros" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">↔</span><span>Personas autorizadas</span></a> }
+                @if (canChildren)
+                {
+                    <a class="dashboard-nav-link" asp-controller="Ninos" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">♡</span><span>Niños</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.MatriculasVer))
+                {
+                    <a class="dashboard-nav-link" asp-controller="Matriculas" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">▤</span><span>Matrículas</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.SaludVer))
+                {
+                    <a class="dashboard-nav-link" asp-controller="Salud" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">＋</span><span>Salud</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.VacunasVer))
+                {
+                    <a class="dashboard-nav-link" asp-controller="Vacunas" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">✚</span><span>Vacunas</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.HabitosVer))
+                {
+                    <a class="dashboard-nav-link" asp-controller="Habitos" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">＋</span><span>Hábitos</span></a>
+                }
+                @if (canInventory)
+                {
+                    <a class="dashboard-nav-link" asp-controller="Inventario" asp-action="Index"><span class="dashboard-nav-icon" aria-hidden="true">▦</span><span>Inventario</span></a>
+                }
+                @if (canDocuments)
+                {
+                    <a class="dashboard-nav-link" asp-controller="Documentos" asp-action="Inicio"><span class="dashboard-nav-icon" aria-hidden="true">▤</span><span>Documentos</span></a>
+                }
+                @if (canSecurity)
+                {
+                    <span class="dashboard-nav-link is-upcoming" aria-disabled="true"><span class="dashboard-nav-icon" aria-hidden="true">⚿</span><span>Seguridad</span><small>Próximamente</small></span>
+                }
+            </nav>
+            <div class="dashboard-sidebar-note"><span class="dashboard-status-dot"></span> Sesión protegida</div>
+        </aside>
 
-        <!-- Niños -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4 class="card-title">Niños</h4>
-                    <p class="card-text">
-                        Gestión de la información de los niños del CDI.
-                    </p>
-                    <a href="#" class="btn btn-primary">
-                        Administrar
-                    </a>
+        <section class="dashboard-content">
+            <div class="dashboard-welcome">
+                <div>
+                    <p class="dashboard-eyebrow">Panel principal · @role</p>
+                    <h1>Bienvenido, @User.Identity?.Name</h1>
+                    <p>Desde aquí puedes acceder a las áreas habilitadas para tu perfil.</p>
                 </div>
+                <div class="dashboard-date"><span class="dashboard-date-icon" aria-hidden="true">◷</span>@DateTime.Today.ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es"))</div>
             </div>
-        </div>
 
-        <!-- Matrículas -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4 class="card-title">Matrículas</h4>
-                    <p class="card-text">
-                        Registro y gestión de matrículas.
-                    </p>
-                    <a href="#" class="btn btn-primary">
-                        Administrar
-                    </a>
-                </div>
+            <div class="dashboard-section-heading">
+                <div><p class="dashboard-eyebrow">Espacio de trabajo</p><h2>Módulos disponibles</h2></div>
+                <span class="dashboard-muted">Accesos a las áreas habilitadas para tu cuenta.</span>
             </div>
-        </div>
-
-        <!-- Responsables -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4 class="card-title">Responsables</h4>
-                    <p class="card-text">
-                        Gestión de padres, madres y responsables.
-                    </p>
-                    <a href="#" class="btn btn-primary">
-                        Administrar
-                    </a>
-                </div>
+            <div class="dashboard-module-grid">
+                @if (canChildren) { <a class="dashboard-module-card" asp-controller="Ninos" asp-action="Index"><span class="dashboard-module-icon stat-mint" aria-hidden="true">♡</span><span><strong>Niños y expedientes</strong><small>Ficha, familia, salud y seguimiento</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.MatriculasVer)) { <a class="dashboard-module-card" asp-controller="Matriculas" asp-action="Index"><span class="dashboard-module-icon stat-amber" aria-hidden="true">▣</span><span><strong>Matrículas</strong><small>Consulta y gestión por niño</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.FamiliaresVer)) { <a class="dashboard-module-card" asp-controller="Familiares" asp-action="Index"><span class="dashboard-module-icon stat-coral" aria-hidden="true">♧</span><span><strong>Familiares</strong><small>Vínculos familiares registrados</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.ResponsablesVer)) { <a class="dashboard-module-card" asp-controller="Responsables" asp-action="Index"><span class="dashboard-module-icon stat-violet" aria-hidden="true">♙</span><span><strong>Responsables</strong><small>Responsables asociados a matrículas</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.SaludVer)) { <a class="dashboard-module-card" asp-controller="Salud" asp-action="Index"><span class="dashboard-module-icon stat-coral" aria-hidden="true">＋</span><span><strong>Salud</strong><small>Expedientes de salud infantil</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.VacunasVer)) { <a class="dashboard-module-card" asp-controller="Vacunas" asp-action="Index"><span class="dashboard-module-icon stat-blue" aria-hidden="true">✓</span><span><strong>Vacunas</strong><small>Catálogo y registros de aplicación</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.HabitosVer)) { <a class="dashboard-module-card" asp-controller="Habitos" asp-action="Index"><span class="dashboard-module-icon stat-green" aria-hidden="true">✳</span><span><strong>Hábitos</strong><small>Registro y seguimiento</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (canPersonal) { <a class="dashboard-module-card" asp-controller="Personal" asp-action="Index"><span class="dashboard-module-icon stat-blue" aria-hidden="true">♧</span><span><strong>Personal</strong><small>Empleados, solicitudes y contratos</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (canRetiros) { <a class="dashboard-module-card" asp-controller="Retiros" asp-action="Index"><span class="dashboard-module-icon stat-coral" aria-hidden="true">↔</span><span><strong>Personas autorizadas</strong><small>Retiro de niños por matrícula</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (canInventory) { <a class="dashboard-module-card" asp-controller="Inventario" asp-action="Index"><span class="dashboard-module-icon stat-amber" aria-hidden="true">▦</span><span><strong>Inventario</strong><small>Productos, categorías y movimientos</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (canDocuments) { <a class="dashboard-module-card" asp-controller="Documentos" asp-action="Inicio"><span class="dashboard-module-icon stat-coral" aria-hidden="true">▤</span><span><strong>Documentos</strong><small>Registros y tipos documentales</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.UsuariosVer)) { <a class="dashboard-module-card" asp-controller="Usuarios" asp-action="Index"><span class="dashboard-module-icon stat-violet" aria-hidden="true">♙</span><span><strong>Usuarios</strong><small>Administración de cuentas</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.RolesVer)) { <div class="dashboard-module-card is-upcoming"><span class="dashboard-module-icon stat-violet" aria-hidden="true">◇</span><span><strong>Roles y permisos</strong><small>Configuración de seguridad</small></span><span class="quick-upcoming">Próximamente</span></div> }
             </div>
-        </div>
 
-        <!-- Salud -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4 class="card-title">Salud</h4>
-                    <p class="card-text">
-                        Información médica y de salud de los niños.
-                    </p>
-                    <a href="#" class="btn btn-primary">
-                        Administrar
-                    </a>
-                </div>
+            <div class="dashboard-section-heading dashboard-quick-heading">
+                <div><p class="dashboard-eyebrow">Acceso directo</p><h2>Accesos rápidos</h2></div>
             </div>
-        </div>
-
-        <!-- Hábitos -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4 class="card-title">Hábitos</h4>
-                    <p class="card-text">
-                        Registro de hábitos y comportamiento.
-                    </p>
-                    <a href="#" class="btn btn-primary">
-                        Administrar
-                    </a>
-                </div>
+            <div class="dashboard-quick-grid">
+                @if (User.HasPermission(WebPermissions.EmpleadosVer))
+                {
+                    <a class="dashboard-quick-card" asp-controller="Personal" asp-action="Empleados"><span class="quick-card-icon stat-blue" aria-hidden="true">♙</span><span><strong>Personal</strong><small>Consultar empleados</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.SolicitudesEmpleoVer))
+                {
+                    <a class="dashboard-quick-card" asp-controller="Personal" asp-action="Solicitudes"><span class="quick-card-icon stat-amber" aria-hidden="true">✉</span><span><strong>Solicitudes de empleo</strong><small>Revisar candidaturas</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.ContratosVer))
+                {
+                    <a class="dashboard-quick-card" asp-controller="Personal" asp-action="Contratos"><span class="quick-card-icon stat-violet" aria-hidden="true">▣</span><span><strong>Contratos</strong><small>Consultar contratos</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (canChildren)
+                {
+                    <a class="dashboard-quick-card" asp-controller="Ninos" asp-action="Index"><span class="quick-card-icon stat-mint" aria-hidden="true">♡</span><span><strong>Niños</strong><small>Consultar registros</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (canInventory)
+                {
+                    <a class="dashboard-quick-card" asp-controller="Inventario" asp-action="Index"><span class="quick-card-icon stat-amber" aria-hidden="true">▦</span><span><strong>Inventario</strong><small>Productos, categorías y movimientos</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (canDocuments)
+                {
+                    <a class="dashboard-quick-card" asp-controller="Documentos" asp-action="Inicio"><span class="quick-card-icon stat-coral" aria-hidden="true">▤</span><span><strong>Documentos</strong><small>Registros y tipos documentales</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.HabitosVer))
+                {
+                    <a class="dashboard-quick-card" asp-controller="Habitos" asp-action="Index"><span class="quick-card-icon stat-green" aria-hidden="true">✿</span><span><strong>Hábitos</strong><small>Registro y consulta</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (canRetiros) { <a class="dashboard-quick-card" asp-controller="Retiros" asp-action="Index"><span class="quick-card-icon stat-violet" aria-hidden="true">↔</span><span><strong>Personas autorizadas</strong><small>Retiro de niños por matrícula</small></span><span class="quick-arrow" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.UsuariosVer))
+                {
+                    <a class="dashboard-quick-card" asp-controller="Usuarios" asp-action="Index"><span class="quick-card-icon stat-coral" aria-hidden="true">♙</span><span><strong>Usuarios</strong><small>Administración de cuentas</small></span><span class="quick-arrow" aria-hidden="true">→</span></a>
+                }
+                @if (User.HasPermission(WebPermissions.RolesVer))
+                {
+                    <div class="dashboard-quick-card is-upcoming"><span class="quick-card-icon stat-violet" aria-hidden="true">◇</span><span><strong>Roles y permisos</strong><small>Configuración de seguridad</small></span><span class="quick-upcoming">Próximamente</span></div>
+                }
             </div>
-        </div>
-
-        <!-- Inventario -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4 class="card-title">Inventario</h4>
-                    <p class="card-text">
-                        Gestión de productos y movimientos de inventario.
-                    </p>
-                    <a href="#" class="btn btn-primary">
-                        Administrar
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Personal -->
-        <div class="col-md-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-                    <h4 class="card-title">Personal</h4>
-                    <p class="card-text">
-                        Gestión de solicitudes, empleados y contratos del CDI.
-                    </p>
-                    <a asp-controller="Personal"
-                       asp-action="Index"
-                       class="btn btn-primary">
-                        Administrar
-                    </a>
-                </div>
-            </div>
-        </div>
-
+        </section>
     </div>
-
-</div>
+}

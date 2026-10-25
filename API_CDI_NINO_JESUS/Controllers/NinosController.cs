@@ -3,6 +3,7 @@ using API_CDI_NINO_JESUS.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -20,6 +21,7 @@ public class NinosController : ControllerBase
 
     // GET: api/Ninos
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.NinosVer)]
     public async Task<ActionResult<IEnumerable<Nino>>> GetNinos()
     {
         return await _context.Ninos
@@ -29,6 +31,7 @@ public class NinosController : ControllerBase
 
     // GET: api/Ninos/5
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.NinosVer)]
     public async Task<ActionResult<Nino>> GetNino(int id)
     {
         var nino = await _context.Ninos
@@ -48,6 +51,7 @@ public class NinosController : ControllerBase
 
     // POST: api/Ninos
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.NinosGestionar)]
     public async Task<ActionResult<Nino>> PostNino(
         NinoCreateDto dto)
     {
@@ -80,6 +84,7 @@ public class NinosController : ControllerBase
 
     // PUT: api/Ninos/5
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.NinosGestionar)]
     public async Task<IActionResult> PutNino(
         int id,
         NinoCreateDto dto)
@@ -115,6 +120,7 @@ public class NinosController : ControllerBase
 
     // DELETE: api/Ninos/5
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.NinosGestionar)]
     public async Task<IActionResult> DeleteNino(int id)
     {
         var nino = await _context.Ninos

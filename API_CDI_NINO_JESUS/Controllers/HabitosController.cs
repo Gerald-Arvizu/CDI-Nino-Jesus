@@ -3,6 +3,7 @@ using API_CDI_NINO_JESUS.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -20,6 +21,7 @@ public class HabitosController : ControllerBase
 
     // GET: api/Habitos
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.HabitosVer)]
     public async Task<ActionResult<IEnumerable<Habito>>> GetHabitos()
     {
         return await _context.Habitos
@@ -29,6 +31,7 @@ public class HabitosController : ControllerBase
 
     // GET: api/Habitos/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.HabitosVer)]
     public async Task<ActionResult<Habito>> GetHabito(int id)
     {
         var habito = await _context.Habitos
@@ -48,6 +51,7 @@ public class HabitosController : ControllerBase
 
     // POST: api/Habitos
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.HabitosGestionar)]
 public async Task<ActionResult<Habito>> PostHabito(HabitoCreateDto dto)
 {
     // Verificar que el niño exista
@@ -91,6 +95,7 @@ public async Task<ActionResult<Habito>> PostHabito(HabitoCreateDto dto)
 }
     // PUT: api/Habitos/1
    [HttpPut("{id}")]
+   [Authorize(Policy = ApiPermissions.HabitosGestionar)]
 public async Task<IActionResult> PutHabito(
     int id,
     HabitoCreateDto dto)
@@ -142,6 +147,7 @@ public async Task<IActionResult> PutHabito(
 
     // DELETE: api/Habitos/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.HabitosGestionar)]
     public async Task<IActionResult> DeleteHabito(int id)
     {
         var habito = await _context.Habitos

@@ -2,6 +2,8 @@ using API_CDI_NINO_JESUS.Data;
 using API_CDI_NINO_JESUS.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -18,6 +20,7 @@ public class ProductosController : ControllerBase
 
     // GET: api/Productos
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.ProductosVer)]
     public async Task<ActionResult<IEnumerable<Producto>>> GetProductos()
     {
         return await _context.Productos
@@ -27,6 +30,7 @@ public class ProductosController : ControllerBase
 
     // GET: api/Productos/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.ProductosVer)]
     public async Task<ActionResult<Producto>> GetProducto(int id)
     {
         var producto = await _context.Productos
@@ -46,6 +50,7 @@ public class ProductosController : ControllerBase
 
     // POST: api/Productos
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.ProductosGestionar)]
     public async Task<ActionResult<Producto>> PostProducto(
         ProductoCreateDto dto)
     {
@@ -86,6 +91,7 @@ public class ProductosController : ControllerBase
 
     // PUT: api/Productos/1
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.ProductosGestionar)]
     public async Task<IActionResult> PutProducto(
         int id,
         ProductoCreateDto dto)
@@ -130,6 +136,7 @@ public class ProductosController : ControllerBase
 
     // DELETE: api/Productos/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.ProductosGestionar)]
     public async Task<IActionResult> DeleteProducto(int id)
     {
         var producto = await _context.Productos

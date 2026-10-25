@@ -1,0 +1,51 @@
+@model WEB_CDI_NINO_JESUS.Models.HabitoViewModel
+@using WEB_CDI_NINO_JESUS.Security
+@{
+    ViewData["Title"] = "Detalle de hábitos";
+    string SiNo(bool? value) => value.HasValue ? (value.Value ? "Sí" : "No") : "No registrado";
+}
+
+<div class="container py-4 py-lg-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <p class="dashboard-eyebrow mb-2">Hábitos · Registro #@Model.IdHabito</p>
+            <h1 class="h2 fw-bold mb-1">@(Model.NombreNino ?? $"Niño #{Model.IdNino}")</h1>
+            <p class="text-secondary mb-0">Información de hábitos asociada al niño.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Ninos" asp-action="Detalle" asp-route-id="@Model.IdNino" class="btn btn-outline-secondary">Volver al niño</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Listado</a>
+            @if (User.HasPermission(WebPermissions.HabitosGestionar))
+            {
+                <a asp-action="Editar" asp-route-id="@Model.IdHabito" class="btn btn-outline-primary">Editar</a>
+                <form asp-action="Eliminar" asp-route-id="@Model.IdHabito" method="post" onsubmit="return confirm('¿Eliminar este registro de hábitos?');">
+                    <button type="submit" class="btn btn-outline-danger">Eliminar</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (TempData["HabitosExito"] is string success) { <div class="alert alert-success" role="status">@success</div> }
+    @if (TempData["HabitosError"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+    @if (ViewBag.Advertencia is string warning) { <div class="alert alert-warning" role="alert">@warning</div> }
+
+    <section class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-3 p-lg-4">
+            <div class="row g-4">
+                <div class="col-md-6"><div class="nino-detail-field"><span>Apetito</span><strong>@(Model.Apetito ?? "No registrado")</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Sueño</span><strong>@(Model.Sueno ?? "No registrado")</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Preferencia musical</span><strong>@(Model.PreferenciaMusica ?? "No registrada")</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Comportamiento</span><strong>@(Model.Comportamiento ?? "No registrado")</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Tipo de juego</span><strong>@(Model.TipoJuego ?? "No registrado")</strong></div></div>
+                <div class="col-md-6"><div class="nino-detail-field"><span>Miedos</span><strong>@(Model.Miedos ?? "No registrados")</strong></div></div>
+                <div class="col-md-4"><div class="nino-detail-field"><span>Succión del dedo</span><strong>@SiNo(Model.SuccionDedo)</strong></div></div>
+                <div class="col-md-4"><div class="nino-detail-field"><span>Uso de chupete</span><strong>@SiNo(Model.UsoChupete)</strong></div></div>
+                <div class="col-md-4"><div class="nino-detail-field"><span>Usa colchón</span><strong>@SiNo(Model.UsaColchon)</strong></div></div>
+                <div class="col-md-4"><div class="nino-detail-field"><span>Usa almohada</span><strong>@SiNo(Model.UsaAlmohada)</strong></div></div>
+                <div class="col-md-4"><div class="nino-detail-field"><span>Presenta berrinches</span><strong>@SiNo(Model.PresentaBerrinches)</strong></div></div>
+                <div class="col-md-4"><div class="nino-detail-field"><span>Control de esfínteres</span><strong>@SiNo(Model.ControlEsfinteres)</strong></div></div>
+                <div class="col-12"><div class="nino-detail-field"><span>Observaciones</span><strong class="text-break">@(Model.Observaciones ?? "No registradas")</strong></div></div>
+            </div>
+        </div>
+    </section>
+</div>

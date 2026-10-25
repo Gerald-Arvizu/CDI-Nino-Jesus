@@ -1,6 +1,8 @@
 using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -17,6 +19,7 @@ public class DocumentosController : ControllerBase
 
     // GET: api/Documentos
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.DocumentosVer)]
     public async Task<ActionResult<IEnumerable<Documento>>> GetDocumentos()
     {
         return await _context.Documentos
@@ -26,6 +29,7 @@ public class DocumentosController : ControllerBase
 
     // GET: api/Documentos/5
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.DocumentosVer)]
     public async Task<ActionResult<Documento>> GetDocumento(int id)
     {
         var documento = await _context.Documentos
@@ -45,6 +49,7 @@ public class DocumentosController : ControllerBase
 
     // POST: api/Documentos
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.DocumentosGestionar)]
     public async Task<ActionResult<Documento>> PostDocumento(Documento documento)
     {
         // Verificar que la matrícula exista
@@ -83,6 +88,7 @@ public class DocumentosController : ControllerBase
 
     // PUT: api/Documentos/5
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.DocumentosGestionar)]
     public async Task<IActionResult> PutDocumento(
         int id,
         Documento documento)
@@ -146,6 +152,7 @@ public class DocumentosController : ControllerBase
 
     // DELETE: api/Documentos/5
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.DocumentosGestionar)]
     public async Task<IActionResult> DeleteDocumento(int id)
     {
         var documento = await _context.Documentos

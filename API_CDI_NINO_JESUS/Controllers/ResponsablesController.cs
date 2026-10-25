@@ -3,6 +3,7 @@ using API_CDI_NINO_JESUS.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -20,6 +21,7 @@ public class ResponsablesController : ControllerBase
 
     // GET: api/Responsables
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.ResponsablesVer)]
     public async Task<ActionResult<IEnumerable<Responsable>>> GetResponsables()
     {
         return await _context.Responsables
@@ -29,6 +31,7 @@ public class ResponsablesController : ControllerBase
 
     // GET: api/Responsables/5
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.ResponsablesVer)]
     public async Task<ActionResult<Responsable>> GetResponsable(int id)
     {
         var responsable = await _context.Responsables
@@ -48,6 +51,7 @@ public class ResponsablesController : ControllerBase
 
     // POST: api/Responsables
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.ResponsablesGestionar)]
     public async Task<ActionResult<Responsable>> PostResponsable(
         ResponsableCreateDto dto)
     {
@@ -82,6 +86,7 @@ public class ResponsablesController : ControllerBase
 
     // PUT: api/Responsables/5
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.ResponsablesGestionar)]
     public async Task<IActionResult> PutResponsable(
         int id,
         ResponsableCreateDto dto)
@@ -119,6 +124,7 @@ public class ResponsablesController : ControllerBase
 
     // DELETE: api/Responsables/5
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.ResponsablesGestionar)]
     public async Task<IActionResult> DeleteResponsable(int id)
     {
         var responsable = await _context.Responsables

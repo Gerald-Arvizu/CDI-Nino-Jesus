@@ -57,13 +57,25 @@
                     Contratos registrados
                 </h4>
 
-                <a asp-controller="Personal"
-                   asp-action="NuevoContrato"
-                   class="btn btn-primary">
-                    Nuevo contrato
-                </a>
+                @if (User.HasPermission(WebPermissions.ContratosGestionar))
+                {
+                    <a asp-controller="Personal"
+                       asp-action="NuevoContrato"
+                       class="btn btn-primary">
+                        Nuevo contrato
+                    </a>
+                }
 
             </div>
+
+
+            @if (ViewBag.Error is string error) { <div class="alert alert-warning" role="alert">@error</div> }
+            <form asp-action="Contratos" method="get" class="cdi-filter-panel row g-2 align-items-end mb-4">
+                <div class="col-12 col-md-6"><label for="buscarContrato" class="form-label">Buscar contrato</label><input id="buscarContrato" name="busqueda" value="@ViewBag.Busqueda" class="form-control" placeholder="Empleado, cargo, tipo o identificador" /></div>
+                <div class="col-8 col-md-3"><label for="filtroEstadoContrato" class="form-label">Estado</label><select id="filtroEstadoContrato" name="filtro" class="form-select"><option value="Todos" selected="@(ViewBag.Filtro as string == "Todos")">Todos</option><option value="Activos" selected="@(ViewBag.Filtro as string == "Activos")">Activos</option><option value="Finalizados" selected="@(ViewBag.Filtro as string == "Finalizados")">Finalizados</option></select></div>
+                <div class="col-4 col-md-1 d-grid"><button type="submit" class="btn btn-cdi-secondary">Buscar</button></div>
+                <div class="col-12 col-md-2 d-grid"><a asp-action="Contratos" class="btn btn-outline-secondary">Limpiar filtros</a></div>
+            </form>
 
 
             <!-- ========================================== -->
@@ -73,9 +85,10 @@
             @if (Model == null || Model.Count == 0)
             {
                 <div class="alert alert-info">
-
-                    No hay contratos registrados.
-
+                    @(ViewBag.Error is string ? "No fue posible cargar los contratos." :
+                      (ViewBag.Filtro as string != "Todos" || !string.IsNullOrWhiteSpace(ViewBag.Busqueda as string)
+                        ? "No hay contratos que coincidan con los filtros seleccionados."
+                        : "No hay contratos registrados."))
                 </div>
             }
             else
@@ -87,7 +100,7 @@
 
                 <div class="table-responsive">
 
-                    <table class="table table-bordered table-striped">
+                    <table id="tablaContratos" class="table table-bordered table-striped">
 
                         <thead>
 
@@ -129,10 +142,6 @@
                                     Estado
                                 </th>
 
-                                <th>
-                                    Acciones
-                                </th>
-
                             </tr>
 
                         </thead>
@@ -142,7 +151,7 @@
 
                             @foreach (var contrato in Model)
                             {
-                                <tr>
+                                <tr data-estado="@contrato.Estado">
 
                                     <!-- ID -->
 
@@ -273,46 +282,6 @@
                                     </td>
 
 
-                                    <!-- ACCIONES -->
-
-                                    <td>
-
-                                        <a asp-controller="Personal"
-                                           asp-action="VerContrato"
-                                           asp-route-id="@contrato.IdContrato"
-                                           class="btn btn-primary btn-sm">
-                                            Ver
-                                        </a>
-
-
-                                        <a asp-controller="Personal"
-                                           asp-action="EditarContrato"
-                                           asp-route-id="@contrato.IdContrato"
-                                           class="btn btn-warning btn-sm">
-                                            Editar
-                                        </a>
-
-
-                                        <form asp-controller="Personal"
-                                              asp-action="EliminarContrato"
-                                              asp-route-id="@contrato.IdContrato"
-                                              method="post"
-                                              class="d-inline"
-                                              onsubmit="return confirm('¿Está seguro de que desea eliminar este contrato? Esta acción no se puede deshacer.');">
-
-                                            @Html.AntiForgeryToken()
-
-                                            <button type="submit"
-                                                    class="btn btn-danger btn-sm">
-
-                                                Eliminar
-
-                                            </button>
-
-                                        </form>
-
-                                    </td>
-
                                 </tr>
                             }
 
@@ -329,3 +298,4 @@
     </div>
 
 </div>
+

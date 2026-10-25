@@ -1,0 +1,56 @@
+@model WEB_CDI_NINO_JESUS.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Iniciar sesión";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CDI Niño Jesús</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body { min-height: 100vh; background: linear-gradient(135deg, #eef4fb, #f8fafc); }
+        .login-card { width: min(100%, 430px); border: 0; border-radius: 1rem; }
+        .brand-mark { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: .9rem; background: #e8f0fe; color: #174ea6; font-size: 1.3rem; font-weight: 700; }
+    </style>
+</head>
+<body>
+    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+        <section class="card login-card shadow-lg">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="brand-mark" aria-hidden="true">NJ</div>
+                    <div>
+                        <h1 class="h4 mb-1">CDI Niño Jesús</h1>
+                        <p class="text-secondary mb-0">Sistema de Gestión Administrativa</p>
+                    </div>
+                </div>
+
+                <h2 class="h5 mb-1">Iniciar sesión</h2>
+                <p class="text-secondary mb-4">Ingrese sus credenciales institucionales para continuar.</p>
+
+                <form asp-controller="Login" asp-action="Index" method="post">
+                    <input asp-for="ReturnUrl" type="hidden" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Usuario" class="form-label fw-semibold"></label>
+                        <input asp-for="Usuario" class="form-control form-control-lg" autocomplete="username" autofocus />
+                        <span asp-validation-for="Usuario" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Contrasena" class="form-label fw-semibold"></label>
+                        <input asp-for="Contrasena" class="form-control form-control-lg" autocomplete="current-password" />
+                        <span asp-validation-for="Contrasena" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Entrar</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

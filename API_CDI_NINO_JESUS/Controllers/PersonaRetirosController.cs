@@ -1,6 +1,8 @@
 using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers
 {
@@ -17,6 +19,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/PersonaRetiros
         [HttpGet]
+        [Authorize(Policy = ApiPermissions.RetirosVer)]
         public async Task<ActionResult<IEnumerable<PersonaRetiroResponse>>> GetPersonaRetiros()
         {
             var personas = await _context.PersonaRetiros
@@ -39,6 +42,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // GET: api/PersonaRetiros/1
         [HttpGet("{id}")]
+        [Authorize(Policy = ApiPermissions.RetirosVer)]
         public async Task<ActionResult<PersonaRetiroResponse>> GetPersonaRetiro(int id)
         {
             var persona = await _context.PersonaRetiros
@@ -70,6 +74,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // POST: api/PersonaRetiros
         [HttpPost]
+        [Authorize(Policy = ApiPermissions.RetirosGestionar)]
         public async Task<ActionResult<PersonaRetiroResponse>> PostPersonaRetiro(
             PersonaRetiroRequest request)
         {
@@ -122,6 +127,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // PUT: api/PersonaRetiros/1
         [HttpPut("{id}")]
+        [Authorize(Policy = ApiPermissions.RetirosGestionar)]
         public async Task<IActionResult> PutPersonaRetiro(
             int id,
             PersonaRetiroRequest request)
@@ -165,6 +171,7 @@ namespace API_CDI_NINO_JESUS.Controllers
 
         // DELETE: api/PersonaRetiros/1
         [HttpDelete("{id}")]
+        [Authorize(Policy = ApiPermissions.RetirosGestionar)]
         public async Task<IActionResult> DeletePersonaRetiro(int id)
         {
             var personaRetiro = await _context.PersonaRetiros

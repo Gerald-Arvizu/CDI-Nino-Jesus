@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -23,6 +24,7 @@ public class UsuariosController : ControllerBase
 
     // GET: api/Usuarios
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.UsuariosVer)]
     public async Task<ActionResult<IEnumerable<object>>> GetUsuarios()
     {
         var usuarios = await _context.Usuarios
@@ -44,6 +46,7 @@ public class UsuariosController : ControllerBase
 
     // GET: api/Usuarios/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.UsuariosVer)]
     public async Task<ActionResult<object>> GetUsuario(int id)
     {
         var usuario = await _context.Usuarios
@@ -74,6 +77,7 @@ public class UsuariosController : ControllerBase
 
     // POST: api/Usuarios
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.UsuariosCrear)]
     public async Task<ActionResult<object>> PostUsuario(
         UsuarioCreateDto dto)
     {
@@ -138,6 +142,7 @@ public class UsuariosController : ControllerBase
 
     // PUT: api/Usuarios/1
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.UsuariosEditar)]
     public async Task<IActionResult> PutUsuario(
         int id,
         UsuarioCreateDto dto)
@@ -200,6 +205,7 @@ public class UsuariosController : ControllerBase
 
     // DELETE: api/Usuarios/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.UsuariosEliminar)]
     public async Task<IActionResult> DeleteUsuario(int id)
     {
         var usuario = await _context.Usuarios

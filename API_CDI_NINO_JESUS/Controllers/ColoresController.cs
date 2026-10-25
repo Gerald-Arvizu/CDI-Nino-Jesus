@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -19,6 +20,7 @@ public class ColoresController : ControllerBase
 
     // GET: api/Colores
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.ProductosVer)]
     public async Task<ActionResult<IEnumerable<Color>>> GetColores()
     {
         return await _context.Colors
@@ -28,6 +30,7 @@ public class ColoresController : ControllerBase
 
     // GET: api/Colores/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.ProductosVer)]
     public async Task<ActionResult<Color>> GetColor(int id)
     {
         var color = await _context.Colors
@@ -47,6 +50,7 @@ public class ColoresController : ControllerBase
 
     // POST: api/Colores
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.ProductosGestionar)]
     public async Task<ActionResult<Color>> PostColor(Color color)
     {
         _context.Colors.Add(color);
@@ -61,6 +65,7 @@ public class ColoresController : ControllerBase
 
     // PUT: api/Colores/1
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.ProductosGestionar)]
     public async Task<IActionResult> PutColor(int id, Color color)
     {
         if (id != color.IdColor)
@@ -98,6 +103,7 @@ public class ColoresController : ControllerBase
 
     // DELETE: api/Colores/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.ProductosGestionar)]
     public async Task<IActionResult> DeleteColor(int id)
     {
         var color = await _context.Colors

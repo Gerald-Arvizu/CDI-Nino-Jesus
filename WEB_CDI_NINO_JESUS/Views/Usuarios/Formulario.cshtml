@@ -1,0 +1,19 @@
+@model UsuarioFormViewModel
+@{
+    var editando = Model.IdUsuario > 0;
+    ViewData["Title"] = editando ? "Editar usuario" : "Crear usuario";
+}
+<div class="container py-4 py-lg-5">
+    <header class="cdi-page-header"><div><p class="dashboard-eyebrow mb-2">Seguridad del sistema</p><h1 class="h2 fw-bold mb-1">@(editando ? "Editar usuario" : "Crear usuario")</h1><p class="text-secondary mb-0">Completa los datos de la cuenta. La API valida el IdRol y protege la contraseña mediante hash.</p></div><a asp-action="Index" class="btn btn-outline-secondary">Volver a usuarios</a></header>
+    <section class="cdi-panel cdi-form-card"><form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@Model.IdUsuario" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div class="cdi-form-section"><div class="cdi-form-section-heading"><span class="cdi-section-number">01</span><div><h2>Datos de la cuenta</h2><p>Identificación y contacto del usuario.</p></div></div>
+            <div class="row g-3"><div class="col-md-6"><label asp-for="Nombre" class="form-label"></label><input asp-for="Nombre" class="form-control" autocomplete="given-name"/><span asp-validation-for="Nombre" class="text-danger"></span></div><div class="col-md-6"><label asp-for="Apellido" class="form-label"></label><input asp-for="Apellido" class="form-control" autocomplete="family-name"/><span asp-validation-for="Apellido" class="text-danger"></span></div><div class="col-md-6"><label asp-for="Usuario1" class="form-label"></label><input asp-for="Usuario1" class="form-control" autocomplete="username"/><span asp-validation-for="Usuario1" class="text-danger"></span></div><div class="col-md-6"><label asp-for="Correo" class="form-label"></label><input asp-for="Correo" type="email" class="form-control" autocomplete="email"/><span asp-validation-for="Correo" class="text-danger"></span></div></div>
+        </div>
+        <div class="cdi-form-section"><div class="cdi-form-section-heading"><span class="cdi-section-number">02</span><div><h2>Acceso y perfil</h2><p>La API asigna el rol por su identificador existente.</p></div></div>
+            <div class="row g-3"><div class="col-md-6"><label asp-for="Contrasena" class="form-label"></label><input asp-for="Contrasena" class="form-control" autocomplete="new-password"/><span asp-validation-for="Contrasena" class="text-danger"></span><small class="form-text">@(editando ? "El endpoint de edición requiere una contraseña nueva y la actualiza al guardar." : "Se enviará a la API, que almacenará su hash seguro.")</small></div><div class="col-md-3"><label asp-for="IdRol" class="form-label"></label><input asp-for="IdRol" type="number" min="1" class="form-control"/><span asp-validation-for="IdRol" class="text-danger"></span><small class="form-text">La API confirma que el rol exista.</small></div><div class="col-md-3 d-flex align-items-end"><div class="form-check form-switch mb-2"><input asp-for="Activo" class="form-check-input"/><label asp-for="Activo" class="form-check-label"></label></div></div></div>
+        </div>
+        <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 border-top pt-4 mt-4"><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a><button type="submit" class="btn btn-cdi-primary">@(editando ? "Guardar cambios" : "Crear usuario")</button></div>
+    </form></section>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

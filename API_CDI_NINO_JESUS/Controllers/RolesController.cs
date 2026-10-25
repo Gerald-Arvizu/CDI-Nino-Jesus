@@ -1,6 +1,8 @@
 using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -17,6 +19,7 @@ public class RolesController : ControllerBase
 
     // GET: api/Roles
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.RolesVer)]
     public async Task<ActionResult<IEnumerable<object>>> GetRoles()
     {
         var roles = await _context.Roles
@@ -38,6 +41,7 @@ public class RolesController : ControllerBase
 
     // GET: api/Roles/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.RolesVer)]
     public async Task<ActionResult<object>> GetRol(int id)
     {
         var rol = await _context.Roles
@@ -68,6 +72,7 @@ public class RolesController : ControllerBase
 
     // POST: api/Roles
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.RolesGestionar)]
     public async Task<ActionResult<Rol>> PostRol(Rol rol)
     {
         _context.Roles.Add(rol);
@@ -82,6 +87,7 @@ public class RolesController : ControllerBase
 
     // PUT: api/Roles/1
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.RolesGestionar)]
     public async Task<IActionResult> PutRol(
         int id,
         Rol rol)
@@ -132,6 +138,7 @@ public class RolesController : ControllerBase
 
     // POST: api/Roles/1/permisos/1
     [HttpPost("{idRol}/permisos/{idPermiso}")]
+    [Authorize(Policy = ApiPermissions.RolesGestionar)]
     public async Task<IActionResult> AsignarPermiso(
         int idRol,
         int idPermiso)
@@ -180,6 +187,7 @@ public class RolesController : ControllerBase
 
     // DELETE: api/Roles/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.RolesGestionar)]
     public async Task<IActionResult> DeleteRol(int id)
     {
         var rol = await _context.Roles

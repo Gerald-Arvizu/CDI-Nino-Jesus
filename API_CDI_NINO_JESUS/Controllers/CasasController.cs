@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 namespace API_CDI_NINO_JESUS.Controllers;
 
 [ApiController]
@@ -18,6 +19,7 @@ public class CasasController : ControllerBase
 
     // GET: api/Casas
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.NinosVer)]
     public async Task<ActionResult<IEnumerable<Casa>>> GetCasas()
     {
         return await _context.Casas
@@ -27,6 +29,7 @@ public class CasasController : ControllerBase
 
     // GET: api/Casas/5
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.NinosVer)]
     public async Task<ActionResult<Casa>> GetCasa(int id)
     {
         var casa = await _context.Casas
@@ -46,6 +49,7 @@ public class CasasController : ControllerBase
 
     // POST: api/Casas
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.NinosGestionar)]
     public async Task<ActionResult<Casa>> PostCasa(Casa casa)
     {
         // Verificar que la matrícula exista
@@ -72,6 +76,7 @@ public class CasasController : ControllerBase
 
     // PUT: api/Casas/5
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.NinosGestionar)]
     public async Task<IActionResult> PutCasa(int id, Casa casa)
     {
         if (id != casa.IdCasa)
@@ -121,6 +126,7 @@ public class CasasController : ControllerBase
 
     // DELETE: api/Casas/5
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.NinosGestionar)]
     public async Task<IActionResult> DeleteCasa(int id)
     {
         var casa = await _context.Casas

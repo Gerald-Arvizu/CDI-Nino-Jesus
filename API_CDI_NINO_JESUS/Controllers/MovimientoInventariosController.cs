@@ -2,6 +2,8 @@ using API_CDI_NINO_JESUS.Data;
 using API_CDI_NINO_JESUS.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -18,6 +20,7 @@ public class MovimientoInventariosController : ControllerBase
 
     // GET: api/MovimientoInventarios
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.MovimientosInventarioVer)]
     public async Task<ActionResult<IEnumerable<MovimientoInventario>>> GetMovimientos()
     {
         return await _context.MovimientoInventarios
@@ -27,6 +30,7 @@ public class MovimientoInventariosController : ControllerBase
 
     // GET: api/MovimientoInventarios/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.MovimientosInventarioVer)]
     public async Task<ActionResult<MovimientoInventario>> GetMovimiento(int id)
     {
         var movimiento = await _context.MovimientoInventarios
@@ -46,6 +50,7 @@ public class MovimientoInventariosController : ControllerBase
 
     // POST: api/MovimientoInventarios
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.MovimientosInventarioGestionar)]
     public async Task<ActionResult<MovimientoInventario>> PostMovimiento(
         MovimientoInventarioCreateDto dto)
     {
@@ -96,6 +101,7 @@ public class MovimientoInventariosController : ControllerBase
 
     // PUT: api/MovimientoInventarios/1
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.MovimientosInventarioGestionar)]
     public async Task<IActionResult> PutMovimiento(
         int id,
         MovimientoInventarioCreateDto dto)
@@ -150,6 +156,7 @@ public class MovimientoInventariosController : ControllerBase
 
     // DELETE: api/MovimientoInventarios/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.MovimientosInventarioGestionar)]
     public async Task<IActionResult> DeleteMovimiento(int id)
     {
         var movimiento = await _context.MovimientoInventarios

@@ -35,6 +35,8 @@ namespace WEB_CDI_NINO_JESUS.Models
 
         public int IdCargo { get; set; }
 
+        public CargoViewModel? IdCargoNavigation { get; set; }
+
         public string EstadoSolicitud { get; set; } = "";
 
         public string? Observaciones { get; set; }

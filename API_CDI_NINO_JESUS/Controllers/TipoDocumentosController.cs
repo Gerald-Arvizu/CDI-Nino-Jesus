@@ -1,6 +1,8 @@
 using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -17,6 +19,7 @@ public class TipoDocumentosController : ControllerBase
 
     // GET: api/TipoDocumentos
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.TiposDocumentoVer)]
     public async Task<ActionResult<IEnumerable<TipoDocumento>>> GetTipoDocumentos()
     {
         return await _context.TipoDocumentos
@@ -26,6 +29,7 @@ public class TipoDocumentosController : ControllerBase
 
     // GET: api/TipoDocumentos/5
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.TiposDocumentoVer)]
     public async Task<ActionResult<TipoDocumento>> GetTipoDocumento(int id)
     {
         var tipoDocumento = await _context.TipoDocumentos
@@ -45,6 +49,7 @@ public class TipoDocumentosController : ControllerBase
 
     // POST: api/TipoDocumentos
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.TiposDocumentoGestionar)]
     public async Task<ActionResult<TipoDocumento>> PostTipoDocumento(
         TipoDocumento tipoDocumento)
     {
@@ -60,6 +65,7 @@ public class TipoDocumentosController : ControllerBase
 
     // PUT: api/TipoDocumentos/5
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.TiposDocumentoGestionar)]
     public async Task<IActionResult> PutTipoDocumento(
         int id,
         TipoDocumento tipoDocumento)
@@ -99,6 +105,7 @@ public class TipoDocumentosController : ControllerBase
 
     // DELETE: api/TipoDocumentos/5
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.TiposDocumentoGestionar)]
     public async Task<IActionResult> DeleteTipoDocumento(int id)
     {
         var tipoDocumento = await _context.TipoDocumentos

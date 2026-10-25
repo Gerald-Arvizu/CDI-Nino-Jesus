@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -19,6 +20,7 @@ public class CategoriaProductosController : ControllerBase
 
     // GET: api/CategoriaProductos
     [HttpGet]
+    [Authorize(Policy = ApiPermissions.CategoriasVer)]
     public async Task<ActionResult<IEnumerable<CategoriaProducto>>> GetCategorias()
     {
         return await _context.CategoriaProductos
@@ -28,6 +30,7 @@ public class CategoriaProductosController : ControllerBase
 
     // GET: api/CategoriaProductos/1
     [HttpGet("{id}")]
+    [Authorize(Policy = ApiPermissions.CategoriasVer)]
     public async Task<ActionResult<CategoriaProducto>> GetCategoria(int id)
     {
         var categoria = await _context.CategoriaProductos
@@ -47,6 +50,7 @@ public class CategoriaProductosController : ControllerBase
 
     // POST: api/CategoriaProductos
     [HttpPost]
+    [Authorize(Policy = ApiPermissions.CategoriasGestionar)]
     public async Task<ActionResult<CategoriaProducto>> PostCategoria(
         CategoriaProducto categoria)
     {
@@ -62,6 +66,7 @@ public class CategoriaProductosController : ControllerBase
 
     // PUT: api/CategoriaProductos/1
     [HttpPut("{id}")]
+    [Authorize(Policy = ApiPermissions.CategoriasGestionar)]
     public async Task<IActionResult> PutCategoria(
         int id,
         CategoriaProducto categoria)
@@ -101,6 +106,7 @@ public class CategoriaProductosController : ControllerBase
 
     // DELETE: api/CategoriaProductos/1
     [HttpDelete("{id}")]
+    [Authorize(Policy = ApiPermissions.CategoriasGestionar)]
     public async Task<IActionResult> DeleteCategoria(int id)
     {
         var categoria = await _context.CategoriaProductos

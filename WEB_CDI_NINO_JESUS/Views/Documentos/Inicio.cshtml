@@ -1,0 +1,15 @@
+@using WEB_CDI_NINO_JESUS.Security
+@{ ViewData["Title"] = "Documentos"; }
+<div class="container py-4 py-lg-5">
+    <div class="mb-4"><p class="dashboard-eyebrow mb-2">Gestión documental</p><h1 class="h2 fw-bold mb-1">Documentos</h1><p class="text-secondary mb-0">Control de documentos asociados a matrículas y catálogo de tipos.</p></div>
+    <div class="row g-3">
+        @if (User.HasPermission(WebPermissions.DocumentosVer))
+        {
+            <div class="col-md-6"><a asp-controller="Documentos" asp-action="Index" class="card documents-entry-card h-100 text-decoration-none"><div class="card-body"><span class="documents-entry-icon">▤</span><h2 class="h5 mt-3">Documentos por matrícula</h2><p class="text-secondary mb-0">Consulta la entrega de los documentos registrados.</p></div></a></div>
+        }
+        @if (User.HasPermission(WebPermissions.TiposDocumentoVer))
+        {
+            <div class="col-md-6"><a asp-controller="TipoDocumentos" asp-action="Index" class="card documents-entry-card h-100 text-decoration-none"><div class="card-body"><span class="documents-entry-icon">▧</span><h2 class="h5 mt-3">Tipos de documento</h2><p class="text-secondary mb-0">Administra el catálogo de documentos requeridos.</p></div></a></div>
+        }
+    </div>
+</div>

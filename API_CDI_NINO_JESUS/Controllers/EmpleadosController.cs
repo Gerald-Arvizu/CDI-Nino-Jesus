@@ -2,6 +2,8 @@ using API_CDI_NINO_JESUS.Data.PersonalGenerado;
 using API_CDI_NINO_JESUS.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using API_CDI_NINO_JESUS;
+using Microsoft.AspNetCore.Authorization;
 
 namespace API_CDI_NINO_JESUS.Controllers
 {
@@ -22,6 +24,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // Obtener todos los empleados
         // ==========================================
         [HttpGet]
+        [Authorize(Policy = ApiPermissions.EmpleadosVer)]
         public async Task<ActionResult> GetEmpleados()
         {
             var empleados = await _context.Empleados
@@ -70,6 +73,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // Obtener un empleado por ID
         // ==========================================
         [HttpGet("{id}")]
+        [Authorize(Policy = ApiPermissions.EmpleadosVer)]
         public async Task<ActionResult> GetEmpleado(int id)
         {
             var empleado = await _context.Empleados
@@ -128,6 +132,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // Obtener solicitudes aprobadas sin empleado
         // ==========================================
         [HttpGet("solicitudes-disponibles")]
+        [Authorize(Policy = ApiPermissions.EmpleadosVer)]
         public async Task<ActionResult> GetSolicitudesDisponibles()
         {
             var solicitudes = await _context.SolicitudEmpleos
@@ -147,6 +152,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // Crear empleado
         // ==========================================
         [HttpPost]
+        [Authorize(Policy = ApiPermissions.EmpleadosCrear)]
         public async Task<ActionResult> CrearEmpleado(
             EmpleadoRequest request)
         {
@@ -285,6 +291,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // Modificar empleado
         // ==========================================
         [HttpPut("{id}")]
+        [Authorize(Policy = ApiPermissions.EmpleadosEditar)]
         public async Task<ActionResult> EditarEmpleado(
             int id,
             EmpleadoRequest request)
@@ -455,6 +462,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // Dar de baja empleado
         // ==========================================
         [HttpPut("{id}/dar-de-baja")]
+        [Authorize(Policy = ApiPermissions.EmpleadosEditar)]
         public async Task<ActionResult> DarDeBajaEmpleado(
             int id)
         {
@@ -492,6 +500,7 @@ namespace API_CDI_NINO_JESUS.Controllers
         // Eliminar empleado
         // ==========================================
         [HttpDelete("{id}")]
+        [Authorize(Policy = ApiPermissions.EmpleadosEliminar)]
         public async Task<ActionResult> EliminarEmpleado(
             int id)
         {

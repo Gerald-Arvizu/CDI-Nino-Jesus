@@ -1,7 +1,15 @@
 @model WEB_CDI_NINO_JESUS.Models.SolicitudEmpleoViewModel
+@using WEB_CDI_NINO_JESUS.Security
 
 @{
     ViewData["Title"] = "Ver solicitud de empleo";
+    var estadoBadge = Model.EstadoSolicitud switch
+    {
+        "Pendiente" => "bg-warning text-dark",
+        "Aprobada" => "bg-success",
+        "Rechazada" => "bg-danger",
+        _ => "bg-secondary"
+    };
 }
 
 <div class="container mt-4">
@@ -20,13 +28,18 @@
 
 
     <div class="mb-3">
-
         <a asp-controller="Personal"
            asp-action="Solicitudes"
            class="btn btn-secondary">
             Volver a solicitudes
         </a>
-
+        @if (User.HasPermission(WebPermissions.SolicitudesEmpleoGestionar))
+        {
+            <a asp-action="EditarSolicitud" asp-route-id="@Model.IdSolicitud" class="btn btn-outline-primary">Editar</a>
+            <form asp-action="EliminarSolicitud" asp-route-id="@Model.IdSolicitud" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar esta solicitud de empleo?');">
+                <button type="submit" class="btn btn-outline-danger">Eliminar</button>
+            </form>
+        }
     </div>
 
 
@@ -62,6 +75,11 @@
                         @Model.FechaSolicitud.ToString("dd/MM/yyyy")
                     </p>
 
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <strong>Cargo solicitado:</strong>
+                    <p>@(Model.IdCargoNavigation?.NombreCargo ?? $"Cargo #{Model.IdCargo}")</p>
                 </div>
 
 
@@ -210,18 +228,7 @@
 
                     <p>
 
-                        @if (Model.EstadoSolicitud == "Aprobada")
-                        {
-                            <span class="badge bg-success">
-                                @Model.EstadoSolicitud
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="badge bg-warning text-dark">
-                                @Model.EstadoSolicitud
-                            </span>
-                        }
+                        <span class="badge @estadoBadge">@Model.EstadoSolicitud</span>
 
                     </p>
 

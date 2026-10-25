@@ -57,11 +57,14 @@
                     Empleados registrados
                 </h4>
 
-                <a asp-controller="Personal"
-                   asp-action="NuevoEmpleado"
-                   class="btn btn-primary">
-                    Nuevo empleado
-                </a>
+                @if (User.HasPermission(WebPermissions.EmpleadosCrear))
+                {
+                    <a asp-controller="Personal"
+                       asp-action="NuevoEmpleado"
+                       class="btn btn-primary">
+                        Nuevo empleado
+                    </a>
+                }
 
             </div>
 
@@ -72,13 +75,14 @@
 
             <form asp-controller="Personal"
                   asp-action="Empleados"
-                  method="get">
+                  method="get"
+                  class="cdi-filter-panel">
 
                 <div class="row mb-4">
 
                     <!-- FILTRO POR ESTADO -->
 
-                    <div class="col-md-4">
+                    <div class="col-md-3">
 
                         <label for="filtro"
                                class="form-label fw-bold">
@@ -139,7 +143,7 @@
             <!-- FILTRO POR CARGO -->
             <!-- ========================================== -->
 
-                        <div class="col-md-4">
+                        <div class="col-md-3">
 
                             <label for="cargo"
                                 class="form-label fw-bold">
@@ -181,13 +185,22 @@
                     <!-- BOTÓN FILTRAR -->
                     <!-- ========================================== -->
 
-                    <div class="col-md-4 d-flex align-items-end">
+                    <div class="col-md-3">
+                        <label for="busquedaEmpleado" class="form-label fw-bold">Buscar</label>
+                        <input id="busquedaEmpleado" name="busqueda" value="@ViewBag.Busqueda" class="form-control" placeholder="Nombre, documento o cargo" />
+                    </div>
+
+                    <div class="col-md-2 d-grid align-content-end">
 
                         <button type="submit"
-                                class="btn btn-primary">
+                                class="btn btn-cdi-secondary">
                             Filtrar
                         </button>
 
+                    </div>
+
+                    <div class="col-md-1 d-grid align-content-end">
+                        <a asp-action="Empleados" class="btn btn-outline-secondary">Limpiar</a>
                     </div>
 
                 </div>
@@ -324,27 +337,33 @@
 
                                         <!-- VER -->
 
-                                        <a asp-controller="Personal"
-                                           asp-action="VerEmpleado"
-                                           asp-route-id="@empleado.IdEmpleado"
-                                           class="btn btn-primary btn-sm">
-                                            Ver
-                                        </a>
+                                        @if (User.HasPermission(WebPermissions.EmpleadosVer))
+                                        {
+                                            <a asp-controller="Personal"
+                                               asp-action="VerEmpleado"
+                                               asp-route-id="@empleado.IdEmpleado"
+                                               class="btn btn-primary btn-sm">
+                                                Ver
+                                            </a>
+                                        }
 
 
                                         <!-- EDITAR -->
 
-                                        <a asp-controller="Personal"
-                                           asp-action="EditarEmpleado"
-                                           asp-route-id="@empleado.IdEmpleado"
-                                           class="btn btn-warning btn-sm">
-                                            Editar
-                                        </a>
+                                        @if (User.HasPermission(WebPermissions.EmpleadosEditar))
+                                        {
+                                            <a asp-controller="Personal"
+                                               asp-action="EditarEmpleado"
+                                               asp-route-id="@empleado.IdEmpleado"
+                                               class="btn btn-warning btn-sm">
+                                                Editar
+                                            </a>
+                                        }
 
 
                                         <!-- DAR DE BAJA -->
 
-                                        @if (empleado.Estado == "Activo")
+                                        @if (User.HasPermission(WebPermissions.EmpleadosEditar) && empleado.Estado == "Activo")
                                         {
                                             <form asp-controller="Personal"
                                                   asp-action="DarDeBajaEmpleado"
@@ -368,23 +387,23 @@
 
                                         <!-- ELIMINAR DEFINITIVAMENTE -->
 
-                                        <form asp-controller="Personal"
-                                              asp-action="EliminarEmpleado"
-                                              asp-route-id="@empleado.IdEmpleado"
-                                              method="post"
-                                              class="d-inline">
+                                        @if (User.HasPermission(WebPermissions.EmpleadosEliminar))
+                                        {
+                                            <form asp-controller="Personal"
+                                                  asp-action="EliminarEmpleado"
+                                                  asp-route-id="@empleado.IdEmpleado"
+                                                  method="post"
+                                                  class="d-inline">
 
-                                            @Html.AntiForgeryToken()
+                                                @Html.AntiForgeryToken()
 
-                                            <button type="submit"
-                                                    class="btn btn-danger btn-sm"
-                                                    onclick="return confirm('¿Está seguro de eliminar definitivamente este empleado? Esta acción no se puede deshacer.');">
-
-                                                Eliminar
-
-                                            </button>
-
-                                        </form>
+                                                <button type="submit"
+                                                        class="btn btn-danger btn-sm"
+                                                        onclick="return confirm('¿Está seguro de eliminar definitivamente este empleado? Esta acción no se puede deshacer.');">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        }
 
                                     </td>
 
