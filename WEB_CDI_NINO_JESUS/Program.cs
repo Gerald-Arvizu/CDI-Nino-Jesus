@@ -84,7 +84,8 @@ builder.Services
 // HttpClient para comunicarse con la API
 builder.Services.AddHttpClient("API", client =>
 {
-    var baseUrl = builder.Configuration["ApiSettings:BaseUrl"] ?? "http://localhost:5095/";
+    var baseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+    ?? "https://cdi-nino-jesus.onrender.com";
     client.BaseAddress = new Uri(baseUrl.EndsWith('/') ? baseUrl : $"{baseUrl}/");
 }).AddHttpMessageHandler<ApiBearerTokenHandler>();
 
