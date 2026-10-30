@@ -32,9 +32,10 @@ public sealed class ColoresController : Controller
                 ViewBag.Error = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudieron cargar los colores.");
                 return View("~/Views/Inventario/Colores.cshtml", new List<ColorInventarioViewModel>());
             }
+
             var colors = await response.Content.ReadFromJsonAsync<List<ColorInventarioViewModel>>() ?? [];
             if (!string.IsNullOrWhiteSpace(buscar))
-                colors = colors.Where(c => c.NombreColor.Contains(buscar, StringComparison.OrdinalIgnoreCase)).ToList();
+                colors = colors.Where(c => c.NombreColor.Contains(buscar.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
             ViewBag.Buscar = buscar;
             return View("~/Views/Inventario/Colores.cshtml", colors.OrderBy(c => c.NombreColor).ToList());
         }
@@ -46,84 +47,34 @@ public sealed class ColoresController : Controller
         }
     }
 
-    [HttpGet]
-    [Authorize(Policy = WebPermissions.ProductosVer)]
-    public async Task<IActionResult> Detalle(int id)
-    {
-        try
-        {
-            using var response = await _httpClientFactory.CreateClient("API").GetAsync($"api/Colores/{id}");
-            if (response.StatusCode == HttpStatusCode.NotFound) return NotFound();
-            if (!response.IsSuccessStatusCode)
-            {
-                TempData["InventarioError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo consultar el color.");
-                return RedirectToAction(nameof(Index));
-            }
-            var model = await response.Content.ReadFromJsonAsync<ColorInventarioViewModel>();
-            return model is null ? NotFound() : View("~/Views/Inventario/ColorDetalle.cshtml", model);
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
-        {
-            _logger.LogError(ex, "No se pudo consultar el color {IdColor}.", id);
-            TempData["InventarioError"] = "No se pudo conectar con el servicio de colores.";
-            return RedirectToAction(nameof(Index));
-        }
-    }
-
-    [HttpGet]
-    [Authorize(Policy = WebPermissions.ProductosGestionar)]
-    public IActionResult Crear() => View("~/Views/Inventario/ColorFormulario.cshtml", new ColorInventarioViewModel());
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.ProductosGestionar)]
     public async Task<IActionResult> Crear(ColorInventarioViewModel model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            try
-            {
-                using var response = await _httpClientFactory.CreateClient("API").PostAsJsonAsync("api/Colores", new { model.NombreColor });
-                if (response.IsSuccessStatusCode)
-                {
-                    var created = await response.Content.ReadFromJsonAsync<ColorInventarioViewModel>();
-                    TempData["InventarioExito"] = "El color se registró correctamente.";
-                    return created is null ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(Detalle), new { id = created.IdColor });
-                }
-                ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el color."));
-                _logger.LogWarning("La API rechazó el registro de color. HTTP {StatusCode}.", (int)response.StatusCode);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
-            {
-                _logger.LogError(ex, "No se pudo registrar el color {NombreColor}.", model.NombreColor);
-                ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-            }
+            TempData["InventarioError"] = "Revise el nombre y el formato hexadecimal del color.";
+            return RedirectToAction(nameof(Index));
         }
-        return View("~/Views/Inventario/ColorFormulario.cshtml", model);
-    }
 
-    [HttpGet]
-    [Authorize(Policy = WebPermissions.ProductosGestionar)]
-    public async Task<IActionResult> Editar(int id)
-    {
         try
         {
-            using var response = await _httpClientFactory.CreateClient("API").GetAsync($"api/Colores/{id}");
-            if (response.StatusCode == HttpStatusCode.NotFound) return NotFound();
-            if (!response.IsSuccessStatusCode)
+            using var response = await _httpClientFactory.CreateClient("API").PostAsJsonAsync("api/Colores", new
             {
-                TempData["InventarioError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo cargar el color para editar.");
-                return RedirectToAction(nameof(Index));
-            }
-            var model = await response.Content.ReadFromJsonAsync<ColorInventarioViewModel>();
-            return model is null ? NotFound() : View("~/Views/Inventario/ColorFormulario.cshtml", model);
+                model.NombreColor,
+                model.CodigoHex,
+                model.Activo
+            });
+            if (response.IsSuccessStatusCode) TempData["InventarioExito"] = "El color se registró correctamente.";
+            else TempData["InventarioError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el color.");
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _logger.LogError(ex, "No se pudo cargar el color {IdColor} para editar.", id);
+            _logger.LogError(ex, "No se pudo registrar el color {NombreColor}.", model.NombreColor);
             TempData["InventarioError"] = "No se pudo conectar con el servicio de colores.";
-            return RedirectToAction(nameof(Index));
         }
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpPost]
@@ -132,50 +83,47 @@ public sealed class ColoresController : Controller
     public async Task<IActionResult> Editar(int id, ColorInventarioViewModel model)
     {
         model.IdColor = id;
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            try
-            {
-                using var response = await _httpClientFactory.CreateClient("API").PutAsJsonAsync($"api/Colores/{id}", new { model.IdColor, model.NombreColor });
-                if (response.IsSuccessStatusCode)
-                {
-                    TempData["InventarioExito"] = "El color se actualizó correctamente.";
-                    return RedirectToAction(nameof(Detalle), new { id });
-                }
-                if (response.StatusCode == HttpStatusCode.NotFound) return NotFound();
-                ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo actualizar el color."));
-                _logger.LogWarning("La API rechazó la actualización del color {IdColor}. HTTP {StatusCode}.", id, (int)response.StatusCode);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
-            {
-                _logger.LogError(ex, "No se pudo actualizar el color {IdColor}.", id);
-                ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-            }
+            TempData["InventarioError"] = "Revise el nombre y el formato hexadecimal del color.";
+            return RedirectToAction(nameof(Index));
         }
-        return View("~/Views/Inventario/ColorFormulario.cshtml", model);
+
+        try
+        {
+            using var response = await _httpClientFactory.CreateClient("API").PutAsJsonAsync($"api/Colores/{id}", new
+            {
+                model.NombreColor,
+                model.CodigoHex,
+                model.Activo
+            });
+            if (response.IsSuccessStatusCode) TempData["InventarioExito"] = "El color se actualizó correctamente.";
+            else TempData["InventarioError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo actualizar el color.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogError(ex, "No se pudo actualizar el color {IdColor}.", id);
+            TempData["InventarioError"] = "No se pudo conectar con el servicio de colores.";
+        }
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [Authorize(Policy = WebPermissions.ProductosGestionar)]
-    public async Task<IActionResult> Eliminar(int id)
+    [HttpGet]
+    [Authorize(Policy = WebPermissions.ProductosVer)]
+    public async Task<IActionResult> Detalle(int id)
     {
         try
         {
-            using var response = await _httpClientFactory.CreateClient("API").DeleteAsync($"api/Colores/{id}");
-            if (response.IsSuccessStatusCode) TempData["InventarioExito"] = "El color se eliminó correctamente.";
-            else if (response.StatusCode == HttpStatusCode.NotFound) return NotFound();
-            else
-            {
-                TempData["InventarioError"] = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo eliminar el color. Puede tener productos asociados.");
-                _logger.LogWarning("La API rechazó la eliminación del color {IdColor}. HTTP {StatusCode}.", id, (int)response.StatusCode);
-            }
+            using var response = await _httpClientFactory.CreateClient("API").GetAsync($"api/Colores/{id}");
+            if (response.StatusCode == HttpStatusCode.NotFound) return NotFound();
+            if (!response.IsSuccessStatusCode) return RedirectToAction(nameof(Index));
+            var model = await response.Content.ReadFromJsonAsync<ColorInventarioViewModel>();
+            return model is null ? NotFound() : View("~/Views/Inventario/ColorDetalle.cshtml", model);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _logger.LogError(ex, "No se pudo eliminar el color {IdColor}.", id);
-            TempData["InventarioError"] = "No se pudo conectar con el servicio. El color no se eliminó desde la WEB.";
+            _logger.LogError(ex, "No se pudo consultar el color {IdColor}.", id);
+            return RedirectToAction(nameof(Index));
         }
-        return RedirectToAction(nameof(Index));
     }
 }

@@ -1,4 +1,60 @@
 @model WEB_CDI_NINO_JESUS.Models.MovimientoInventarioViewModel
 @{ var editando = Model.IdMovimiento > 0; ViewData["Title"] = editando ? "Editar movimiento" : "Registrar movimiento"; }
-<div class="container py-4 py-lg-5"><div class="mb-4"><p class="dashboard-eyebrow mb-2">Inventario · Movimientos</p><h1 class="h2 fw-bold mb-1">@(editando ? "Editar movimiento" : "Registrar movimiento")</h1><p class="text-secondary mb-0">Los tipos disponibles se validan con las reglas actuales del sistema.</p></div><section class="card border-0 shadow-sm"><div class="card-body p-3 p-lg-4"><form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@Model.IdMovimiento" method="post"><div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div><div class="row g-3"><div class="col-12"><label asp-for="IdProducto" class="form-label"></label><select asp-for="IdProducto" class="form-select"><option value="0">Seleccione un producto</option>@foreach (var product in Model.Productos) { <option value="@product.IdProducto">@product.NombreProducto · @product.Codigo</option> }</select><span asp-validation-for="IdProducto" class="text-danger"></span></div><div class="col-md-6"><label asp-for="TipoMovimiento" class="form-label"></label><select asp-for="TipoMovimiento" class="form-select"><option value="">Seleccione el tipo</option><option value="ENTRADA">ENTRADA</option><option value="SALIDA">SALIDA</option></select><span asp-validation-for="TipoMovimiento" class="text-danger"></span></div><div class="col-md-6"><label asp-for="FechaMovimiento" class="form-label"></label><input asp-for="FechaMovimiento" type="datetime-local" class="form-control"/><span asp-validation-for="FechaMovimiento" class="text-danger"></span></div><div class="col-md-6"><label asp-for="CantidadPaquetes" class="form-label"></label><input asp-for="CantidadPaquetes" type="number" min="0" class="form-control"/><span asp-validation-for="CantidadPaquetes" class="text-danger"></span></div><div class="col-md-6"><label asp-for="CantidadUnidades" class="form-label"></label><input asp-for="CantidadUnidades" type="number" min="0" class="form-control"/><span asp-validation-for="CantidadUnidades" class="text-danger"></span><div class="form-text">Indica una cantidad mayor que cero entre paquetes y unidades.</div></div><div class="col-12"><label asp-for="Observacion" class="form-label"></label><textarea asp-for="Observacion" class="form-control" rows="3"></textarea><span asp-validation-for="Observacion" class="text-danger"></span></div></div><div class="d-flex justify-content-end gap-2 mt-4"><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a><button class="btn btn-cdi-primary">@(editando ? "Guardar cambios" : "Registrar movimiento")</button></div></form></div></section></div>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+<div class="container py-4 py-lg-5"><div class="mb-4"><p class="dashboard-eyebrow mb-2">Inventario · Movimientos</p><h1 class="h2 fw-bold mb-1">@(editando ? "Editar movimiento" : "Registrar movimiento")</h1><p class="text-secondary mb-0">Las existencias se validan al guardar la operación.</p></div><section class="card border-0 shadow-sm"><div class="card-body p-3 p-lg-4"><form asp-action="@(editando ? "Editar" : "Crear")" asp-route-id="@Model.IdMovimiento" method="post"><div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div><div class="row g-3">
+    <div class="col-md-7"><label asp-for="IdProducto" class="form-label"></label><select asp-for="IdProducto" id="IdProducto" class="form-select"><option value="0">Seleccione un producto</option>@foreach (var product in Model.Productos) { <option value="@product.IdProducto">@product.NombreProducto · @product.Codigo</option> }</select><span asp-validation-for="IdProducto" class="text-danger"></span></div>
+    <div class="col-md-5" id="colorField" hidden><label asp-for="IdColor" class="form-label">Color / variante</label><select asp-for="IdColor" id="IdColor" class="form-select" disabled><option value="">Seleccione un producto</option></select><span asp-validation-for="IdColor" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="TipoMovimiento" class="form-label"></label><select asp-for="TipoMovimiento" class="form-select"><option value="">Seleccione el tipo</option><option value="ENTRADA">ENTRADA</option><option value="SALIDA">SALIDA</option></select><span asp-validation-for="TipoMovimiento" class="text-danger"></span></div><div class="col-md-6"><label asp-for="FechaMovimiento" class="form-label"></label><input asp-for="FechaMovimiento" type="datetime-local" class="form-control"/><span asp-validation-for="FechaMovimiento" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="CantidadPaquetes" class="form-label"></label><input asp-for="CantidadPaquetes" type="number" min="0" class="form-control"/><span asp-validation-for="CantidadPaquetes" class="text-danger"></span></div><div class="col-md-6"><label asp-for="CantidadUnidades" class="form-label"></label><input asp-for="CantidadUnidades" type="number" min="0" class="form-control"/><span asp-validation-for="CantidadUnidades" class="text-danger"></span><div class="form-text">Indica paquetes, unidades o ambos; la presentación define la conversión.</div></div><div class="col-12"><label asp-for="Observacion" class="form-label"></label><textarea asp-for="Observacion" class="form-control" rows="3"></textarea><span asp-validation-for="Observacion" class="text-danger"></span></div>
+    </div><div class="d-flex justify-content-end gap-2 mt-4"><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a><button class="btn btn-cdi-primary">@(editando ? "Guardar cambios" : "Registrar movimiento")</button></div></form></div></section></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /><script>
+(() => {
+    const product = document.getElementById('IdProducto');
+    const color = document.getElementById('IdColor');
+    const field = document.getElementById('colorField');
+    const colorsUrl = '@Url.Action("ColoresDeProducto", "MovimientoInventarios")';
+    const initialColor = '@(Model.IdColor?.ToString() ?? "")';
+    let requestNumber = 0;
+
+    async function loadColors(preserveInitialSelection) {
+        const currentRequest = ++requestNumber;
+        const productId = product.value;
+        color.replaceChildren(new Option('Seleccione un color', ''));
+        color.disabled = true;
+        color.required = false;
+        field.hidden = true;
+
+        if (!productId || productId === '0') return;
+
+        try {
+            const response = await fetch(`${colorsUrl}?id=${encodeURIComponent(productId)}`, { headers: { Accept: 'application/json' } });
+            if (!response.ok) throw new Error('No se pudieron consultar las variantes.');
+            const variants = await response.json();
+            if (currentRequest !== requestNumber) return;
+
+            if (!Array.isArray(variants) || variants.length === 0) return;
+
+            for (const variant of variants) {
+                const id = variant.idColor ?? variant.IdColor;
+                const name = variant.nombreColor ?? variant.NombreColor;
+                if (id != null && name) color.add(new Option(name, String(id)));
+            }
+
+            if (color.options.length <= 1) return;
+            field.hidden = false;
+            color.disabled = false;
+            color.required = true;
+            if (preserveInitialSelection && initialColor && [...color.options].some(option => option.value === initialColor))
+                color.value = initialColor;
+        } catch {
+            if (currentRequest !== requestNumber) return;
+            field.hidden = false;
+            color.replaceChildren(new Option('No se pudieron cargar los colores', ''));
+            color.disabled = true;
+            color.required = false;
+        }
+    }
+
+    product.addEventListener('change', () => loadColors(false));
+    loadColors(true);
+})();
+</script> }

@@ -1,0 +1,18 @@
+@model List<WEB_CDI_NINO_JESUS.Models.StockInventarioViewModel>
+@using WEB_CDI_NINO_JESUS.Models
+@{ ViewData["Title"] = "Stock"; var categorias = ViewBag.Categorias as List<CategoriaProductoViewModel> ?? []; var colores = ViewBag.Colores as List<ColorInventarioViewModel> ?? []; }
+<div class="container py-4 py-lg-5">
+    <div class="mb-4"><p class="dashboard-eyebrow mb-2">Inventario</p><h1 class="h2 fw-bold mb-1">Stock / existencias</h1><p class="text-secondary mb-0">Cantidades calculadas desde los movimientos registrados. Los movimientos antiguos sin color se muestran como histórico sin variante.</p></div>
+    @if (ViewBag.Error is string error) { <div class="alert alert-warning">@error</div> }
+    else { <div class="alert alert-info">El saldo es la suma neta de los movimientos registrados. Solo representa el stock físico si el historial está completo y el saldo inicial se registró como una entrada. El sistema no inventa ni distribuye existencias iniciales.</div> }
+    <section class="card border-0 shadow-sm"><div class="card-body p-3 p-lg-4">
+        <form method="get" class="cdi-filter-panel row g-2 align-items-end mb-4">
+            <div class="col-12 col-md-4"><label class="form-label" for="buscar">Producto</label><input class="form-control" id="buscar" name="buscar" value="@ViewBag.Buscar" placeholder="Nombre o código" /></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="idCategoria">Categoría</label><select class="form-select" id="idCategoria" name="idCategoria"><option value="">Todas</option>@foreach (var c in categorias) { <option value="@c.IdCategoria" selected="@(ViewBag.IdCategoria is int x && x == c.IdCategoria)">@c.NombreCategoria</option> }</select></div>
+            <div class="col-6 col-md-3"><label class="form-label" for="idColor">Color</label><select class="form-select" id="idColor" name="idColor"><option value="">Todos</option>@foreach (var c in colores) { <option value="@c.IdColor" selected="@(ViewBag.IdColor is int x && x == c.IdColor)">@c.NombreColor</option> }</select></div>
+            <div class="col-6 col-md-1 d-grid"><button class="btn btn-cdi-secondary">Filtrar</button></div><div class="col-6 col-md-1 d-grid"><a asp-action="Stock" class="btn btn-outline-secondary">Limpiar</a></div>
+        </form>
+        @if (Model.Count == 0 && ViewBag.Error is null) { <div class="text-center py-5"><h2 class="h5">Sin existencias para estos filtros</h2><p class="text-secondary mb-0">Las cantidades se derivan únicamente de movimientos existentes; no se estiman saldos iniciales.</p></div> }
+        else if (Model.Count > 0) { <div class="table-responsive"><table class="table align-middle table-hover mb-0"><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Color / variante</th><th>Presentación / unidad</th><th class="text-end">Existencia</th><th class="text-end">Mínimo</th><th>Estado</th></tr></thead><tbody>@foreach (var row in Model) { <tr><td>@row.Codigo</td><td>@row.NombreProducto</td><td>@row.NombreCategoria</td><td>@row.Color</td><td>@row.Presentacion · @row.UnidadMedida</td><td class="text-end fw-semibold"><span class="d-block">@row.ExistenciaEnPresentaciones</span><small class="d-block text-secondary fw-normal">Saldo total: @row.Existencia @row.UnidadMedida</small></td><td class="text-end">@row.StockMinimo</td><td><span class="badge rounded-pill @(row.Estado == "BAJO" ? "text-bg-warning" : "text-bg-success")">@(row.Estado == "BAJO" ? "Bajo" : "Normal")</span></td></tr> }</tbody></table></div> }
+    </div></section><a asp-action="Index" class="btn btn-link px-0 mt-3">← Volver a Inventario</a>
+</div>

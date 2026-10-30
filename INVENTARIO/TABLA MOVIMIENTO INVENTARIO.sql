@@ -1,6 +1,7 @@
 CREATE TABLE movimiento_inventario (
     id_movimiento INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_producto INTEGER NOT NULL,
+    id_color INTEGER NULL,
     id_usuario INTEGER NOT NULL,
     tipo_movimiento VARCHAR(10) NOT NULL,
     cantidad_paquetes INTEGER NOT NULL DEFAULT 0,
@@ -15,6 +16,14 @@ CREATE TABLE movimiento_inventario (
     CONSTRAINT fk_movimiento_usuario
         FOREIGN KEY (id_usuario)
         REFERENCES usuario(id_usuario),
+
+    CONSTRAINT fk_movimiento_color
+        FOREIGN KEY (id_color)
+        REFERENCES color(id_color),
+
+    CONSTRAINT fk_movimiento_producto_color
+        FOREIGN KEY (id_producto, id_color)
+        REFERENCES producto_color(id_producto, id_color),
 
     CONSTRAINT chk_tipo_movimiento
         CHECK (tipo_movimiento IN ('ENTRADA', 'SALIDA')),

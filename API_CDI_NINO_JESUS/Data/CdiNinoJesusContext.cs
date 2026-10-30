@@ -118,6 +118,12 @@ public partial class CdiNinoJesusContext : DbContext
             entity.Property(e => e.IdColor)
                 .UseIdentityAlwaysColumn()
                 .HasColumnName("id_color");
+            entity.Property(e => e.CodigoHex)
+                .HasMaxLength(7)
+                .HasColumnName("codigo_hex");
+            entity.Property(e => e.Activo)
+                .HasDefaultValue(true)
+                .HasColumnName("activo");
             entity.Property(e => e.NombreColor)
                 .HasMaxLength(50)
                 .HasColumnName("nombre_color");
@@ -333,6 +339,7 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasColumnType("timestamp without time zone")
                 .HasColumnName("fecha_movimiento");
             entity.Property(e => e.IdProducto).HasColumnName("id_producto");
+            entity.Property(e => e.IdColor).HasColumnName("id_color");
             entity.Property(e => e.IdUsuario).HasColumnName("id_usuario");
             entity.Property(e => e.Observacion)
                 .HasMaxLength(300)
@@ -345,6 +352,11 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasForeignKey(d => d.IdProducto)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_movimiento_producto");
+
+            entity.HasOne(d => d.IdColorNavigation).WithMany()
+                .HasForeignKey(d => d.IdColor)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_movimiento_color");
 
             entity.HasOne(d => d.IdUsuarioNavigation).WithMany(p => p.MovimientoInventarios)
                 .HasForeignKey(d => d.IdUsuario)

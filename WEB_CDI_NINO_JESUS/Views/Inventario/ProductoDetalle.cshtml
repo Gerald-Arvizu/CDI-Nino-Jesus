@@ -11,6 +11,7 @@
         <div class="col-sm-6 col-lg-4"><div class="nino-detail-field"><span>Cantidad por presentación</span><strong>@Model.CantidadPresentacion</strong></div></div>
         <div class="col-sm-6 col-lg-4"><div class="nino-detail-field"><span>Stock mínimo</span><strong>@Model.StockMinimo</strong></div></div>
         <div class="col-sm-6 col-lg-4"><div class="nino-detail-field"><span>Estado</span><strong>@(Model.Activo ? "Activo" : "Inactivo")</strong></div></div>
+        <div class="col-12"><div class="nino-detail-field"><span>Colores / variantes</span><strong>@(Model.IdColors.Count == 0 ? "Sin variantes de color" : string.Join(", ", Model.IdColors.Select(c => c.NombreColor)))</strong></div></div>
         <div class="col-12"><div class="nino-detail-field"><span>Descripción</span><strong>@(Model.Descripcion ?? "Sin descripción")</strong></div></div>
     </div></div></section>
 </div>

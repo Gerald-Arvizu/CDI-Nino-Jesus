@@ -24,18 +24,26 @@ public sealed class MovimientoInventariosController : Controller
 
     [HttpGet]
     [Authorize(Policy = WebPermissions.MovimientosInventarioVer)]
-    public async Task<IActionResult> Index(string? buscar, string? tipo, DateTime? fechaDesde, DateTime? fechaHasta, int? idUsuario)
+    public async Task<IActionResult> Index(string? buscar, string? tipo, DateTime? fechaDesde, DateTime? fechaHasta, int? idUsuario, int? idColor)
     {
         var client = _httpClientFactory.CreateClient("API");
         try
         {
-            using var response = await client.GetAsync("api/MovimientoInventarios");
+            var filters = new List<string>();
+            if (!string.IsNullOrWhiteSpace(buscar)) filters.Add($"buscar={Uri.EscapeDataString(buscar)}");
+            if (tipo is "ENTRADA" or "SALIDA") filters.Add($"tipo={tipo}");
+            if (fechaDesde.HasValue) filters.Add($"fechaDesde={fechaDesde.Value:yyyy-MM-dd}");
+            if (fechaHasta.HasValue) filters.Add($"fechaHasta={fechaHasta.Value:yyyy-MM-dd}");
+            if (idUsuario is > 0) filters.Add($"idUsuario={idUsuario}");
+            if (idColor.HasValue) filters.Add($"idColor={idColor}");
+            using var response = await client.GetAsync("api/MovimientoInventarios" + (filters.Count == 0 ? "" : "?" + string.Join("&", filters)));
             if (!response.IsSuccessStatusCode)
             {
                 ViewBag.Error = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudieron cargar los movimientos.");
                 return View("~/Views/Inventario/Movimientos.cshtml", new List<MovimientoInventarioViewModel>());
             }
             var movements = await response.Content.ReadFromJsonAsync<List<MovimientoInventarioViewModel>>() ?? [];
+            foreach (var movement in movements) movement.NombreColor = movement.IdColorNavigation?.NombreColor;
             if (User.HasPermission(WebPermissions.ProductosVer))
             {
                 using var productResponse = await client.GetAsync("api/Productos");
@@ -53,20 +61,15 @@ public sealed class MovimientoInventariosController : Controller
                     }
                 }
             }
-            if (!string.IsNullOrWhiteSpace(buscar))
-                movements = movements.Where(m => (m.NombreProducto?.Contains(buscar, StringComparison.OrdinalIgnoreCase) ?? false)
-                    || (m.CodigoProducto?.Contains(buscar, StringComparison.OrdinalIgnoreCase) ?? false)
-                    || m.IdProducto.ToString(CultureInfo.InvariantCulture).Contains(buscar, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (tipo is "ENTRADA" or "SALIDA") movements = movements.Where(m => m.TipoMovimiento == tipo).ToList();
-            if (fechaDesde.HasValue) movements = movements.Where(m => m.FechaMovimiento.Date >= fechaDesde.Value.Date).ToList();
-            if (fechaHasta.HasValue) movements = movements.Where(m => m.FechaMovimiento.Date <= fechaHasta.Value.Date).ToList();
-            if (idUsuario is > 0) movements = movements.Where(m => m.IdUsuario == idUsuario.Value).ToList();
             ViewBag.Buscar = buscar;
             ViewBag.Tipo = tipo;
             ViewBag.FechaDesde = fechaDesde?.ToString("yyyy-MM-dd");
             ViewBag.FechaHasta = fechaHasta?.ToString("yyyy-MM-dd");
             ViewBag.IdUsuario = idUsuario;
-            return View("~/Views/Inventario/Movimientos.cshtml", movements.OrderByDescending(m => m.FechaMovimiento).ThenByDescending(m => m.IdMovimiento).ToList());
+            ViewBag.IdColor = idColor;
+            using (var colorResponse = await client.GetAsync("api/Colores"))
+                ViewBag.Colores = colorResponse.IsSuccessStatusCode ? await colorResponse.Content.ReadFromJsonAsync<List<ColorInventarioViewModel>>() ?? [] : [];
+            return View("~/Views/Inventario/Movimientos.cshtml", movements);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -92,6 +95,7 @@ public sealed class MovimientoInventariosController : Controller
             }
             var model = await response.Content.ReadFromJsonAsync<MovimientoInventarioViewModel>();
             if (model is null) return NotFound();
+            model.NombreColor = model.IdColorNavigation?.NombreColor;
             await CargarNombreProductoAsync(client, model);
             return View("~/Views/Inventario/MovimientoDetalle.cshtml", model);
         }
@@ -100,6 +104,27 @@ public sealed class MovimientoInventariosController : Controller
             _logger.LogError(ex, "No se pudo consultar el movimiento {IdMovimiento}.", id);
             TempData["InventarioError"] = "No se pudo conectar con el servicio de movimientos.";
             return RedirectToAction(nameof(Index));
+        }
+    }
+
+    [HttpGet]
+    [Authorize(Policy = WebPermissions.ProductosVer)]
+    public async Task<IActionResult> ColoresDeProducto(int id)
+    {
+        try
+        {
+            using var response = await _httpClientFactory.CreateClient("API").GetAsync($"api/Productos/{id}/colores");
+            if (response.StatusCode == HttpStatusCode.NotFound) return NotFound();
+            if (!response.IsSuccessStatusCode)
+                return StatusCode((int)response.StatusCode, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudieron cargar las variantes del producto."));
+
+            var colors = await response.Content.ReadFromJsonAsync<List<ColorInventarioViewModel>>() ?? [];
+            return Json(colors.Select(c => new { c.IdColor, c.NombreColor }));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogError(ex, "No se pudieron consultar las variantes del producto {IdProducto}.", id);
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, "No se pudo conectar con el servicio de productos.");
         }
     }
 
@@ -273,6 +298,7 @@ public sealed class MovimientoInventariosController : Controller
             model.Productos = (await response.Content.ReadFromJsonAsync<List<ProductoViewModel>>() ?? [])
                 .Where(p => p.Activo || p.IdProducto == model.IdProducto)
                 .OrderBy(p => p.NombreProducto).ToList();
+            model.Colores = model.Productos.FirstOrDefault(p => p.IdProducto == model.IdProducto)?.IdColors ?? [];
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -303,6 +329,6 @@ public sealed class MovimientoInventariosController : Controller
     private static object Payload(MovimientoInventarioViewModel model) => new
     {
         model.IdProducto, model.IdUsuario, model.TipoMovimiento, model.CantidadPaquetes,
-        model.CantidadUnidades, model.FechaMovimiento, model.Observacion
+        model.CantidadUnidades, model.FechaMovimiento, model.Observacion, model.IdColor
     };
 }

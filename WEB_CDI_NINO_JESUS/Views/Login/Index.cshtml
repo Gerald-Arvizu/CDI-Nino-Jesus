@@ -11,15 +11,20 @@
     <title>@ViewData["Title"] - CDI Niño Jesús</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <style>
-        body { min-height: 100vh; background: linear-gradient(135deg, #eef4fb, #f8fafc); }
-        .login-card { width: min(100%, 430px); border: 0; border-radius: 1rem; }
-        .brand-mark { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: .9rem; background: #e8f0fe; color: #174ea6; font-size: 1.3rem; font-weight: 700; }
+        body { min-height: 100vh; background: linear-gradient(135deg, #fbf3e7, #fffdfa); color: #39252d; }
+        .login-card { width: min(100%, 430px); border: 1px solid #ead9dc; border-radius: 1rem; }
+        .brand-mark { width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: .9rem; background: #781f40; color: #fff; font-size: 1.3rem; font-weight: 700; }
+        .login-back { display: inline-block; margin-bottom: 1.4rem; color: #8f1741; font-weight: 650; text-decoration: none; }
+        .login-back:hover { text-decoration: underline; }
+        .btn-primary { background: #a30e43; border-color: #a30e43; }
+        .btn-primary:hover { background: #7d1038; border-color: #7d1038; }
     </style>
 </head>
 <body>
     <main class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
         <section class="card login-card shadow-lg">
             <div class="card-body p-4 p-md-5">
+                <a class="login-back" asp-controller="Home" asp-action="Index">← Volver a la página principal</a>
                 <div class="d-flex align-items-center gap-3 mb-4">
                     <div class="brand-mark" aria-hidden="true">NJ</div>
                     <div>

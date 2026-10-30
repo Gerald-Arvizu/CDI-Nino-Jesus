@@ -9,6 +9,8 @@ public partial class MovimientoInventario
 
     public int IdProducto { get; set; }
 
+    public int? IdColor { get; set; }
+
     public int IdUsuario { get; set; }
 
     public string TipoMovimiento { get; set; } = null!;
@@ -22,6 +24,8 @@ public partial class MovimientoInventario
     public string? Observacion { get; set; }
 
     public virtual Producto IdProductoNavigation { get; set; } = null!;
+
+    public virtual Color? IdColorNavigation { get; set; }
 
     public virtual Usuario IdUsuarioNavigation { get; set; } = null!;
 }

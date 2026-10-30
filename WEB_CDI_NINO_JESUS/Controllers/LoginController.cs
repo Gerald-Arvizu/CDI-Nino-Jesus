@@ -25,6 +25,8 @@ public sealed class LoginController : Controller
     [AllowAnonymous]
     public IActionResult Index(string? returnUrl = null)
     {
+        Response.Headers.CacheControl = "no-store, no-cache, max-age=0";
+        Response.Headers.Pragma = "no-cache";
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToLocal(returnUrl);
 
@@ -119,7 +121,7 @@ public sealed class LoginController : Controller
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Index", "Home");
     }
 
     [HttpGet]

@@ -93,6 +93,7 @@ public sealed class ProductosController : Controller
 
             var model = await response.Content.ReadFromJsonAsync<ProductoViewModel>();
             if (model is null) return NotFound();
+            model.IdColores = model.IdColors.Select(c => c.IdColor).ToList();
             await CargarNombreCategoriaAsync(client, model);
             return View("~/Views/Inventario/ProductoDetalle.cshtml", model);
         }
@@ -162,6 +163,7 @@ public sealed class ProductosController : Controller
 
             var model = await response.Content.ReadFromJsonAsync<ProductoViewModel>();
             if (model is null) return NotFound();
+            model.IdColores = model.IdColors.Select(c => c.IdColor).ToList();
             await CargarCategoriasAsync(client, model);
             return View("~/Views/Inventario/ProductoFormulario.cshtml", model);
         }
@@ -233,6 +235,7 @@ public sealed class ProductosController : Controller
     private async Task CargarCategoriasAsync(HttpClient client, ProductoViewModel model)
     {
         model.Categorias = [];
+        model.Colores = [];
         if (!User.HasPermission(WebPermissions.CategoriasVer))
         {
             ModelState.AddModelError(string.Empty, "Tu perfil no puede consultar categorías, necesarias para seleccionar una categoría de producto.");
@@ -249,6 +252,13 @@ public sealed class ProductosController : Controller
             model.Categorias = (await response.Content.ReadFromJsonAsync<List<CategoriaProductoViewModel>>() ?? [])
                 .Where(c => c.Activo || c.IdCategoria == model.IdCategoria)
                 .OrderBy(c => c.NombreCategoria).ToList();
+            using var colorResponse = await client.GetAsync("api/Colores");
+            if (colorResponse.IsSuccessStatusCode)
+            {
+                var colors = await colorResponse.Content.ReadFromJsonAsync<List<ColorInventarioViewModel>>() ?? [];
+                model.Colores = colors.Where(c => c.Activo || (model.IdColores ?? []).Contains(c.IdColor))
+                    .OrderBy(c => c.NombreColor).ToList();
+            }
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -279,6 +289,6 @@ public sealed class ProductosController : Controller
     {
         model.Codigo, model.NombreProducto, model.Descripcion, model.UnidadMedida,
         model.Presentacion, model.CantidadPresentacion, model.StockMinimo,
-        model.IdCategoria, model.Activo
+        model.IdCategoria, model.Activo, IdColores = model.IdColores ?? []
     };
 }

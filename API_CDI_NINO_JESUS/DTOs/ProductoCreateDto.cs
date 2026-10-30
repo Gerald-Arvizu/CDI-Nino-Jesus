@@ -19,4 +19,6 @@ public class ProductoCreateDto
     public int IdCategoria { get; set; }
 
     public bool Activo { get; set; }
+
+    public List<int>? IdColores { get; set; } = [];
 }

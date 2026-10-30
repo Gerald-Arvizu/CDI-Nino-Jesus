@@ -1,26 +1,13 @@
 @using WEB_CDI_NINO_JESUS.Security
-@{
-    ViewData["Title"] = "Inventario";
-}
+@{ ViewData["Title"] = "Inventario"; }
 <div class="container py-4 py-lg-5">
-    <div class="mb-4">
-        <p class="dashboard-eyebrow mb-2">Gestión de recursos</p>
-        <h1 class="h2 fw-bold mb-1">Inventario</h1>
-        <p class="text-secondary mb-0">Consulta productos, categorías, colores y movimientos disponibles para tu perfil.</p>
-    </div>
+    <div class="mb-4"><p class="dashboard-eyebrow mb-2">Gestión de recursos</p><h1 class="h2 fw-bold mb-1">Inventario</h1><p class="text-secondary mb-0">Catálogo, existencias calculadas y control de movimientos.</p></div>
     <div class="row g-3">
-        @if (User.HasPermission(WebPermissions.ProductosVer))
-        {
-            <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="Productos" asp-action="Index"><div class="card-body"><span class="inventory-entry-icon">▦</span><h2 class="h5 mt-3">Productos</h2><p class="text-secondary mb-0">Catálogo, presentación, stock mínimo y estado.</p></div></a></div>
-            <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="Colores" asp-action="Index"><div class="card-body"><span class="inventory-entry-icon">◉</span><h2 class="h5 mt-3">Colores</h2><p class="text-secondary mb-0">Consulta y administra el catálogo de colores.</p></div></a></div>
+        @if (User.HasPermission(WebPermissions.ProductosVer)) {
+            <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="Productos" asp-action="Index"><div class="card-body"><span class="inventory-entry-icon">▦</span><h2 class="h5 mt-3">Productos</h2><p class="text-secondary mb-0">Catálogo, presentaciones, colores y estado.</p></div></a></div>
+            <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="Inventario" asp-action="Stock"><div class="card-body"><span class="inventory-entry-icon">▤</span><h2 class="h5 mt-3">Stock / existencias</h2><p class="text-secondary mb-0">Saldo derivado de movimientos por variante.</p></div></a></div>
         }
-        @if (User.HasPermission(WebPermissions.CategoriasVer))
-        {
-            <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="CategoriaProductos" asp-action="Index"><div class="card-body"><span class="inventory-entry-icon">▤</span><h2 class="h5 mt-3">Categorías</h2><p class="text-secondary mb-0">Organización de los productos del inventario.</p></div></a></div>
-        }
-        @if (User.HasPermission(WebPermissions.MovimientosInventarioVer))
-        {
-            <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="MovimientoInventarios" asp-action="Index"><div class="card-body"><span class="inventory-entry-icon">↕</span><h2 class="h5 mt-3">Movimientos</h2><p class="text-secondary mb-0">Consulta entradas y salidas registradas.</p></div></a></div>
-        }
+        @if (User.HasPermission(WebPermissions.CategoriasVer)) { <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="CategoriaProductos" asp-action="Index"><div class="card-body"><span class="inventory-entry-icon">▤</span><h2 class="h5 mt-3">Categorías</h2><p class="text-secondary mb-0">Organización de productos.</p></div></a></div> }
+        @if (User.HasPermission(WebPermissions.MovimientosInventarioVer)) { <div class="col-md-6 col-xl-3"><a class="card inventory-entry-card h-100 text-decoration-none" asp-controller="MovimientoInventarios" asp-action="Index"><div class="card-body"><span class="inventory-entry-icon">↕</span><h2 class="h5 mt-3">Movimientos</h2><p class="text-secondary mb-0">Entradas y salidas registradas.</p></div></a></div> }
     </div>
 </div>

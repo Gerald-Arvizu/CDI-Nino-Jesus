@@ -9,5 +9,9 @@ public partial class Color
 
     public string NombreColor { get; set; } = null!;
 
+    public string? CodigoHex { get; set; }
+
+    public bool Activo { get; set; } = true;
+
     public virtual ICollection<Producto> IdProductos { get; set; } = new List<Producto>();
 }

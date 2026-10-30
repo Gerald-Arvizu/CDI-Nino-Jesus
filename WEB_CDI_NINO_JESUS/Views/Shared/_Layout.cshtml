@@ -2,6 +2,7 @@
 @{
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var currentRole = User.FindFirst(ClaimTypes.Role)?.Value ?? "Usuario";
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -12,101 +13,58 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (isAuthenticated)
+    {
+        <link rel="stylesheet" href="~/css/internal.css" asp-append-version="true" />
+    }
     <link rel="stylesheet" href="~/WEB_CDI_NINO_JESUS.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-lg cdi-navbar">
-            <div class="container">
-                <a class="navbar-brand cdi-brand" asp-controller="Home" asp-action="Index" aria-label="CDI Niño Jesús, inicio">
-                    <span class="cdi-brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 48 48" role="img" focusable="false">
-                            <path d="M24 5.5c2.2 0 4 1.8 4 4v3.1c1.2.4 2.3 1 3.3 1.7l2.7-1.5a4 4 0 0 1 5.5 1.5 4 4 0 0 1-1.5 5.5l-2.7 1.5c.2 1.2.2 2.5 0 3.7l2.7 1.5a4 4 0 0 1-4 7l-2.7-1.5a13.4 13.4 0 0 1-3.3 1.7v3.1a4 4 0 0 1-8 0v-3.1a13.4 13.4 0 0 1-3.3-1.7L14 33a4 4 0 0 1-4-7l2.7-1.5a13.4 13.4 0 0 1 0-3.7L10 19.3a4 4 0 0 1 4-7l2.7 1.5a13.4 13.4 0 0 1 3.3-1.7V9.5c0-2.2 1.8-4 4-4Z" />
-                            <circle cx="24" cy="22.5" r="6.5" />
-                        </svg>
-                    </span>
-                    <span class="cdi-brand-copy"><span>CDI Niño Jesús</span><small>Centro de Desarrollo Infantil</small></span>
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#cdiNavbar" aria-controls="cdiNavbar" aria-expanded="false" aria-label="Abrir navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="cdiNavbar">
-                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Inicio</a></li>
-                        @if (isAuthenticated)
-                        {
-                            @if (User.HasAnyPermission(WebPermissions.PersonalSections))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Personal" asp-action="Index">Personal</a></li>
-                            }
-                            @if (User.HasPermission(WebPermissions.UsuariosVer))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Usuarios" asp-action="Index">Usuarios</a></li>
-                            }
-                            @if (User.HasPermission(WebPermissions.RetirosVer))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Retiros" asp-action="Index">Personas autorizadas</a></li>
-                            }
-                            @if (User.HasAnyPermission(new[] { WebPermissions.ProductosVer, WebPermissions.CategoriasVer, WebPermissions.MovimientosInventarioVer }))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Inventario" asp-action="Index">Inventario</a></li>
-                            }
-                            @if (User.HasAnyPermission(new[] { WebPermissions.DocumentosVer, WebPermissions.TiposDocumentoVer }))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Documentos" asp-action="Inicio">Documentos</a></li>
-                            }
-                            @if (User.HasPermission(WebPermissions.MatriculasVer))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Matriculas" asp-action="Index">Matrículas</a></li>
-                            }
-                            @if (User.HasPermission(WebPermissions.SaludVer))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Salud" asp-action="Index">Salud</a></li>
-                            }
-                            @if (User.HasPermission(WebPermissions.VacunasVer))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Vacunas" asp-action="Index">Vacunas</a></li>
-                            }
-                            @if (User.HasPermission(WebPermissions.HabitosVer))
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Habitos" asp-action="Index">Hábitos</a></li>
-                            }
-                            <li class="nav-item dropdown ms-lg-2">
-                                <button class="btn btn-profile dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <span class="profile-avatar" aria-hidden="true">@(User.Identity?.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")</span>
-                                    <span class="profile-button-copy"><strong>@User.Identity?.Name</strong><small>@currentRole</small></span>
-                                </button>
-                                <div class="dropdown-menu dropdown-menu-end profile-menu">
-                                    <div class="profile-menu-heading">Sesión activa</div>
-                                    <div class="profile-menu-user">@User.Identity?.Name</div>
-                                    <div class="profile-menu-role">@currentRole</div>
-                                </div>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Login" asp-action="Logout" method="post">
-                                    <button type="submit" class="btn btn-outline-primary btn-sm px-3">Cerrar sesión</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
+<body class="@(isAuthenticated ? "cdi-internal-body" : "cdi-public-body")">
+    @if (isAuthenticated)
+    {
+        <header class="cdi-private-header">
+            <button class="cdi-sidebar-toggle" id="internalSidebarToggle" type="button" aria-controls="cdiInternalSidebar" aria-expanded="true" aria-label="Contraer menú">
+                <span aria-hidden="true">☰</span>
+            </button>
+            <a class="cdi-private-brand" asp-controller="Home" asp-action="Index" aria-label="CDI Niño Jesús, inicio">
+                <span class="cdi-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 5.5c2.2 0 4 1.8 4 4v3.1c1.2.4 2.3 1 3.3 1.7l2.7-1.5a4 4 0 0 1 5.5 1.5 4 4 0 0 1-1.5 5.5l-2.7 1.5c.2 1.2.2 2.5 0 3.7l2.7 1.5a4 4 0 0 1-4 7l-2.7-1.5a13.4 13.4 0 0 1-3.3 1.7v3.1a4 4 0 0 1-8 0v-3.1a13.4 13.4 0 0 1-3.3-1.7L14 33a4 4 0 0 1-4-7l2.7-1.5a13.4 13.4 0 0 1 0-3.7L10 19.3a4 4 0 0 1 4-7l2.7 1.5a13.4 13.4 0 0 1 3.3-1.7V9.5c0-2.2 1.8-4 4-4Z"/><circle cx="24" cy="22.5" r="6.5"/></svg></span>
+                <span class="cdi-private-brand-copy"><strong>CDI Niño Jesús</strong><small>Centro de Desarrollo Infantil</small></span>
+            </a>
+            <div class="cdi-private-header-context"><span class="cdi-private-context-dot"></span>@(ViewData["Title"] ?? "Espacio de trabajo")</div>
+            <div class="cdi-private-header-user"><span class="profile-avatar" aria-hidden="true">@(User.Identity?.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")</span><span><strong>@User.Identity?.Name</strong><small>@currentRole</small></span></div>
+        </header>
+        <div class="cdi-mobile-scrim" id="cdiMobileScrim" aria-hidden="true"></div>
+        <div class="cdi-app-shell">
+            <partial name="_InternalSidebar" />
+            <div class="cdi-private-content">
+                <main id="main-content" role="main">@RenderBody()</main>
+                <footer class="cdi-private-footer"><span>© @DateTime.Today.Year CDI Niño Jesús</span><span>Atención, bienestar y desarrollo integral de la niñez.</span></footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        <header class="cdi-public-header">
+            <nav class="navbar navbar-expand-lg cdi-navbar">
+                <div class="container">
+                    <a class="navbar-brand cdi-brand" asp-controller="Home" asp-action="Index" aria-label="CDI Niño Jesús, inicio">
+                        <span class="cdi-brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 5.5c2.2 0 4 1.8 4 4v3.1c1.2.4 2.3 1 3.3 1.7l2.7-1.5a4 4 0 0 1 5.5 1.5 4 4 0 0 1-1.5 5.5l-2.7 1.5c.2 1.2.2 2.5 0 3.7l2.7 1.5a4 4 0 0 1-4 7l-2.7-1.5a13.4 13.4 0 0 1-3.3 1.7v3.1a4 4 0 0 1-8 0v-3.1a13.4 13.4 0 0 1-3.3-1.7L14 33a4 4 0 0 1-4-7l2.7-1.5a13.4 13.4 0 0 1 0-3.7L10 19.3a4 4 0 0 1 4-7l2.7 1.5a13.4 13.4 0 0 1 3.3-1.7V9.5c0-2.2 1.8-4 4-4Z"/><circle cx="24" cy="22.5" r="6.5"/></svg></span>
+                        <span class="cdi-brand-copy"><span>CDI Niño Jesús</span><small>Centro de Desarrollo Infantil</small></span>
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#cdiNavbar" aria-controls="cdiNavbar" aria-expanded="false" aria-label="Abrir navegación"><span class="navbar-toggler-icon"></span></button>
+                    <div class="collapse navbar-collapse" id="cdiNavbar">
+                        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                            <li class="nav-item"><a class="nav-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index" aria-current="@(currentController == "Home" ? "page" : null)">Inicio</a></li>
                             <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="SolicitarEmpleo">Trabaja con nosotros</a></li>
                             <li class="nav-item"><a class="btn btn-outline-primary btn-sm px-3" asp-controller="Login" asp-action="Index">Iniciar sesión</a></li>
-                        }
-                    </ul>
+                        </ul>
+                    </div>
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container-fluid px-0">
-        <main id="main-content" role="main">@RenderBody()</main>
-    </div>
-    <footer class="cdi-footer">
-        <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
-            <span>&copy; @DateTime.Today.Year CDI Niño Jesús</span>
-            <span>Atención, bienestar y desarrollo integral de la niñez.</span>
-        </div>
-    </footer>
+            </nav>
+        </header>
+        <div class="container-fluid px-0"><main id="main-content" role="main">@RenderBody()</main></div>
+        <footer class="cdi-footer cdi-footer-public"><div class="container d-flex flex-column flex-md-row justify-content-between gap-2"><span>© @DateTime.Today.Year CDI Niño Jesús</span><span>Atención, bienestar y desarrollo integral de la niñez.</span></div></footer>
+    }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

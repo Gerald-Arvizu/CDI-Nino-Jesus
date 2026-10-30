@@ -4,6 +4,8 @@ public class MovimientoInventarioCreateDto
 {
     public int IdProducto { get; set; }
 
+    public int? IdColor { get; set; }
+
     public int IdUsuario { get; set; }
 
     public string TipoMovimiento { get; set; } = null!;

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WEB_CDI_NINO_JESUS")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a020cf34be385b138b6925180a0ed610302e1006")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3d3dc35705bad676ee56c743f6a1ca7b6f87b9c6")]
 [assembly: System.Reflection.AssemblyProductAttribute("WEB_CDI_NINO_JESUS")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WEB_CDI_NINO_JESUS")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

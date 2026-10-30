@@ -82,8 +82,24 @@ CREATE TABLE categoria_producto (
 -- ============================================================
 CREATE TABLE color (
     id_color INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    nombre_color VARCHAR(50) NOT NULL UNIQUE
+    nombre_color VARCHAR(50) NOT NULL UNIQUE,
+    codigo_hex VARCHAR(7),
+    activo BOOLEAN NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT chk_color_codigo_hex
+        CHECK (codigo_hex IS NULL OR codigo_hex ~ '^#[0-9A-Fa-f]{6}$')
 );
+
+CREATE UNIQUE INDEX ux_color_nombre_color_lower ON color (LOWER(nombre_color));
+
+INSERT INTO color (nombre_color, codigo_hex, activo)
+VALUES
+    ('Rojo',   '#FF0000', TRUE),
+    ('Azul',   '#0000FF', TRUE),
+    ('Verde',  '#008000', TRUE),
+    ('Blanco', '#FFFFFF', TRUE),
+    ('Negro',  '#000000', TRUE)
+ON CONFLICT DO NOTHING;
 
 -- ============================================================
 -- 7. INVENTARIO/TABLA PRODUCTO.sql
@@ -518,6 +534,7 @@ CREATE TABLE matricula_responsables (
 CREATE TABLE movimiento_inventario (
     id_movimiento INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     id_producto INTEGER NOT NULL,
+    id_color INTEGER NULL,
     id_usuario INTEGER NOT NULL,
     tipo_movimiento VARCHAR(10) NOT NULL,
     cantidad_paquetes INTEGER NOT NULL DEFAULT 0,
@@ -533,6 +550,14 @@ CREATE TABLE movimiento_inventario (
         FOREIGN KEY (id_usuario)
         REFERENCES usuario(id_usuario),
 
+    CONSTRAINT fk_movimiento_color
+        FOREIGN KEY (id_color)
+        REFERENCES color(id_color),
+
+    CONSTRAINT fk_movimiento_producto_color
+        FOREIGN KEY (id_producto, id_color)
+        REFERENCES producto_color(id_producto, id_color),
+
     CONSTRAINT chk_tipo_movimiento
         CHECK (tipo_movimiento IN ('ENTRADA', 'SALIDA')),
 
@@ -546,37 +571,4 @@ CREATE TABLE movimiento_inventario (
         CHECK (cantidad_paquetes > 0 OR cantidad_unidades > 0)
 );
 
--- Consulta opcional de stock (NO crea tablas)
-SELECT
-    p.id_producto,
-    p.codigo,
-    p.nombre_producto,
-    p.unidad_medida,
-    COALESCE(
-        SUM(
-            CASE
-                WHEN m.tipo_movimiento = 'ENTRADA' THEN
-                    (m.cantidad_paquetes * p.cantidad_presentacion)
-                    + m.cantidad_unidades
-
-                WHEN m.tipo_movimiento = 'SALIDA' THEN
-                    -(
-                        (m.cantidad_paquetes * p.cantidad_presentacion)
-                        + m.cantidad_unidades
-                    )
-
-                ELSE 0
-            END
-        ),
-        0
-    ) AS stock_actual
-FROM producto p
-LEFT JOIN movimiento_inventario m
-    ON p.id_producto = m.id_producto
-GROUP BY
-    p.id_producto,
-    p.codigo,
-    p.nombre_producto,
-    p.unidad_medida
-ORDER BY
-    p.nombre_producto;
+-- Consulta por variantes disponible en INVENTARIO/CONSULTA STOCK INVENTARIO.sql.
