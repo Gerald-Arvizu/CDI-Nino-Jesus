@@ -66,6 +66,11 @@ public async Task<ActionResult<Habito>> PostHabito(HabitoCreateDto dto)
         });
     }
 
+    if (await _context.Habitos.AnyAsync(h => h.IdNino == dto.IdNino))
+    {
+        return Conflict(new { mensaje = "El niño ya tiene un registro de hábitos. Actualice el registro existente." });
+    }
+
     var habito = new Habito
     {
         IdNino = dto.IdNino,

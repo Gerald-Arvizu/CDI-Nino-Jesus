@@ -65,6 +65,12 @@ public class MatriculasController : ControllerBase
             });
         }
 
+        var historial = await _context.Matriculas.Where(m => m.IdNino == dto.IdNino).ToListAsync();
+        if (historial.Any(m => m.Estado == Matricula.EstadoVigente))
+            return Conflict(new { mensaje = "El niño ya tiene una matrícula vigente. Use el registro integral para confirmar explícitamente su cierre." });
+        if (historial.Any(m => m.Estado == Matricula.EstadoPorClasificar))
+            return Conflict(new { mensaje = "El historial del niño contiene matrículas POR_CLASIFICAR. Resuélvalas desde el asistente antes de continuar." });
+
         var matricula = new Matricula
         {
             FechaMatricula = dto.FechaMatricula,
@@ -72,12 +78,19 @@ public class MatriculasController : ControllerBase
             AreaCdi = dto.AreaCdi,
             Nivel = dto.Nivel,
             CuotaMensual = dto.CuotaMensual,
-            Observaciones = dto.Observaciones
+            Observaciones = dto.Observaciones,
+            Estado = Matricula.EstadoVigente
         };
 
         _context.Matriculas.Add(matricula);
-
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new { mensaje = "No se pudo crear la matrícula porque cambió el historial del niño. Recargue y revise su estado actual." });
+        }
 
         return CreatedAtAction(
             nameof(GetMatricula),
@@ -116,6 +129,12 @@ public class MatriculasController : ControllerBase
             });
         }
 
+        if (matricula.FechaFin.HasValue && dto.FechaMatricula > matricula.FechaFin.Value)
+            return BadRequest(new { mensaje = "La fecha de matrícula no puede quedar después de su fecha de cierre." });
+        if (matricula.Estado == Matricula.EstadoVigente && matricula.IdNino != dto.IdNino &&
+            await _context.Matriculas.AnyAsync(m => m.IdNino == dto.IdNino && m.Estado == Matricula.EstadoVigente && m.IdMatricula != id))
+            return Conflict(new { mensaje = "El niño indicado ya tiene una matrícula vigente." });
+
         matricula.FechaMatricula = dto.FechaMatricula;
         matricula.IdNino = dto.IdNino;
         matricula.AreaCdi = dto.AreaCdi;
@@ -133,6 +152,10 @@ public class MatriculasController : ControllerBase
             {
                 mensaje = "Ocurrió un error al actualizar la matrícula."
             });
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict(new { mensaje = "La actualización incumple una restricción del historial de matrículas." });
         }
 
         return NoContent();
@@ -154,11 +177,7 @@ public class MatriculasController : ControllerBase
             });
         }
 
-        _context.Matriculas.Remove(matricula);
-
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        return Conflict(new { mensaje = "Las matrículas forman parte del historial infantil y no se eliminan. Use el flujo de cierre o anulación con confirmación explícita." });
     }
 }
 

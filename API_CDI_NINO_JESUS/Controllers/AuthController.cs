@@ -37,6 +37,8 @@ public class AuthController : ControllerBase
         var usuario = await _context.Usuarios
             .Include(u => u.IdRolNavigation)
                 .ThenInclude(r => r.IdPermisos)
+            .Include(u => u.UsuarioPermisos)
+                .ThenInclude(up => up.Permiso)
             .FirstOrDefaultAsync(u => u.Usuario1 == dto.Usuario);
 
         if (usuario == null)
@@ -75,9 +77,13 @@ public class AuthController : ControllerBase
         var rol = usuario.IdRolNavigation;
 
         // Obtener permisos
-        var permisos = rol.IdPermisos
-            .Select(p => p.NombrePermiso)
-            .ToList();
+        var permisosEfectivos = rol.IdPermisos.Select(p => p.NombrePermiso).ToHashSet(StringComparer.Ordinal);
+        foreach (var overridePermission in usuario.UsuarioPermisos)
+        {
+            if (overridePermission.Permitido) permisosEfectivos.Add(overridePermission.Permiso.NombrePermiso);
+            else permisosEfectivos.Remove(overridePermission.Permiso.NombrePermiso);
+        }
+        var permisos = permisosEfectivos.OrderBy(p => p, StringComparer.Ordinal).ToList();
 
         // Crear claims
         var claims = new List<Claim>
@@ -152,4 +158,14 @@ public class AuthController : ControllerBase
             }
         });
     }
+
+    [HttpGet("permisos-actuales")]
+    [Authorize]
+    public IActionResult PermisosActuales() => Ok(new
+    {
+        idUsuario = User.FindFirstValue(ClaimTypes.NameIdentifier),
+        usuario = User.FindFirstValue(ClaimTypes.Name),
+        rol = User.FindFirstValue(ClaimTypes.Role),
+        permisos = User.FindAll("permiso").Select(claim => claim.Value).Distinct().OrderBy(value => value).ToList()
+    });
 }

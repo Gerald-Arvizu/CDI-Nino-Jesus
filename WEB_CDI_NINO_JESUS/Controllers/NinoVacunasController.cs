@@ -121,12 +121,12 @@ public sealed class NinoVacunasController : Controller
     [HttpGet]
     [Authorize(Policy = WebPermissions.VacunasVer)]
     [Authorize(Policy = WebPermissions.VacunasGestionar)]
-    public async Task<IActionResult> Editar(int idNino, int idVacuna)
+    public async Task<IActionResult> Editar(int idNino, int idVacuna, int numeroDosis = 1)
     {
         var client = _httpClientFactory.CreateClient("API");
         try
         {
-            var model = await ObtenerRegistroAsync(client, idNino, idVacuna);
+            var model = await ObtenerRegistroAsync(client, idNino, idVacuna, numeroDosis);
             if (model is null)
                 return NotFound();
             await CargarCatalogoAsync(model);
@@ -146,10 +146,11 @@ public sealed class NinoVacunasController : Controller
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.VacunasVer)]
     [Authorize(Policy = WebPermissions.VacunasGestionar)]
-    public async Task<IActionResult> Editar(int idNino, int idVacuna, NinoVacunaViewModel model)
+    public async Task<IActionResult> Editar(int idNino, int idVacuna, NinoVacunaViewModel model, int numeroDosis = 1)
     {
         model.IdNino = idNino;
         model.IdVacuna = idVacuna;
+        model.NumeroDosis = numeroDosis;
         if (!ModelState.IsValid)
         {
             await CargarCatalogoAsync(model);
@@ -159,10 +160,11 @@ public sealed class NinoVacunasController : Controller
         var client = _httpClientFactory.CreateClient("API");
         try
         {
-            var actual = await ObtenerRegistroAsync(client, idNino, idVacuna);
+            var actual = await ObtenerRegistroAsync(client, idNino, idVacuna, numeroDosis);
             if (actual is null)
                 return NotFound();
-            using var response = await client.PutAsJsonAsync($"api/NinoVacunas/{idNino}/{idVacuna}", CrearPayload(model));
+            var endpoint = numeroDosis == 1 ? $"api/NinoVacunas/{idNino}/{idVacuna}" : $"api/NinoVacunas/{idNino}/{idVacuna}/dosis/{numeroDosis}";
+            using var response = await client.PutAsJsonAsync(endpoint, CrearPayload(model));
             if (response.IsSuccessStatusCode)
             {
                 TempData["VacunasExito"] = "El registro de vacunación se actualizó correctamente.";
@@ -187,14 +189,15 @@ public sealed class NinoVacunasController : Controller
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.VacunasVer)]
     [Authorize(Policy = WebPermissions.VacunasGestionar)]
-    public async Task<IActionResult> Eliminar(int idNino, int idVacuna)
+    public async Task<IActionResult> Eliminar(int idNino, int idVacuna, int numeroDosis = 1)
     {
         var client = _httpClientFactory.CreateClient("API");
         try
         {
-            if (await ObtenerRegistroAsync(client, idNino, idVacuna) is null)
+            if (await ObtenerRegistroAsync(client, idNino, idVacuna, numeroDosis) is null)
                 return NotFound();
-            using var response = await client.DeleteAsync($"api/NinoVacunas/{idNino}/{idVacuna}");
+            var endpoint = numeroDosis == 1 ? $"api/NinoVacunas/{idNino}/{idVacuna}" : $"api/NinoVacunas/{idNino}/{idVacuna}/dosis/{numeroDosis}";
+            using var response = await client.DeleteAsync(endpoint);
             if (response.IsSuccessStatusCode)
                 TempData["VacunasExito"] = "La asociación de vacuna se eliminó; el registro del catálogo se conservó.";
             else
@@ -237,9 +240,10 @@ public sealed class NinoVacunasController : Controller
         }
     }
 
-    private async Task<NinoVacunaViewModel?> ObtenerRegistroAsync(HttpClient client, int idNino, int idVacuna)
+    private async Task<NinoVacunaViewModel?> ObtenerRegistroAsync(HttpClient client, int idNino, int idVacuna, int numeroDosis = 1)
     {
-        using var response = await client.GetAsync($"api/NinoVacunas/{idNino}/{idVacuna}");
+        var endpoint = numeroDosis == 1 ? $"api/NinoVacunas/{idNino}/{idVacuna}" : $"api/NinoVacunas/{idNino}/{idVacuna}/dosis/{numeroDosis}";
+        using var response = await client.GetAsync(endpoint);
         if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
         if (!response.IsSuccessStatusCode)
@@ -263,6 +267,7 @@ public sealed class NinoVacunasController : Controller
     {
         model.IdNino,
         model.IdVacuna,
+        model.NumeroDosis,
         model.Aplicada,
         model.FechaAplicacion,
         model.Observacion

@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text;
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -64,6 +65,7 @@ builder.Services.AddDbContext<CdiNinoJesusContext>(options =>
             "ConexionPostgreSQL"
         )
     ));
+builder.Services.AddScoped<API_CDI_NINO_JESUS.Services.RegistroIntegralMatriculaService>();
 
 
 // ==========================================
@@ -113,6 +115,49 @@ builder.Services
 
                 ClockSkew = TimeSpan.Zero
             };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var userIdValue = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!int.TryParse(userIdValue, out var userId))
+                {
+                    context.Fail("El token no identifica una cuenta válida.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<CdiNinoJesusContext>();
+                var user = await db.Usuarios.AsNoTracking()
+                    .Include(u => u.IdRolNavigation).ThenInclude(r => r.IdPermisos)
+                    .Include(u => u.UsuarioPermisos).ThenInclude(up => up.Permiso)
+                    .FirstOrDefaultAsync(u => u.IdUsuario == userId && u.Activo);
+                if (user is null)
+                {
+                    context.Fail("La cuenta no existe o está inactiva.");
+                    return;
+                }
+
+                var identity = context.Principal?.Identity as ClaimsIdentity;
+                if (identity is null)
+                {
+                    context.Fail("No se pudo validar la identidad del token.");
+                    return;
+                }
+
+                foreach (var oldClaim in identity.FindAll(ApiPermissions.ClaimType).ToList()) identity.RemoveClaim(oldClaim);
+                foreach (var oldRole in identity.FindAll(ClaimTypes.Role).ToList()) identity.RemoveClaim(oldRole);
+                identity.AddClaim(new Claim(ClaimTypes.Role, user.IdRolNavigation.NombreRol));
+
+                var permissions = user.IdRolNavigation.IdPermisos.Select(p => p.NombrePermiso).ToHashSet(StringComparer.Ordinal);
+                foreach (var direct in user.UsuarioPermisos)
+                {
+                    if (direct.Permitido) permissions.Add(direct.Permiso.NombrePermiso);
+                    else permissions.Remove(direct.Permiso.NombrePermiso);
+                }
+                foreach (var permission in permissions) identity.AddClaim(new Claim(ApiPermissions.ClaimType, permission));
+            }
+        };
     });
 
 

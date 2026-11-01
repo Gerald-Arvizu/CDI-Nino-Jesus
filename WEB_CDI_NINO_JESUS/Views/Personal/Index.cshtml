@@ -57,10 +57,6 @@
                 </div>
             </div>
         }
-        @if (User.HasPermission(WebPermissions.RetirosVer))
-        {
-            <div class="col-md-4"><div class="card h-100 shadow-sm"><div class="card-body text-center"><h2 class="h4 card-title">Personas autorizadas</h2><p class="card-text">Consulta personas autorizadas para retirar a los niños según su matrícula.</p><a asp-controller="Retiros" asp-action="Index" class="btn btn-primary">Ver personas autorizadas</a></div></div></div>
-        }
     </div>
 
     <div class="text-center mt-5">

@@ -27,6 +27,16 @@ public partial class CdiNinoJesusContext : DbContext
 
     public virtual DbSet<Matricula> Matriculas { get; set; }
 
+    public virtual DbSet<NivelEducativo> NivelesEducativos { get; set; }
+
+    public virtual DbSet<AnioEscolar> AniosEscolares { get; set; }
+
+    public virtual DbSet<Grupo> Grupos { get; set; }
+
+    public virtual DbSet<GrupoDocente> GrupoDocentes { get; set; }
+
+    public virtual DbSet<MatriculaGrupo> MatriculaGrupos { get; set; }
+
     public virtual DbSet<MatriculaResponsable> MatriculaResponsables { get; set; }
 
     public virtual DbSet<MovimientoInventario> MovimientoInventarios { get; set; }
@@ -41,6 +51,8 @@ public partial class CdiNinoJesusContext : DbContext
 
     public virtual DbSet<PersonaRetiro> PersonaRetiros { get; set; }
 
+    public virtual DbSet<Persona> Personas { get; set; }
+
     public virtual DbSet<Producto> Productos { get; set; }
 
     public virtual DbSet<Responsable> Responsables { get; set; }
@@ -53,10 +65,95 @@ public partial class CdiNinoJesusContext : DbContext
 
     public virtual DbSet<Usuario> Usuarios { get; set; }
 
+    public virtual DbSet<UsuarioPermiso> UsuarioPermisos { get; set; }
+
     public virtual DbSet<Vacuna> Vacunas { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<NivelEducativo>(entity =>
+        {
+            entity.ToTable("nivel_educativo");
+            entity.HasKey(e => e.IdNivel).HasName("nivel_educativo_pkey");
+            entity.HasIndex(e => e.Codigo, "uq_nivel_educativo_codigo").IsUnique();
+            entity.HasIndex(e => e.Nombre, "uq_nivel_educativo_nombre").IsUnique();
+            entity.Property(e => e.IdNivel).UseIdentityAlwaysColumn().HasColumnName("id_nivel");
+            entity.Property(e => e.Nombre).HasMaxLength(100).HasColumnName("nombre");
+            entity.Property(e => e.Codigo).HasMaxLength(30).HasColumnName("codigo");
+            entity.Property(e => e.Descripcion).HasMaxLength(300).HasColumnName("descripcion");
+            entity.Property(e => e.Activo).HasDefaultValue(true).HasColumnName("activo");
+            entity.Property(e => e.CreadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("creado_en");
+            entity.Property(e => e.ActualizadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("actualizado_en");
+        });
+
+        modelBuilder.Entity<AnioEscolar>(entity =>
+        {
+            entity.ToTable("anio_escolar");
+            entity.HasKey(e => e.IdAnioEscolar).HasName("anio_escolar_pkey");
+            entity.HasIndex(e => e.Codigo, "uq_anio_escolar_codigo").IsUnique();
+            entity.Property(e => e.IdAnioEscolar).UseIdentityAlwaysColumn().HasColumnName("id_anio_escolar");
+            entity.Property(e => e.Codigo).HasMaxLength(20).HasColumnName("codigo");
+            entity.Property(e => e.FechaInicio).HasColumnName("fecha_inicio");
+            entity.Property(e => e.FechaFin).HasColumnName("fecha_fin");
+            entity.Property(e => e.Estado).HasMaxLength(20).HasDefaultValue("PLANIFICADO").HasColumnName("estado");
+            entity.Property(e => e.CreadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("creado_en");
+            entity.Property(e => e.ActualizadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("actualizado_en");
+        });
+
+        modelBuilder.Entity<Grupo>(entity =>
+        {
+            entity.ToTable("grupo");
+            entity.HasKey(e => e.IdGrupo).HasName("grupo_pkey");
+            entity.HasIndex(e => new { e.IdNivel, e.IdAnioEscolar, e.Codigo }, "uq_grupo_nivel_anio_codigo").IsUnique();
+            entity.HasIndex(e => new { e.IdNivel, e.IdAnioEscolar, e.Nombre }, "uq_grupo_nivel_anio_nombre").IsUnique();
+            entity.Property(e => e.IdGrupo).UseIdentityAlwaysColumn().HasColumnName("id_grupo");
+            entity.Property(e => e.IdNivel).HasColumnName("id_nivel");
+            entity.Property(e => e.IdAnioEscolar).HasColumnName("id_anio_escolar");
+            entity.Property(e => e.Nombre).HasMaxLength(100).HasColumnName("nombre");
+            entity.Property(e => e.Codigo).HasMaxLength(30).HasColumnName("codigo");
+            entity.Property(e => e.Descripcion).HasMaxLength(300).HasColumnName("descripcion");
+            entity.Property(e => e.Estado).HasMaxLength(20).HasDefaultValue("ACTIVO").HasColumnName("estado");
+            entity.Property(e => e.CreadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("creado_en");
+            entity.Property(e => e.ActualizadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("actualizado_en");
+            entity.HasOne(e => e.Nivel).WithMany(e => e.Grupos).HasForeignKey(e => e.IdNivel).OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_grupo_nivel");
+            entity.HasOne(e => e.AnioEscolar).WithMany(e => e.Grupos).HasForeignKey(e => e.IdAnioEscolar).OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_grupo_anio_escolar");
+        });
+
+        modelBuilder.Entity<GrupoDocente>(entity =>
+        {
+            entity.ToTable("grupo_docente");
+            entity.HasKey(e => e.IdGrupoDocente).HasName("grupo_docente_pkey");
+            entity.HasIndex(e => e.IdGrupo, "uq_grupo_docente_vigente").IsUnique().HasFilter("estado = 'VIGENTE'");
+            entity.HasIndex(e => new { e.IdGrupo, e.FechaInicio }, "ix_grupo_docente_historial");
+            entity.Property(e => e.IdGrupoDocente).UseIdentityAlwaysColumn().HasColumnName("id_grupo_docente");
+            entity.Property(e => e.IdGrupo).HasColumnName("id_grupo");
+            entity.Property(e => e.IdEmpleado).HasColumnName("id_empleado");
+            entity.Property(e => e.FechaInicio).HasColumnName("fecha_inicio");
+            entity.Property(e => e.FechaFin).HasColumnName("fecha_fin");
+            entity.Property(e => e.Estado).HasMaxLength(20).HasDefaultValue("VIGENTE").HasColumnName("estado");
+            entity.Property(e => e.Observaciones).HasMaxLength(500).HasColumnName("observaciones");
+            entity.Property(e => e.CreadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("creado_en");
+            entity.HasOne(e => e.Grupo).WithMany(e => e.Docentes).HasForeignKey(e => e.IdGrupo).OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_grupo_docente_grupo");
+        });
+
+        modelBuilder.Entity<MatriculaGrupo>(entity =>
+        {
+            entity.ToTable("matricula_grupo");
+            entity.HasKey(e => e.IdMatriculaGrupo).HasName("matricula_grupo_pkey");
+            entity.HasIndex(e => e.IdMatricula, "uq_matricula_grupo_vigente").IsUnique().HasFilter("estado = 'VIGENTE'");
+            entity.HasIndex(e => new { e.IdGrupo, e.FechaInicio }, "ix_matricula_grupo_grupo_historial");
+            entity.Property(e => e.IdMatriculaGrupo).UseIdentityAlwaysColumn().HasColumnName("id_matricula_grupo");
+            entity.Property(e => e.IdMatricula).HasColumnName("id_matricula");
+            entity.Property(e => e.IdGrupo).HasColumnName("id_grupo");
+            entity.Property(e => e.FechaInicio).HasColumnName("fecha_inicio");
+            entity.Property(e => e.FechaFin).HasColumnName("fecha_fin");
+            entity.Property(e => e.Estado).HasMaxLength(20).HasDefaultValue("VIGENTE").HasColumnName("estado");
+            entity.Property(e => e.Observaciones).HasMaxLength(500).HasColumnName("observaciones");
+            entity.Property(e => e.CreadoEn).HasColumnType("timestamp without time zone").HasDefaultValueSql("CURRENT_TIMESTAMP").HasColumnName("creado_en");
+            entity.HasOne(e => e.Grupo).WithMany(e => e.Matriculas).HasForeignKey(e => e.IdGrupo).OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_matricula_grupo_grupo");
+            entity.HasOne(e => e.Matricula).WithMany(e => e.Grupos).HasForeignKey(e => e.IdMatricula).OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_matricula_grupo_matricula");
+        });
+
         modelBuilder.Entity<Casa>(entity =>
         {
             entity.HasKey(e => e.IdCasa).HasName("casa_pkey");
@@ -149,6 +246,7 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasDefaultValue(false)
                 .HasColumnName("es_contacto_principal");
             entity.Property(e => e.IdMatricula).HasColumnName("id_matricula");
+            entity.Property(e => e.IdPersona).HasColumnName("id_persona");
             entity.Property(e => e.NombreContacto)
                 .HasMaxLength(100)
                 .HasColumnName("nombre_contacto");
@@ -160,6 +258,11 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasForeignKey(d => d.IdMatricula)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_contacto_emergencia_matricula");
+
+            entity.HasOne(d => d.IdPersonaNavigation).WithMany(p => p.ContactosEmergencia)
+                .HasForeignKey(d => d.IdPersona)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_contacto_emergencia_persona");
         });
 
         modelBuilder.Entity<Documento>(entity =>
@@ -200,9 +303,14 @@ public partial class CdiNinoJesusContext : DbContext
 
             entity.ToTable("familiar");
 
+            entity.HasIndex(e => e.IdPersona, "uq_familiar_id_persona")
+                .IsUnique()
+                .HasFilter("id_persona IS NOT NULL");
+
             entity.Property(e => e.IdFamiliar)
                 .UseIdentityAlwaysColumn()
                 .HasColumnName("id_familiar");
+            entity.Property(e => e.IdPersona).HasColumnName("id_persona");
             entity.Property(e => e.Apellido)
                 .HasMaxLength(100)
                 .HasColumnName("apellido");
@@ -222,6 +330,11 @@ public partial class CdiNinoJesusContext : DbContext
             entity.Property(e => e.Ocupacion)
                 .HasMaxLength(100)
                 .HasColumnName("ocupacion");
+
+            entity.HasOne(d => d.IdPersonaNavigation).WithOne(p => p.Familiar)
+                .HasForeignKey<Familiar>(d => d.IdPersona)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_familiar_persona");
         });
 
         modelBuilder.Entity<Habito>(entity =>
@@ -272,6 +385,12 @@ public partial class CdiNinoJesusContext : DbContext
 
             entity.ToTable("matricula");
 
+            entity.HasIndex(e => new { e.IdNino, e.FechaMatricula }, "ix_matricula_id_nino_fecha")
+                .IsDescending(false, true);
+            entity.HasIndex(e => e.IdNino, "uq_matricula_nino_vigente")
+                .IsUnique()
+                .HasFilter("estado = 'VIGENTE'");
+
             entity.Property(e => e.IdMatricula)
                 .UseIdentityAlwaysColumn()
                 .HasColumnName("id_matricula");
@@ -285,6 +404,14 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasDefaultValueSql("CURRENT_DATE")
                 .HasColumnName("fecha_matricula");
             entity.Property(e => e.IdNino).HasColumnName("id_nino");
+            entity.Property(e => e.Estado)
+                .HasMaxLength(20)
+                .HasDefaultValue(Matricula.EstadoPorClasificar)
+                .HasColumnName("estado");
+            entity.Property(e => e.FechaFin).HasColumnName("fecha_fin");
+            entity.Property(e => e.MotivoCierre)
+                .HasMaxLength(300)
+                .HasColumnName("motivo_cierre");
             entity.Property(e => e.Nivel)
                 .HasMaxLength(50)
                 .HasColumnName("nivel");
@@ -428,12 +555,21 @@ public partial class CdiNinoJesusContext : DbContext
 
         modelBuilder.Entity<NinoVacuna>(entity =>
         {
-            entity.HasKey(e => new { e.IdNino, e.IdVacuna }).HasName("nino_vacuna_pkey");
+            entity.HasKey(e => e.IdNinoVacuna).HasName("nino_vacuna_pkey");
 
             entity.ToTable("nino_vacuna");
 
+            entity.HasIndex(e => new { e.IdNino, e.IdVacuna, e.NumeroDosis }, "uq_nino_vacuna_dosis").IsUnique();
+
+            entity.Property(e => e.IdNinoVacuna)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("id_nino_vacuna");
+
             entity.Property(e => e.IdNino).HasColumnName("id_nino");
             entity.Property(e => e.IdVacuna).HasColumnName("id_vacuna");
+            entity.Property(e => e.NumeroDosis)
+                .HasDefaultValue(1)
+                .HasColumnName("numero_dosis");
             entity.Property(e => e.Aplicada)
                 .HasDefaultValue(false)
                 .HasColumnName("aplicada");
@@ -491,6 +627,7 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasMaxLength(100)
                 .HasColumnName("horario_retiro");
             entity.Property(e => e.IdMatricula).HasColumnName("id_matricula");
+            entity.Property(e => e.IdPersona).HasColumnName("id_persona");
             entity.Property(e => e.Nombre)
                 .HasMaxLength(100)
                 .HasColumnName("nombre");
@@ -508,6 +645,41 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasForeignKey(d => d.IdMatricula)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_persona_retiro_matricula");
+
+            entity.HasOne(d => d.IdPersonaNavigation).WithMany(p => p.AutorizacionesRetiro)
+                .HasForeignKey(d => d.IdPersona)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_persona_retiro_persona");
+        });
+
+        modelBuilder.Entity<Persona>(entity =>
+        {
+            entity.HasKey(e => e.IdPersona).HasName("persona_pkey");
+
+            entity.ToTable("persona");
+
+            entity.HasIndex(e => new { e.TipoDocumento, e.NumeroDocumento }, "ix_persona_documento")
+                .HasFilter("tipo_documento IS NOT NULL AND numero_documento IS NOT NULL");
+
+            entity.Property(e => e.IdPersona)
+                .UseIdentityAlwaysColumn()
+                .HasColumnName("id_persona");
+            entity.Property(e => e.Nombres)
+                .HasMaxLength(100)
+                .HasColumnName("nombres");
+            entity.Property(e => e.Apellidos)
+                .HasMaxLength(100)
+                .HasColumnName("apellidos");
+            entity.Property(e => e.TipoDocumento)
+                .HasMaxLength(30)
+                .HasColumnName("tipo_documento");
+            entity.Property(e => e.NumeroDocumento)
+                .HasMaxLength(30)
+                .HasColumnName("numero_documento");
+            entity.Property(e => e.TelefonoPrincipal)
+                .HasMaxLength(20)
+                .HasColumnName("telefono_principal");
+            entity.Property(e => e.DireccionPrincipal).HasColumnName("direccion_principal");
         });
 
         modelBuilder.Entity<Producto>(entity =>
@@ -578,9 +750,14 @@ public partial class CdiNinoJesusContext : DbContext
 
             entity.ToTable("responsables");
 
+            entity.HasIndex(e => e.IdPersona, "uq_responsables_id_persona")
+                .IsUnique()
+                .HasFilter("id_persona IS NOT NULL");
+
             entity.Property(e => e.IdResponsable)
                 .UseIdentityAlwaysColumn()
                 .HasColumnName("id_responsable");
+            entity.Property(e => e.IdPersona).HasColumnName("id_persona");
             entity.Property(e => e.Apellido)
                 .HasMaxLength(100)
                 .HasColumnName("apellido");
@@ -619,6 +796,11 @@ public partial class CdiNinoJesusContext : DbContext
             entity.Property(e => e.TelefonoTrabajo)
                 .HasMaxLength(8)
                 .HasColumnName("telefono_trabajo");
+
+            entity.HasOne(d => d.IdPersonaNavigation).WithOne(p => p.Responsable)
+                .HasForeignKey<Responsable>(d => d.IdPersona)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("fk_responsables_persona");
         });
 
         modelBuilder.Entity<Rol>(entity =>
@@ -753,6 +935,25 @@ public partial class CdiNinoJesusContext : DbContext
                 .HasForeignKey(d => d.IdRol)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("fk_usuario_rol");
+        });
+
+        modelBuilder.Entity<UsuarioPermiso>(entity =>
+        {
+            entity.HasKey(e => new { e.IdUsuario, e.IdPermiso })
+                .HasName("usuario_permiso_pkey");
+            entity.ToTable("usuario_permiso");
+            entity.Property(e => e.IdUsuario).HasColumnName("id_usuario");
+            entity.Property(e => e.IdPermiso).HasColumnName("id_permiso");
+            entity.Property(e => e.Permitido).HasColumnName("permitido");
+
+            entity.HasOne(e => e.Usuario).WithMany(u => u.UsuarioPermisos)
+                .HasForeignKey(e => e.IdUsuario)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("fk_usuario_permiso_usuario");
+            entity.HasOne(e => e.Permiso).WithMany(p => p.UsuarioPermisos)
+                .HasForeignKey(e => e.IdPermiso)
+                .OnDelete(DeleteBehavior.Restrict)
+                .HasConstraintName("fk_usuario_permiso_permiso");
         });
 
         modelBuilder.Entity<Vacuna>(entity =>

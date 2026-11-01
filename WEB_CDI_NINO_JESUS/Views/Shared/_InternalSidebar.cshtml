@@ -3,37 +3,60 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Usuario";
+    var area = Context.Request.Query["area"].ToString();
+
+    var childControllers = new[] { "Ninos", "Matriculas", "AsignacionDocente", "Familiares", "Responsables", "Retiros", "Salud", "NinoVacunas", "Vacunas", "Habitos", "Documentos", "TipoDocumentos", "Casas", "ContactosEmergencia" };
+    var childAreaActive = childControllers.Contains(controller) || (controller == "Home" && area == "infantil");
     var personalActive = controller == "Personal";
     var inventoryActive = controller is "Inventario" or "Productos" or "CategoriaProductos" or "Colores" or "MovimientoInventarios";
-    var docsActive = controller is "Documentos" or "TipoDocumentos";
+
+    var canChildren = User.HasAnyPermission(new[] { WebPermissions.NinosVer, WebPermissions.MatriculasVer, WebPermissions.FamiliaresVer, WebPermissions.ResponsablesVer, WebPermissions.RetirosVer, WebPermissions.ContactosEmergenciaVer, WebPermissions.SaludVer, WebPermissions.VacunasVer, WebPermissions.HabitosVer, WebPermissions.DocumentosVer, WebPermissions.TiposDocumentoVer });
+    var canPersonal = User.HasAnyPermission(new[] { WebPermissions.EmpleadosVer, WebPermissions.ContratosVer, WebPermissions.SolicitudesEmpleoVer });
+    var canInventory = User.HasAnyPermission(new[] { WebPermissions.ProductosVer, WebPermissions.CategoriasVer, WebPermissions.MovimientosInventarioVer });
 }
 <aside class="cdi-sidebar" id="cdiInternalSidebar" aria-label="Navegación del sistema">
     <div class="cdi-sidebar-section-label">ESPACIO DE TRABAJO</div>
     <nav class="cdi-sidebar-nav">
-        <a class="cdi-side-link @(controller == "Home" ? "is-active" : "")" asp-controller="Home" asp-action="Index" title="Inicio" aria-current="@(controller == "Home" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">⌂</span><span class="cdi-side-label">Inicio</span></a>
-        @if (User.HasAnyPermission(WebPermissions.PersonalSections))
+        <a class="cdi-side-link @(controller == "Home" && string.IsNullOrEmpty(area) ? "is-active" : "")" asp-controller="Home" asp-action="Index" title="Inicio" aria-current="@(controller == "Home" && string.IsNullOrEmpty(area) ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">⌂</span><span class="cdi-side-label">Inicio</span></a>
+
+        @if (canChildren)
+        {
+            <div class="cdi-side-group @(childAreaActive ? "is-current" : "")">
+                <a class="cdi-side-link @(childAreaActive ? "is-active" : "")" asp-controller="Home" asp-action="Index" asp-route-area="infantil" title="Gestión infantil" aria-current="@(childAreaActive ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">♡</span><span class="cdi-side-label">Gestión infantil</span></a>
+                @if (childAreaActive)
+                {
+                    <div class="cdi-side-subnav">
+                        @if (User.HasPermission(WebPermissions.NinosVer)) { <a class="@(controller == "Ninos" ? "is-current" : "")" asp-controller="Ninos" asp-action="Index">Niños y expedientes</a> }
+                        @if (User.HasPermission(WebPermissions.MatriculasVer)) { <a class="@(controller == "Matriculas" ? "is-current" : "")" asp-controller="Matriculas" asp-action="Index">Matrículas</a> }
+                        @if (User.HasPermission(WebPermissions.MatriculasVer)) { <a class="@(controller == "AsignacionDocente" ? "is-current" : "")" asp-controller="AsignacionDocente" asp-action="Index">Asignación docente</a> }
+                        @if (User.HasPermission(WebPermissions.FamiliaresVer)) { <a class="@(controller == "Familiares" ? "is-current" : "")" asp-controller="Familiares" asp-action="Index">Familiares</a> }
+                        @if (User.HasPermission(WebPermissions.ResponsablesVer)) { <a class="@(controller == "Responsables" ? "is-current" : "")" asp-controller="Responsables" asp-action="Index">Responsables</a> }
+                        @if (User.HasPermission(WebPermissions.RetirosVer)) { <a class="@(controller == "Retiros" ? "is-current" : "")" asp-controller="Retiros" asp-action="Index">Personas autorizadas</a> }
+                        @if (User.HasPermission(WebPermissions.SaludVer)) { <a class="@(controller == "Salud" ? "is-current" : "")" asp-controller="Salud" asp-action="Index">Salud</a> }
+                        @if (User.HasPermission(WebPermissions.VacunasVer)) { <a class="@(controller is "Vacunas" or "NinoVacunas" ? "is-current" : "")" asp-controller="Vacunas" asp-action="Index">Vacunas</a> }
+                        @if (User.HasPermission(WebPermissions.HabitosVer)) { <a class="@(controller == "Habitos" ? "is-current" : "")" asp-controller="Habitos" asp-action="Index">Hábitos</a> }
+                        @if (User.HasPermission(WebPermissions.DocumentosVer) || User.HasPermission(WebPermissions.TiposDocumentoVer)) { <a class="@(controller is "Documentos" or "TipoDocumentos" ? "is-current" : "")" asp-controller="Documentos" asp-action="Inicio">Documentos</a> }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (canPersonal)
         {
             <div class="cdi-side-group @(personalActive ? "is-current" : "")">
-                <a class="cdi-side-link @(personalActive ? "is-active" : "")" asp-controller="Personal" asp-action="Index" title="Personal" aria-current="@(personalActive ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">♙</span><span class="cdi-side-label">Personal</span></a>
+                <a class="cdi-side-link @(personalActive ? "is-active" : "")" asp-controller="Personal" asp-action="Index" title="Gestión de Personal" aria-current="@(personalActive ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">♧</span><span class="cdi-side-label">Gestión de Personal</span></a>
                 @if (personalActive)
                 {
                     <div class="cdi-side-subnav">
-                        @if (User.HasPermission(WebPermissions.EmpleadosVer)) { <a class="@(action is "Empleados" or "NuevoEmpleado" or "EditarEmpleado" or "VerEmpleado" ? "is-current" : "")" asp-controller="Personal" asp-action="Empleados">Empleados</a> }
                         @if (User.HasPermission(WebPermissions.SolicitudesEmpleoVer)) { <a class="@(action.Contains("Solicitud") ? "is-current" : "")" asp-controller="Personal" asp-action="Solicitudes">Solicitudes de empleo</a> }
+                        @if (User.HasPermission(WebPermissions.EmpleadosVer)) { <a class="@(action is "Empleados" or "NuevoEmpleado" or "EditarEmpleado" or "VerEmpleado" ? "is-current" : "")" asp-controller="Personal" asp-action="Empleados">Empleados</a> }
                         @if (User.HasPermission(WebPermissions.ContratosVer)) { <a class="@(action.Contains("Contrato") ? "is-current" : "")" asp-controller="Personal" asp-action="Contratos">Contratos</a> }
                     </div>
                 }
             </div>
         }
-        @if (User.HasPermission(WebPermissions.NinosVer)) { <a class="cdi-side-link @(controller == "Ninos" ? "is-active" : "")" asp-controller="Ninos" asp-action="Index" title="Niños" aria-current="@(controller == "Ninos" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">♡</span><span class="cdi-side-label">Niños</span></a> }
-        @if (User.HasPermission(WebPermissions.FamiliaresVer)) { <a class="cdi-side-link @(controller == "Familiares" ? "is-active" : "")" asp-controller="Familiares" asp-action="Index" title="Familiares" aria-current="@(controller == "Familiares" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">♧</span><span class="cdi-side-label">Familiares</span></a> }
-        @if (User.HasPermission(WebPermissions.ResponsablesVer)) { <a class="cdi-side-link @(controller == "Responsables" ? "is-active" : "")" asp-controller="Responsables" asp-action="Index" title="Responsables" aria-current="@(controller == "Responsables" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">♧</span><span class="cdi-side-label">Responsables</span></a> }
-        @if (User.HasPermission(WebPermissions.MatriculasVer)) { <a class="cdi-side-link @(controller == "Matriculas" ? "is-active" : "")" asp-controller="Matriculas" asp-action="Index" title="Matrículas" aria-current="@(controller == "Matriculas" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">▤</span><span class="cdi-side-label">Matrículas</span></a> }
-        @if (User.HasPermission(WebPermissions.SaludVer)) { <a class="cdi-side-link @(controller == "Salud" ? "is-active" : "")" asp-controller="Salud" asp-action="Index" title="Salud" aria-current="@(controller == "Salud" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">＋</span><span class="cdi-side-label">Salud</span></a> }
-        @if (User.HasPermission(WebPermissions.VacunasVer)) { <a class="cdi-side-link @(controller is "Vacunas" or "NinoVacunas" ? "is-active" : "")" asp-controller="Vacunas" asp-action="Index" title="Vacunas" aria-current="@(controller is "Vacunas" or "NinoVacunas" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">✚</span><span class="cdi-side-label">Vacunas</span></a> }
-        @if (User.HasPermission(WebPermissions.HabitosVer)) { <a class="cdi-side-link @(controller == "Habitos" ? "is-active" : "")" asp-controller="Habitos" asp-action="Index" title="Hábitos" aria-current="@(controller == "Habitos" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">⌁</span><span class="cdi-side-label">Hábitos</span></a> }
-        @if (User.HasPermission(WebPermissions.RetirosVer)) { <a class="cdi-side-link @(controller == "Retiros" ? "is-active" : "")" asp-controller="Retiros" asp-action="Index" title="Personas autorizadas" aria-current="@(controller == "Retiros" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">⇄</span><span class="cdi-side-label">Personas autorizadas</span></a> }
-        @if (inventoryActive || User.HasAnyPermission(new[] { WebPermissions.ProductosVer, WebPermissions.CategoriasVer, WebPermissions.MovimientosInventarioVer }))
+
+        @if (inventoryActive || canInventory)
         {
             <div class="cdi-side-group @(inventoryActive ? "is-current" : "")">
                 <a class="cdi-side-link @(inventoryActive ? "is-active" : "")" asp-controller="Inventario" asp-action="Index" title="Inventario" aria-current="@(inventoryActive ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">▦</span><span class="cdi-side-label">Inventario</span></a>
@@ -42,27 +65,13 @@
                     <div class="cdi-side-subnav">
                         @if (User.HasPermission(WebPermissions.ProductosVer)) { <a class="@(controller == "Productos" ? "is-current" : "")" asp-controller="Productos" asp-action="Index">Productos</a> }
                         @if (User.HasPermission(WebPermissions.ProductosVer)) { <a class="@(controller == "Colores" ? "is-current" : "")" asp-controller="Colores" asp-action="Index">Colores</a> }
-                        @if (User.HasPermission(WebPermissions.ProductosVer)) { <a class="@(controller == "Inventario" && action == "Stock" ? "is-current" : "")" asp-controller="Inventario" asp-action="Stock">Stock</a> }
+                        @if (User.HasPermission(WebPermissions.ProductosVer)) { <a class="@(controller == "Inventario" && action == "Stock" ? "is-current" : "")" asp-controller="Inventario" asp-action="Stock">Stock / existencias</a> }
                         @if (User.HasPermission(WebPermissions.CategoriasVer)) { <a class="@(controller == "CategoriaProductos" ? "is-current" : "")" asp-controller="CategoriaProductos" asp-action="Index">Categorías</a> }
                         @if (User.HasPermission(WebPermissions.MovimientosInventarioVer)) { <a class="@(controller == "MovimientoInventarios" ? "is-current" : "")" asp-controller="MovimientoInventarios" asp-action="Index">Movimientos</a> }
                     </div>
                 }
             </div>
         }
-        @if (docsActive || User.HasAnyPermission(new[] { WebPermissions.DocumentosVer, WebPermissions.TiposDocumentoVer }))
-        {
-            <div class="cdi-side-group @(docsActive ? "is-current" : "")">
-                <a class="cdi-side-link @(docsActive ? "is-active" : "")" asp-controller="Documentos" asp-action="Inicio" title="Documentos" aria-current="@(docsActive ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">▤</span><span class="cdi-side-label">Documentos</span></a>
-                @if (docsActive)
-                {
-                    <div class="cdi-side-subnav">
-                        @if (User.HasPermission(WebPermissions.DocumentosVer)) { <a class="@(controller == "Documentos" ? "is-current" : "")" asp-controller="Documentos" asp-action="Index">Registros</a> }
-                        @if (User.HasPermission(WebPermissions.TiposDocumentoVer)) { <a class="@(controller == "TipoDocumentos" ? "is-current" : "")" asp-controller="TipoDocumentos" asp-action="Index">Tipos documentales</a> }
-                    </div>
-                }
-            </div>
-        }
-        @if (User.HasPermission(WebPermissions.UsuariosVer)) { <a class="cdi-side-link @(controller == "Usuarios" ? "is-active" : "")" asp-controller="Usuarios" asp-action="Index" title="Usuarios" aria-current="@(controller == "Usuarios" ? "page" : null)"><span class="cdi-side-icon" aria-hidden="true">♙</span><span class="cdi-side-label">Usuarios</span></a> }
     </nav>
     <div class="cdi-sidebar-account">
         <span class="cdi-sidebar-avatar" aria-hidden="true">@(User.Identity?.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")</span>

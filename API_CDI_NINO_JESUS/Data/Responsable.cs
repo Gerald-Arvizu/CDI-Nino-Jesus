@@ -7,6 +7,8 @@ public partial class Responsable
 {
     public int IdResponsable { get; set; }
 
+    public int? IdPersona { get; set; }
+
     public string Nombre { get; set; } = null!;
 
     public string Apellido { get; set; } = null!;
@@ -34,6 +36,8 @@ public partial class Responsable
     public decimal? Salario { get; set; }
 
     public string? EstadoCivil { get; set; }
+
+    public virtual Persona? IdPersonaNavigation { get; set; }
 
     public virtual ICollection<MatriculaResponsable> MatriculaResponsables { get; set; } = new List<MatriculaResponsable>();
 }

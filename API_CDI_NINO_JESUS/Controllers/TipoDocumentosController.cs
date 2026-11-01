@@ -119,6 +119,9 @@ public class TipoDocumentosController : ControllerBase
             });
         }
 
+        if (await _context.Documentos.AnyAsync(x => x.IdTipoDocumento == id))
+            return Conflict(new { mensaje = "Este tipo documental está asociado a documentos del historial. No puede eliminarse mientras conserve registros." });
+
         _context.TipoDocumentos.Remove(tipoDocumento);
         await _context.SaveChangesAsync();
 

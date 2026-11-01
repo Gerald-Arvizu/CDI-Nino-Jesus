@@ -47,6 +47,22 @@ public sealed class NinoFamiliarRelacionViewModel
     public FamiliarViewModel Familiar { get; set; } = new();
 }
 
+public sealed class FamiliarRelacionResumenViewModel
+{
+    public int IdNino { get; set; }
+    public string NombreNino { get; set; } = string.Empty;
+    public string Parentesco { get; set; } = string.Empty;
+}
+
+public sealed class ResponsableRelacionResumenViewModel
+{
+    public int IdNino { get; set; }
+    public int IdMatricula { get; set; }
+    public string NombreNino { get; set; } = string.Empty;
+    public string Parentesco { get; set; } = string.Empty;
+    public string? EstadoMatricula { get; set; }
+}
+
 public sealed class FamiliarAsignacionViewModel
 {
     [Range(1, int.MaxValue)]
@@ -129,6 +145,9 @@ public sealed class ResponsableViewModel
 public sealed class MatriculaViewModel
 {
     public int IdMatricula { get; set; }
+    public string? Estado { get; set; }
+    public DateOnly? FechaFin { get; set; }
+    public string? MotivoCierre { get; set; }
 
     [Required(ErrorMessage = "Seleccione la fecha de matrícula.")]
     [DataType(DataType.Date)]

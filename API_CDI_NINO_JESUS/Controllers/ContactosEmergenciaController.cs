@@ -143,9 +143,6 @@ public class ContactosEmergenciaController : ControllerBase
             });
         }
 
-        _context.ContactoEmergencia.Remove(contacto);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        return Conflict(new { mensaje = "El contacto forma parte del expediente de una matrícula y no se elimina. Edite sus datos si requiere una corrección." });
     }
 }

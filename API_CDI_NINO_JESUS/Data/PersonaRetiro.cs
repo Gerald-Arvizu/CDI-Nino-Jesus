@@ -9,6 +9,8 @@ public partial class PersonaRetiro
 
     public int IdMatricula { get; set; }
 
+    public int? IdPersona { get; set; }
+
     public string Nombre { get; set; } = null!;
 
     public string Apellido { get; set; } = null!;
@@ -24,4 +26,6 @@ public partial class PersonaRetiro
     public string? Observaciones { get; set; }
 
     public virtual Matricula IdMatriculaNavigation { get; set; } = null!;
+
+    public virtual Persona? IdPersonaNavigation { get; set; }
 }

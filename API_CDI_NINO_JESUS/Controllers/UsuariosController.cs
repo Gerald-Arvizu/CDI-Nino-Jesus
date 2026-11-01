@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using API_CDI_NINO_JESUS;
+using API_CDI_NINO_JESUS.Services;
 
 namespace API_CDI_NINO_JESUS.Controllers;
 
@@ -148,6 +149,8 @@ public class UsuariosController : ControllerBase
         UsuarioCreateDto dto)
     {
         var usuario = await _context.Usuarios
+            .Include(u => u.IdRolNavigation).ThenInclude(r => r.IdPermisos)
+            .Include(u => u.UsuarioPermisos).ThenInclude(up => up.Permiso)
             .FirstOrDefaultAsync(u => u.IdUsuario == id);
 
         if (usuario == null)
@@ -159,15 +162,32 @@ public class UsuariosController : ControllerBase
         }
 
         // Verificar que el rol exista
-        var rolExiste = await _context.Roles
-            .AnyAsync(r => r.IdRol == dto.IdRol);
-
-        if (!rolExiste)
+        var rol = await _context.Roles.Include(r => r.IdPermisos)
+            .FirstOrDefaultAsync(r => r.IdRol == dto.IdRol);
+        if (rol is null)
         {
             return BadRequest(new
             {
                 mensaje = "El rol indicado no existe."
             });
+        }
+
+        if (dto.IdRol != usuario.IdRol || (usuario.Activo && !dto.Activo))
+        {
+            if (dto.IdRol != usuario.IdRol && !User.HasClaim(ApiPermissions.ClaimType, ApiPermissions.RolesGestionar)) return Forbid();
+            var nextPermissions = rol.IdPermisos.Select(p => p.NombrePermiso).ToHashSet(StringComparer.Ordinal);
+            foreach (var direct in usuario.UsuarioPermisos)
+            {
+                if (direct.Permitido) nextPermissions.Add(direct.Permiso.NombrePermiso);
+                else nextPermissions.Remove(direct.Permiso.NombrePermiso);
+            }
+            var currentIsAdmin = SecurityAdminRules.IsFunctionalAdministrator(usuario);
+            var nextIsAdmin = SecurityAdminRules.IsFunctionalAdministrator(nextPermissions);
+            var callerIsTarget = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var callerId) && callerId == id;
+            if (currentIsAdmin && callerIsTarget && (!nextIsAdmin || !dto.Activo))
+                return Conflict(new { mensaje = "No puedes quitarte tu propio acceso administrativo." });
+            if (currentIsAdmin && (!nextIsAdmin || !dto.Activo) && !await SecurityAdminRules.HasOtherActiveAdministratorAsync(_context, id))
+                return Conflict(new { mensaje = "No se puede retirar el acceso al último administrador funcional." });
         }
 
         // Verificar que el nombre de usuario no esté utilizado
@@ -209,6 +229,8 @@ public class UsuariosController : ControllerBase
     public async Task<IActionResult> DeleteUsuario(int id)
     {
         var usuario = await _context.Usuarios
+            .Include(u => u.IdRolNavigation).ThenInclude(r => r.IdPermisos)
+            .Include(u => u.UsuarioPermisos).ThenInclude(up => up.Permiso)
             .FirstOrDefaultAsync(u => u.IdUsuario == id);
 
         if (usuario == null)
@@ -217,6 +239,15 @@ public class UsuariosController : ControllerBase
             {
                 mensaje = "Usuario no encontrado."
             });
+        }
+
+        if (usuario.Activo && SecurityAdminRules.IsFunctionalAdministrator(usuario))
+        {
+            var callerIsTarget = int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var callerId) && callerId == id;
+            if (callerIsTarget)
+                return Conflict(new { mensaje = "No puedes eliminar tu propia cuenta administradora desde esta sesión." });
+            if (!await SecurityAdminRules.HasOtherActiveAdministratorAsync(_context, id))
+                return Conflict(new { mensaje = "No se puede eliminar al último administrador funcional." });
         }
 
         _context.Usuarios.Remove(usuario);

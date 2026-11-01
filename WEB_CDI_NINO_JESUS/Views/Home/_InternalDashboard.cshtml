@@ -1,0 +1,74 @@
+@using System.Security.Claims
+@using WEB_CDI_NINO_JESUS.Security
+@{
+    var area = ViewBag.Area as string ?? string.Empty;
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? "Usuario";
+    var canChildren = User.HasAnyPermission(new[] { WebPermissions.NinosVer, WebPermissions.MatriculasVer, WebPermissions.FamiliaresVer, WebPermissions.ResponsablesVer, WebPermissions.RetirosVer, WebPermissions.SaludVer, WebPermissions.VacunasVer, WebPermissions.HabitosVer, WebPermissions.DocumentosVer });
+    var canPersonal = User.HasAnyPermission(WebPermissions.PersonalSections);
+    var canInventory = User.HasAnyPermission(new[] { WebPermissions.ProductosVer, WebPermissions.CategoriasVer, WebPermissions.MovimientosInventarioVer });
+    var canAdmin = User.HasPermission(WebPermissions.UsuariosVer) || User.HasAnyPermission(new[] { WebPermissions.RolesVer, WebPermissions.RolesGestionar, WebPermissions.PermisosVer, WebPermissions.PermisosGestionar });
+    var areaTitle = area switch { "infantil" => "Gestión infantil", "personal" => "Gestión de personal", "inventario" => "Inventario", "administracion" => "Administración", _ => "Áreas de trabajo" };
+}
+
+<section class="dashboard-content">
+    <div class="dashboard-welcome">
+        <div>
+            <p class="dashboard-eyebrow">Panel principal · @role</p>
+            <h1>Bienvenido, @User.Identity?.Name</h1>
+            <p>Accede a las áreas habilitadas para tu perfil.</p>
+        </div>
+        <div class="dashboard-date"><span class="dashboard-date-icon" aria-hidden="true">◷</span>@DateTime.Today.ToString("dddd, d 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es"))</div>
+    </div>
+
+    @if (string.IsNullOrEmpty(area))
+    {
+        <div class="dashboard-section-heading"><div><p class="dashboard-eyebrow">Espacio de trabajo</p><h2>Áreas principales</h2></div></div>
+        <div class="dashboard-area-grid">
+            @if (canChildren) { <a class="dashboard-area-card area-infantil" asp-action="Index" asp-route-area="infantil"><span class="dashboard-area-icon" aria-hidden="true">♡</span><span><strong>Gestión infantil</strong><small>Expedientes, matrículas y bienestar de la niñez</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+            @if (canPersonal) { <a class="dashboard-area-card area-personal" asp-action="Index" asp-route-area="personal"><span class="dashboard-area-icon" aria-hidden="true">♧</span><span><strong>Gestión de personal</strong><small>Solicitudes de empleo, empleados y contratos</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+            @if (canInventory) { <a class="dashboard-area-card area-inventario" asp-action="Index" asp-route-area="inventario"><span class="dashboard-area-icon" aria-hidden="true">▦</span><span><strong>Inventario</strong><small>Productos, categorías y movimientos</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+            @if (canAdmin) { <a class="dashboard-area-card area-admin" asp-action="Index" asp-route-area="administracion"><span class="dashboard-area-icon" aria-hidden="true">⚙</span><span><strong>Administración</strong><small>Usuarios y seguridad del sistema</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-section-heading dashboard-area-heading">
+            <div><p class="dashboard-eyebrow">Área de trabajo</p><h2>@areaTitle</h2></div>
+            <a asp-action="Index" class="btn btn-outline-secondary">← Todas las áreas</a>
+        </div>
+        <div class="dashboard-module-grid">
+            @if (area == "infantil")
+            {
+                @if (User.HasPermission(WebPermissions.NinosVer)) { <a class="dashboard-module-card" asp-controller="Ninos" asp-action="Index"><span class="dashboard-module-icon stat-mint" aria-hidden="true">♡</span><span><strong>Niños y expedientes</strong><small>Ficha y trayectoria infantil</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.MatriculasVer)) { <a class="dashboard-module-card" asp-controller="Matriculas" asp-action="Index"><span class="dashboard-module-icon stat-amber" aria-hidden="true">▤</span><span><strong>Matrículas</strong><small>Historial y seguimiento</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.MatriculasVer)) { <a class="dashboard-module-card" asp-controller="AsignacionDocente" asp-action="Index"><span class="dashboard-module-icon stat-violet" aria-hidden="true">♧</span><span><strong>Asignación docente</strong><small>Niveles, grupos, docentes y matrículas por año escolar</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.FamiliaresVer)) { <a class="dashboard-module-card" asp-controller="Familiares" asp-action="Index"><span class="dashboard-module-icon stat-coral" aria-hidden="true">♡</span><span><strong>Familiares</strong><small>Vínculos familiares</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.ResponsablesVer)) { <a class="dashboard-module-card" asp-controller="Responsables" asp-action="Index"><span class="dashboard-module-icon stat-violet" aria-hidden="true">♧</span><span><strong>Responsables</strong><small>Responsables por matrícula</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.RetirosVer)) { <a class="dashboard-module-card" asp-controller="Retiros" asp-action="Index"><span class="dashboard-module-icon stat-coral" aria-hidden="true">↔</span><span><strong>Personas autorizadas</strong><small>Retiros por matrícula</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.SaludVer)) { <a class="dashboard-module-card" asp-controller="Salud" asp-action="Index"><span class="dashboard-module-icon stat-coral" aria-hidden="true">＋</span><span><strong>Salud</strong><small>Expedientes de salud infantil</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.VacunasVer)) { <a class="dashboard-module-card" asp-controller="Vacunas" asp-action="Index"><span class="dashboard-module-icon stat-blue" aria-hidden="true">✓</span><span><strong>Vacunas</strong><small>Catálogo y dosis aplicadas</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.HabitosVer)) { <a class="dashboard-module-card" asp-controller="Habitos" asp-action="Index"><span class="dashboard-module-icon stat-green" aria-hidden="true">⌁</span><span><strong>Hábitos</strong><small>Registro y seguimiento</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.DocumentosVer)) { <a class="dashboard-module-card" asp-controller="Documentos" asp-action="Inicio"><span class="dashboard-module-icon stat-amber" aria-hidden="true">▤</span><span><strong>Documentos</strong><small>Registros y tipos documentales</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+            }
+            else if (area == "personal")
+            {
+                @if (User.HasPermission(WebPermissions.SolicitudesEmpleoVer)) { <a class="dashboard-module-card" asp-controller="Personal" asp-action="Solicitudes"><span class="dashboard-module-icon stat-amber" aria-hidden="true">✉</span><span><strong>Solicitudes de empleo</strong><small>Consultar candidaturas</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.EmpleadosVer)) { <a class="dashboard-module-card" asp-controller="Personal" asp-action="Empleados"><span class="dashboard-module-icon stat-blue" aria-hidden="true">♧</span><span><strong>Empleados</strong><small>Consultar personal</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.ContratosVer)) { <a class="dashboard-module-card" asp-controller="Personal" asp-action="Contratos"><span class="dashboard-module-icon stat-violet" aria-hidden="true">▤</span><span><strong>Contratos</strong><small>Consultar contratos</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+            }
+            else if (area == "inventario")
+            {
+                @if (User.HasPermission(WebPermissions.ProductosVer)) { <a class="dashboard-module-card" asp-controller="Productos" asp-action="Index"><span class="dashboard-module-icon stat-blue" aria-hidden="true">▦</span><span><strong>Productos</strong><small>Catálogo de productos</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.CategoriasVer)) { <a class="dashboard-module-card" asp-controller="CategoriaProductos" asp-action="Index"><span class="dashboard-module-icon stat-amber" aria-hidden="true">▤</span><span><strong>Categorías</strong><small>Clasificación de productos</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.MovimientosInventarioVer)) { <a class="dashboard-module-card" asp-controller="MovimientoInventarios" asp-action="Index"><span class="dashboard-module-icon stat-coral" aria-hidden="true">↔</span><span><strong>Movimientos</strong><small>Entradas y salidas</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+            }
+            else if (area == "administracion")
+            {
+                @if (User.HasPermission(WebPermissions.UsuariosVer)) { <a class="dashboard-module-card" asp-controller="Usuarios" asp-action="Index"><span class="dashboard-module-icon stat-violet" aria-hidden="true">♙</span><span><strong>Usuarios</strong><small>Administración de cuentas</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+                @if (User.HasPermission(WebPermissions.RolesVer) && User.HasPermission(WebPermissions.PermisosVer)) { <a class="dashboard-module-card" asp-controller="Seguridad" asp-action="Index"><span class="dashboard-module-icon stat-violet" aria-hidden="true">◇</span><span><strong>Roles y permisos</strong><small>Administrar roles y permisos por usuario</small></span><span class="dashboard-module-open" aria-hidden="true">→</span></a> }
+            }
+            @if ((area == "infantil" && !canChildren) || (area == "personal" && !canPersonal) || (area == "inventario" && !canInventory) || (area == "administracion" && !canAdmin))
+            { <div class="alert alert-info">No hay módulos disponibles en esta área para tu perfil.</div> }
+        </div>
+    }
+</section>

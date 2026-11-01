@@ -25,6 +25,7 @@
 *.backup
 *.bak
 *.sql
+!DATABASE_MIGRATIONS/2026_seguridad_permisos_por_usuario.sql
 
 # ==========================================
 # ARCHIVOS TEMPORALES

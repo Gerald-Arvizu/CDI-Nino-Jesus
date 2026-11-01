@@ -21,8 +21,9 @@ public class HomeController : Controller
     }
 
     [AllowAnonymous]
-    public IActionResult Index()
+    public IActionResult Index(string? area = null)
     {
+        ViewBag.Area = area is "infantil" or "personal" or "inventario" or "administracion" ? area : string.Empty;
         return View();
     }
 

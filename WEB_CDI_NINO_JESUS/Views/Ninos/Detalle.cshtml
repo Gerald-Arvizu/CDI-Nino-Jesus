@@ -1,13 +1,13 @@
 @model WEB_CDI_NINO_JESUS.Models.NinoDetalleViewModel
 @{
-    ViewData["Title"] = "Detalle del niño";
+    ViewData["Title"] = "Expediente infantil";
     var nino = Model.Nino;
 }
 
 <div class="container py-4 py-lg-5 nino-expediente">
     <div class="cdi-record-header d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
         <div>
-            <p class="dashboard-eyebrow mb-2">Registro de niño · #@nino.IdNino</p>
+            <p class="dashboard-eyebrow mb-2">Expediente infantil · #@nino.IdNino</p>
             <h1 class="h2 fw-bold mb-2">@nino.NombreNino @nino.ApellidoNino</h1>
             <p class="text-secondary mb-0">Información registrada en el sistema.</p>
         </div>
@@ -21,7 +21,7 @@
             {
                 @if (User.HasPermission(WebPermissions.NinosVer))
                 {
-                    <a asp-controller="Matriculas" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-outline-primary">Registrar matrícula</a>
+                    <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-outline-primary">Registrar matrícula</a>
                 }
             }
             @if (User.HasPermission(WebPermissions.NinosGestionar))
@@ -102,7 +102,7 @@
                     {
                         @if (User.HasPermission(WebPermissions.NinosVer))
                         {
-                            <a asp-controller="Matriculas" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar matrícula</a>
+                            <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar matrícula</a>
                         }
                     }
                 </div>
@@ -123,7 +123,7 @@
                                 @foreach (var matricula in Model.Matriculas.OrderByDescending(m => m.FechaMatricula))
                                 {
                                     <tr>
-                                        <td><strong>#@matricula.IdMatricula</strong><small class="d-block text-secondary">@matricula.FechaMatricula?.ToString("dd/MM/yyyy")</small></td>
+                                        <td><strong>#@matricula.IdMatricula</strong><small class="d-block text-secondary">@matricula.FechaMatricula?.ToString("dd/MM/yyyy")</small></td><td><span class="badge rounded-pill @(matricula.Estado == "VIGENTE" ? "text-bg-success" : "text-bg-secondary")">@(matricula.Estado ?? "POR_CLASIFICAR")</span></td><td>@(matricula.FechaFin?.ToString("dd/MM/yyyy") ?? "—")</td>
                                         <td>@(matricula.AreaCdi ?? "—")</td><td>@(matricula.Nivel ?? "—")</td><td>@(matricula.CuotaMensual?.ToString("N2") ?? "—")</td><td>@(string.IsNullOrWhiteSpace(matricula.Observaciones) ? "—" : matricula.Observaciones)</td>
                                         <td class="text-end"><a asp-controller="Matriculas" asp-action="Detalle" asp-route-id="@matricula.IdMatricula" class="btn btn-sm btn-outline-secondary">Ver matrícula</a></td>
                                     </tr>
@@ -280,11 +280,11 @@
                 {
                     <div class="table-responsive">
                         <table class="table align-middle ninos-table mb-0">
-                            <thead><tr><th>Vacuna</th><th>Aplicada</th><th>Fecha de aplicación</th><th>Observación</th>@if (User.HasPermission(WebPermissions.VacunasGestionar)){<th class="text-end">Acciones</th>}</tr></thead>
+                            <thead><tr><th>Vacuna</th><th>Dosis</th><th>Aplicada</th><th>Fecha de aplicación</th><th>Observación</th>@if (User.HasPermission(WebPermissions.VacunasGestionar)){<th class="text-end">Acciones</th>}</tr></thead>
                             <tbody>
                                 @foreach (var registro in Model.Vacunas)
                                 {
-                                    <tr><td><strong>@(registro.NombreVacuna ?? $"Vacuna #{registro.IdVacuna}")</strong><small class="d-block text-secondary">@(registro.DescripcionVacuna ?? "")</small></td><td>@(registro.Aplicada ? "Sí" : "No")</td><td>@registro.FechaAplicacion?.ToString("dd/MM/yyyy")</td><td>@(registro.Observacion ?? "—")</td>@if (User.HasPermission(WebPermissions.VacunasGestionar)){<td class="text-end text-nowrap"><a asp-controller="NinoVacunas" asp-action="Editar" asp-route-idNino="@nino.IdNino" asp-route-idVacuna="@registro.IdVacuna" class="btn btn-sm btn-outline-primary">Editar</a><form asp-controller="NinoVacunas" asp-action="Eliminar" asp-route-idNino="@nino.IdNino" asp-route-idVacuna="@registro.IdVacuna" method="post" class="d-inline" onsubmit="return confirm('¿Eliminar la asociación de esta vacuna con el niño?');"><button class="btn btn-sm btn-outline-danger">Desvincular</button></form></td>}</tr>
+                                    <tr><td><strong>@(registro.NombreVacuna ?? $"Vacuna #{registro.IdVacuna}")</strong><small class="d-block text-secondary">@(registro.DescripcionVacuna ?? "")</small></td><td>@registro.NumeroDosis</td><td>@(registro.Aplicada ? "Sí" : "No")</td><td>@registro.FechaAplicacion?.ToString("dd/MM/yyyy")</td><td>@(registro.Observacion ?? "—")</td>@if (User.HasPermission(WebPermissions.VacunasGestionar)){<td class="text-end text-nowrap"><a asp-controller="NinoVacunas" asp-action="Editar" asp-route-idNino="@nino.IdNino" asp-route-idVacuna="@registro.IdVacuna" asp-route-numeroDosis="@registro.NumeroDosis" class="btn btn-sm btn-outline-primary">Editar</a></td>}</tr>
                                 }
                             </tbody>
                         </table>
@@ -301,7 +301,7 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
                     <div><p class="dashboard-eyebrow mb-1">Vínculos directos</p><h2 class="h5 fw-bold mb-0">Familiares</h2></div>
                     <div class="d-flex flex-wrap gap-2">
-                        <a asp-controller="Familiares" asp-action="Index" class="btn btn-sm btn-outline-secondary">Ver familiares</a>
+                        <a asp-controller="Familiares" asp-action="Index" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-secondary">Ver familiares</a>
                         @if (User.HasPermission(WebPermissions.FamiliaresGestionar))
                         {
                             <a asp-controller="Familiares" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Registrar y vincular</a>
@@ -355,7 +355,7 @@
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
                     <div><p class="dashboard-eyebrow mb-1">Vinculados a matrícula</p><h2 class="h5 fw-bold mb-0">Responsables</h2></div>
                     <div class="d-flex flex-wrap gap-2">
-                        <a asp-controller="Responsables" asp-action="Index" class="btn btn-sm btn-outline-secondary">Ver responsables</a>
+                        <a asp-controller="Responsables" asp-action="Index" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-secondary">Ver responsables</a>
                         @if (User.HasPermission(WebPermissions.ResponsablesGestionar))
                         {
                             <a asp-controller="Responsables" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Registrar responsable</a>

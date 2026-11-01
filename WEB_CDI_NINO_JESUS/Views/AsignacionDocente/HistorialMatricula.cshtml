@@ -1,0 +1,11 @@
+@model WEB_CDI_NINO_JESUS.Models.HistorialAsignacionMatriculaViewModel
+@{ ViewData["Title"] = "Historial de grupos"; }
+<div class="container py-4 py-lg-5 cdi-assignment-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><p class="dashboard-eyebrow mb-2">Expediente infantil · Matrícula #@Model.IdMatricula</p><h1 class="h2 fw-bold mb-1">Historial de grupos</h1><p class="text-secondary mb-0">@(string.IsNullOrWhiteSpace(Model.NombreNino)?$"Niño #{Model.IdNino}":Model.NombreNino)</p></div><a asp-controller="Matriculas" asp-action="Detalle" asp-route-id="@Model.IdMatricula" class="btn btn-outline-secondary">Volver a matrícula</a></div>
+    @if (ViewBag.Error is string error) { <div class="alert alert-warning">@error</div> }
+    @if (Model.Historial.Count == 0) { <section class="card"><div class="card-body text-center py-5"><h2 class="h5">Sin asignaciones registradas</h2><p class="text-secondary mb-0">Esta matrícula todavía no tiene historial de grupos.</p></div></section> }
+    else
+    {
+        <div class="row g-3">@foreach(var item in Model.Historial){<div class="col-12 col-xl-6"><section class="card h-100"><div class="card-header d-flex justify-content-between align-items-center"><strong>@item.Grupo</strong><span class="badge rounded-pill @(item.Estado=="VIGENTE"?"text-bg-success":"text-bg-secondary")">@item.Estado</span></div><div class="card-body"><p class="mb-1"><strong>Nivel:</strong> @item.Nivel</p><p class="mb-1"><strong>Año escolar:</strong> @item.AnioEscolar</p><p class="mb-3"><strong>Período:</strong> @item.FechaInicio.ToString("dd/MM/yyyy") – @(item.FechaFin?.ToString("dd/MM/yyyy")??"Actual")</p><h2 class="h6 fw-bold">Docentes responsables durante el período</h2>@if(item.Docentes.Count==0){<p class="text-secondary small mb-0">No hay historial docente disponible para estas fechas.</p>}else{<ul class="list-group list-group-flush">@foreach(var docente in item.Docentes){<li class="list-group-item px-0"><strong>@docente.NombreCompleto</strong><span class="d-block small text-secondary">@docente.Cargo · @docente.FechaInicio.ToString("dd/MM/yyyy") – @(docente.FechaFin?.ToString("dd/MM/yyyy")??"Actual")</span></li>}</ul>}@if(!string.IsNullOrWhiteSpace(item.Observaciones)){<p class="small text-secondary mt-3 mb-0">@item.Observaciones</p>}</div></section></div>}</div>
+    }
+</div>

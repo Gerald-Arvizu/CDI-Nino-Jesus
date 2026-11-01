@@ -185,11 +185,7 @@ namespace API_CDI_NINO_JESUS.Controllers
                 });
             }
 
-            _context.PersonaRetiros.Remove(personaRetiro);
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
+            return Conflict(new { mensaje = "La autorización está asociada al historial de una matrícula y no se elimina. Edite su estado o vigencia." });
         }
     }
 

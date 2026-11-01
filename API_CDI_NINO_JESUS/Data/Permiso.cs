@@ -12,4 +12,6 @@ public partial class Permiso
     public string? Descripcion { get; set; }
 
     public virtual ICollection<Rol> IdRols { get; set; } = new List<Rol>();
+
+    public virtual ICollection<UsuarioPermiso> UsuarioPermisos { get; set; } = new List<UsuarioPermiso>();
 }

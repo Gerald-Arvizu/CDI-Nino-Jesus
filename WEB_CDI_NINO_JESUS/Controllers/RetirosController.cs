@@ -66,7 +66,7 @@ public sealed class RetirosController : Controller
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
         {
-            _logger.LogError(exception, "No se pudo consultar el listado de retiros de personal.");
+            _logger.LogError(exception, "No se pudo consultar el listado de personas autorizadas para retiro infantil.");
             ViewBag.Error = "No se pudo conectar con el servicio de retiros.";
             ViewBag.Buscar = buscar;
             ViewBag.Autorizada = autorizada is "si" or "no" ? autorizada : string.Empty;

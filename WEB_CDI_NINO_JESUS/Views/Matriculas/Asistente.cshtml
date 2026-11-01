@@ -1,0 +1,276 @@
+@model WEB_CDI_NINO_JESUS.Models.RegistroIntegralMatriculaViewModel
+@using WEB_CDI_NINO_JESUS.Security
+@{
+    ViewData["Title"] = "Nueva matrícula · Expediente infantil";
+}
+
+<section class="container-fluid py-4 enrollment-wizard">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <span class="text-uppercase small fw-semibold text-secondary">Matrícula · Expediente infantil</span>
+            <h1 class="h2 mb-1">Iniciar una matrícula</h1>
+            <p class="text-muted mb-0">Seleccione un niño existente o registre uno nuevo para crear su expediente.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver al listado</a>
+    </div>
+    @if (ViewBag.Error is string error) { <div class="alert alert-warning">@error</div> }
+    <form asp-action="Asistente" method="post" class="row g-4">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <div class="col-12">
+            <details class="card border-0 shadow-sm wizard-section" data-section="identificacion">
+                <summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">01</span><strong>Identificación del niño</strong><span class="wizard-status ms-auto">Pendiente</span></summary>
+                <div class="card-body row g-3">
+                    @if (User.HasPermission(WebPermissions.NinosGestionar))
+                    {
+                        <div class="col-12 form-check form-switch ms-2">
+                            <input asp-for="RegistrarNino" class="form-check-input" id="registrarNino" />
+                            <label asp-for="RegistrarNino" class="form-check-label">Registrar un niño nuevo</label>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="col-12 form-check form-switch ms-2"><input class="form-check-input" type="checkbox" id="registrarNino" disabled /><label for="registrarNino" class="form-check-label text-muted">Registro de niño nuevo no disponible con sus permisos</label></div>
+                    }
+                    <div class="col-md-8" id="seleccionExistente">
+                        <label asp-for="IdNino" class="form-label">Niño registrado</label>
+                        <select asp-for="IdNino" asp-items="(IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Ninos" class="form-select">
+                            <option value="">Seleccione un niño…</option>
+                        </select>
+                        <span asp-validation-for="IdNino" class="text-danger"></span>
+                    </div>
+                    <div id="datosNuevoNino" class="row g-3 d-none">
+                        <div class="col-md-6"><label asp-for="NuevoNino.NombreNino" class="form-label"></label><input asp-for="NuevoNino.NombreNino" class="form-control" /><span asp-validation-for="NuevoNino.NombreNino" class="text-danger"></span></div>
+                        <div class="col-md-6"><label asp-for="NuevoNino.ApellidoNino" class="form-label"></label><input asp-for="NuevoNino.ApellidoNino" class="form-control" /><span asp-validation-for="NuevoNino.ApellidoNino" class="text-danger"></span></div>
+                        <div class="col-md-4"><label asp-for="NuevoNino.FechaNacimiento" class="form-label"></label><input asp-for="NuevoNino.FechaNacimiento" type="date" class="form-control" /></div>
+                        <div class="col-md-4"><label asp-for="NuevoNino.LugarNacimiento" class="form-label"></label><input asp-for="NuevoNino.LugarNacimiento" class="form-control" /></div>
+                        <div class="col-md-4"><label asp-for="NuevoNino.NombreConocido" class="form-label"></label><input asp-for="NuevoNino.NombreConocido" class="form-control" /></div>
+                        <div class="col-md-4"><div class="form-check form-switch mt-2"><input asp-for="NuevoNino.TieneHermanos" class="form-check-input" id="tieneHermanos" /><label asp-for="NuevoNino.TieneHermanos" class="form-check-label"></label></div></div>
+                        <div class="col-md-4 @(Model.NuevoNino.TieneHermanos ? "" : "d-none")" id="hermanosMenoresWrap"><label asp-for="NuevoNino.HermanosMenores7" class="form-label"></label><input asp-for="NuevoNino.HermanosMenores7" type="number" min="0" class="form-control" /></div>
+                        <div class="col-md-4 @(Model.NuevoNino.TieneHermanos ? "" : "d-none")" id="hermanosMayoresWrap"><label asp-for="NuevoNino.HermanosMayores7" class="form-label"></label><input asp-for="NuevoNino.HermanosMayores7" type="number" min="0" class="form-control" /></div>
+                        <div class="col-md-6"><label asp-for="NuevoNino.Direccion" class="form-label"></label><input asp-for="NuevoNino.Direccion" class="form-control" /></div>
+                        <div class="col-md-3"><label asp-for="NuevoNino.DepartamentoNacimiento" class="form-label"></label><input asp-for="NuevoNino.DepartamentoNacimiento" class="form-control" /></div>
+                        <div class="col-md-3"><label asp-for="NuevoNino.MunicipioNacimiento" class="form-label"></label><input asp-for="NuevoNino.MunicipioNacimiento" class="form-control" /></div>
+                        <input asp-for="NuevoNino.Activo" type="hidden" value="true" />
+                    </div>
+                </div>
+            </details>
+        </div>
+        <div class="col-12">
+            <details class="card border-0 shadow-sm wizard-section" data-section="personas">
+                <summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">02</span><strong>Personas vinculadas al expediente</strong><span class="wizard-status ms-auto">Sin información</span></summary>
+                <div class="card-body row g-3">
+                    <p class="text-muted mb-0">Una identidad puede cubrir varias funciones. Seleccione una persona existente o registre una nueva; el sistema no fusiona personas automáticamente.</p>
+                    <div id="personasVinculadas" class="col-12 d-grid gap-3">
+                    @for (var i = 0; i < Model.Personas.Count; i++)
+                    {
+                        <div class="border rounded-3 p-3 persona-card" data-persona-card>
+                            <div class="d-flex justify-content-between"><strong>Persona @(i + 1)</strong><button type="button" class="btn btn-sm btn-outline-danger" data-remove-persona>Quitar</button></div>
+                            <div class="row g-3 mt-1">
+                                <div class="col-md-6"><label class="form-label">Buscar persona existente</label><input class="form-control" data-person-search placeholder="Nombre o documento" autocomplete="off" /></div>
+                                <div class="col-md-6"><label class="form-label">Persona registrada</label><select name="Personas[@i].IdPersonaExistente" class="form-select" data-person-select><option value="">Registrar identidad nueva</option>@foreach (var p in (IEnumerable<PersonaOpcionViewModel>)(ViewBag.Personas ?? new List<PersonaOpcionViewModel>())) { <option value="@p.IdPersona" selected="@(Model.Personas[i].IdPersonaExistente == p.IdPersona)">@p.Apellidos, @p.Nombres @(p.DocumentoEnmascarado is null ? "" : "· " + p.DocumentoEnmascarado)</option> }</select></div>
+                                <div class="row g-3" data-person-new="@(i)">
+                                    <div class="col-md-6"><label class="form-label">Nombres</label><input name="Personas[@i].Nombres" value="@Model.Personas[i].Nombres" class="form-control" /></div><div class="col-md-6"><label class="form-label">Apellidos</label><input name="Personas[@i].Apellidos" value="@Model.Personas[i].Apellidos" class="form-control" /></div>
+                                    <div class="col-md-3"><label class="form-label">Tipo documento</label><input name="Personas[@i].TipoDocumento" value="@Model.Personas[i].TipoDocumento" class="form-control" /></div><div class="col-md-3"><label class="form-label">Número documento</label><input name="Personas[@i].NumeroDocumento" value="@Model.Personas[i].NumeroDocumento" class="form-control" /></div><div class="col-md-3"><label class="form-label">Teléfono</label><input name="Personas[@i].Telefono" value="@Model.Personas[i].Telefono" class="form-control" /></div><div class="col-md-3"><label class="form-label">Dirección</label><input name="Personas[@i].Direccion" value="@Model.Personas[i].Direccion" class="form-control" /></div>
+                                </div>
+                                <div class="col-12 d-flex flex-wrap gap-3">
+                                    @if(User.HasPermission(WebPermissions.ResponsablesGestionar)){<label><input type="checkbox" name="Personas[@i].EsResponsable" value="true" checked="@(Model.Personas[i].EsResponsable)" /> Responsable</label>}
+                                    @if(User.HasPermission(WebPermissions.FamiliaresGestionar)){<label><input type="checkbox" name="Personas[@i].EsFamiliar" value="true" checked="@(Model.Personas[i].EsFamiliar)" /> Familiar</label>}
+                                    @if(User.HasPermission(WebPermissions.ContactosEmergenciaGestionar)){<label><input type="checkbox" name="Personas[@i].EsContactoEmergencia" value="true" checked="@(Model.Personas[i].EsContactoEmergencia)" /> Contacto de emergencia</label>}
+                                    @if(User.HasPermission(WebPermissions.RetirosGestionar)){<label><input type="checkbox" name="Personas[@i].EsAutorizadaRetiro" value="true" checked="@(Model.Personas[i].EsAutorizadaRetiro)" /> Autorizada para retiro</label>}
+                                </div>
+                                <div class="col-md-3"><label class="form-label">Parentesco responsable</label><input name="Personas[@i].ParentescoResponsable" value="@Model.Personas[i].ParentescoResponsable" class="form-control" /></div><div class="col-md-3"><label class="form-label">Parentesco familiar</label><input name="Personas[@i].ParentescoFamiliar" value="@Model.Personas[i].ParentescoFamiliar" class="form-control" /></div><div class="col-md-3"><label class="form-label">Parentesco emergencia</label><input name="Personas[@i].ParentescoEmergencia" value="@Model.Personas[i].ParentescoEmergencia" class="form-control" /></div><div class="col-md-3"><label class="form-label">Parentesco retiro</label><input name="Personas[@i].ParentescoRetiro" value="@Model.Personas[i].ParentescoRetiro" class="form-control" /></div>
+                                <div class="col-md-3"><label class="form-label">Edad</label><input name="Personas[@i].Edad" value="@Model.Personas[i].Edad" type="number" class="form-control" /></div><div class="col-md-3"><label class="form-label">Ocupación</label><input name="Personas[@i].Ocupacion" value="@Model.Personas[i].Ocupacion" class="form-control" /></div><div class="col-md-3"><label class="form-label">Escolaridad</label><input name="Personas[@i].Escolaridad" value="@Model.Personas[i].Escolaridad" class="form-control" /></div><div class="col-md-3"><label class="form-label">Lugar de trabajo</label><input name="Personas[@i].LugarTrabajo" value="@Model.Personas[i].LugarTrabajo" class="form-control" /></div>
+                                <div class="col-md-3"><label class="form-label">Teléfono de trabajo</label><input name="Personas[@i].TelefonoTrabajo" value="@Model.Personas[i].TelefonoTrabajo" class="form-control" /></div><div class="col-md-3"><label class="form-label">Horario de trabajo</label><input name="Personas[@i].HorarioTrabajo" value="@Model.Personas[i].HorarioTrabajo" class="form-control" /></div><div class="col-md-3"><label class="form-label">Salario</label><input name="Personas[@i].Salario" value="@Model.Personas[i].Salario" type="number" step="0.01" class="form-control" /></div><div class="col-md-3"><label class="form-label">Estado civil</label><input name="Personas[@i].EstadoCivil" value="@Model.Personas[i].EstadoCivil" class="form-control" /></div>
+                                <div class="col-md-4"><label class="form-label">Horario de retiro</label><input name="Personas[@i].HorarioRetiro" value="@Model.Personas[i].HorarioRetiro" class="form-control" /></div><div class="col-md-4"><label class="form-label">Observaciones de retiro</label><input name="Personas[@i].ObservacionesRetiro" value="@Model.Personas[i].ObservacionesRetiro" class="form-control" /></div><div class="col-md-4 form-check mt-4"><input type="checkbox" name="Personas[@i].EsPrincipal" value="true" checked="@(Model.Personas[i].EsPrincipal)" class="form-check-input" /><label class="form-check-label">Contacto principal</label></div>
+                            </div>
+                        </div>
+                    }
+                    </div>
+                    <div class="col-12"><button type="button" id="agregarPersona" class="btn btn-outline-primary">+ Agregar persona</button></div>
+                    <template id="personaTemplate"><div class="border rounded-3 p-3 persona-card" data-persona-card><div class="d-flex justify-content-between"><strong>Persona</strong><button type="button" class="btn btn-sm btn-outline-danger" data-remove-persona>Quitar</button></div><div class="row g-3 mt-1"><div class="col-md-6"><label class="form-label">Buscar persona existente</label><input class="form-control" data-person-search autocomplete="off" /></div><div class="col-md-6"><label class="form-label">Persona registrada</label><select class="form-select" data-person-select><option value="">Registrar identidad nueva</option></select></div><div class="row g-3" data-person-new><div class="col-md-6"><label class="form-label">Nombres</label><input data-field="Nombres" class="form-control" /></div><div class="col-md-6"><label class="form-label">Apellidos</label><input data-field="Apellidos" class="form-control" /></div><div class="col-md-3"><label class="form-label">Tipo documento</label><input data-field="TipoDocumento" class="form-control" /></div><div class="col-md-3"><label class="form-label">Número documento</label><input data-field="NumeroDocumento" class="form-control" /></div><div class="col-md-3"><label class="form-label">Teléfono</label><input data-field="Telefono" class="form-control" /></div><div class="col-md-3"><label class="form-label">Dirección</label><input data-field="Direccion" class="form-control" /></div></div><div class="col-12 d-flex flex-wrap gap-3">@if(User.HasPermission(WebPermissions.ResponsablesGestionar)){<label><input data-field="EsResponsable" type="checkbox" value="true" /> Responsable</label>}@if(User.HasPermission(WebPermissions.FamiliaresGestionar)){<label><input data-field="EsFamiliar" type="checkbox" value="true" /> Familiar</label>}@if(User.HasPermission(WebPermissions.ContactosEmergenciaGestionar)){<label><input data-field="EsContactoEmergencia" type="checkbox" value="true" /> Emergencia</label>}@if(User.HasPermission(WebPermissions.RetirosGestionar)){<label><input data-field="EsAutorizadaRetiro" type="checkbox" value="true" /> Retiro</label>}</div>@foreach(var field in new[]{"ParentescoResponsable","ParentescoFamiliar","ParentescoEmergencia","ParentescoRetiro","Edad","Ocupacion","Escolaridad","LugarTrabajo","TelefonoTrabajo","HorarioTrabajo","Salario","EstadoCivil","HorarioRetiro","ObservacionesRetiro"}){<div class="col-md-3"><label class="form-label">@field</label><input data-field="@field" class="form-control" /></div>}<label><input data-field="EsPrincipal" type="checkbox" value="true" /> Contacto principal</label></div></div></template>
+                </div>
+            </details>
+        </div>
+        @if (User.HasPermission(WebPermissions.SaludGestionar) || User.HasPermission(WebPermissions.HabitosGestionar) || User.HasPermission(WebPermissions.VacunasGestionar) || User.HasPermission(WebPermissions.DocumentosGestionar) || User.HasPermission(WebPermissions.NinosGestionar))
+        {
+            <div class="col-12"><div class="row g-3">
+                @if(User.HasPermission(WebPermissions.SaludGestionar))
+                {
+                    <details class="col-12 card border-0 shadow-sm wizard-section" data-section="salud"><summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">03</span><strong>Información de salud</strong><span class="wizard-status ms-auto">Sin información</span></summary><div class="card-body row g-3"><div class="col-12 form-check ms-2"><input asp-for="IncluirSalud" class="form-check-input" data-enable-fields="saludFields"/><label asp-for="IncluirSalud" class="form-check-label">Registrar información de salud</label></div><div id="saludFields" class="row g-3 @(Model.IncluirSalud ? "" : "d-none")">
+                    <div class="col-md-3"><label asp-for="Salud.NacimientoTermino" class="form-label">Nacimiento a término</label><input asp-for="Salud.NacimientoTermino" class="form-control" /></div><div class="col-md-3"><label asp-for="Salud.TipoParto" class="form-label">Tipo de parto</label><input asp-for="Salud.TipoParto" class="form-control" /></div><div class="col-md-3"><label asp-for="Salud.LloroAlNacer" class="form-label">¿Lloró al nacer?</label><select asp-for="Salud.LloroAlNacer" class="form-select"><option value="">Sin indicar</option><option value="true">Sí</option><option value="false">No</option></select></div><div class="col-md-3"><label asp-for="Salud.Alergias" class="form-label">¿Tiene alergias?</label><select asp-for="Salud.Alergias" class="form-select"><option value="">Sin indicar</option><option value="true">Sí</option><option value="false">No</option></select></div>
+                    <div class="col-md-4"><label asp-for="Salud.Enfermedades" class="form-label">Enfermedades</label><input asp-for="Salud.Enfermedades" class="form-control" /></div><div class="col-md-4"><label asp-for="Salud.TipoAlergia" class="form-label">Tipo de alergia</label><input asp-for="Salud.TipoAlergia" class="form-control" /></div><div class="col-md-4"><label asp-for="Salud.Discapacidad" class="form-label">¿Discapacidad?</label><select asp-for="Salud.Discapacidad" class="form-select"><option value="">Sin indicar</option><option value="true">Sí</option><option value="false">No</option></select></div><div class="col-md-6"><label asp-for="Salud.TipoDiscapacidad" class="form-label">Detalle de discapacidad</label><input asp-for="Salud.TipoDiscapacidad" class="form-control" /></div><div class="col-md-6"><label asp-for="Salud.CuidadosEnfermedad" class="form-label">Cuidados especiales</label><input asp-for="Salud.CuidadosEnfermedad" class="form-control" /></div><div class="col-12"><label asp-for="Salud.Observaciones" class="form-label">Observaciones de salud</label><textarea asp-for="Salud.Observaciones" class="form-control"></textarea></div>
+                    </div></div></details>
+                }
+                @if(User.HasPermission(WebPermissions.HabitosGestionar))
+                {
+                    <details class="col-12 card border-0 shadow-sm wizard-section" data-section="habitos"><summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">04</span><strong>Hábitos</strong><span class="wizard-status ms-auto">Sin información</span></summary><div class="card-body row g-3"><div class="col-12 form-check ms-2"><input asp-for="IncluirHabitos" class="form-check-input" data-enable-fields="habitosFields"/><label asp-for="IncluirHabitos" class="form-check-label">Registrar hábitos</label></div><div id="habitosFields" class="row g-3 @(Model.IncluirHabitos ? "" : "d-none")">
+                    <div class="col-md-3"><label asp-for="Habitos.Apetito" class="form-label">Apetito</label><input asp-for="Habitos.Apetito" class="form-control" /></div><div class="col-md-3"><label asp-for="Habitos.Sueno" class="form-label">Sueño</label><input asp-for="Habitos.Sueno" class="form-control" /></div><div class="col-md-3"><label asp-for="Habitos.PreferenciaMusica" class="form-label">Preferencia musical</label><input asp-for="Habitos.PreferenciaMusica" class="form-control" /></div><div class="col-md-3"><label asp-for="Habitos.Comportamiento" class="form-label">Comportamiento</label><input asp-for="Habitos.Comportamiento" class="form-control" /></div>
+                    @foreach (var field in new[]{("SuccionDedo","Succión del dedo"),("UsoChupete","Usa chupete"),("UsaColchon","Usa colchón"),("UsaAlmohada","Usa almohada"),("PresentaBerrinches","Presenta berrinches"),("ControlEsfinteres","Control de esfínteres")}) { <div class="col-md-2"><label class="form-label">@field.Item2</label><select name="Habitos.@field.Item1" class="form-select"><option value="">Sin indicar</option><option value="true">Sí</option><option value="false">No</option></select></div> }
+                    <div class="col-md-3"><label asp-for="Habitos.TipoJuego" class="form-label">Tipo de juego</label><input asp-for="Habitos.TipoJuego" class="form-control" /></div><div class="col-md-4"><label asp-for="Habitos.Miedos" class="form-label">Miedos</label><input asp-for="Habitos.Miedos" class="form-control" /></div><div class="col-md-5"><label asp-for="Habitos.Observaciones" class="form-label">Observaciones de hábitos</label><input asp-for="Habitos.Observaciones" class="form-control" /></div>
+                    </div></div></details>
+                }
+                @if(User.HasPermission(WebPermissions.VacunasGestionar))
+                {
+                    <details class="col-12 card border-0 shadow-sm wizard-section" data-section="vacunas"><summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">05</span><strong>Vacunas y dosis</strong><span class="wizard-status ms-auto">Sin información</span></summary><div class="card-body"><div id="dosisLista" class="d-grid gap-2">@for(var i=0;i<Model.DosisVacunas.Count;i++){<div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label">Vacuna</label><select name="DosisVacunas[@i].IdVacuna" asp-items="(IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Vacunas" class="form-select"><option value="">Seleccione vacuna</option></select></div><div class="col-md-2"><label class="form-label">Dosis</label><input name="DosisVacunas[@i].NumeroDosis" value="@Model.DosisVacunas[i].NumeroDosis" type="number" min="1" max="100" class="form-control" /></div><div class="col-md-2"><label class="form-label">Fecha aplicación</label><input name="DosisVacunas[@i].FechaAplicacion" value="@Model.DosisVacunas[i].FechaAplicacion?.ToString("yyyy-MM-dd")" type="date" class="form-control" /></div><div class="col-md-1 form-check"><input name="DosisVacunas[@i].Aplicada" value="true" type="checkbox" class="form-check-input" checked="@Model.DosisVacunas[i].Aplicada" /><label class="form-check-label">Aplicada</label></div><div class="col-md-2"><label class="form-label">Observación</label><input name="DosisVacunas[@i].Observacion" value="@Model.DosisVacunas[i].Observacion" class="form-control" /></div><div class="col-md-1"><button type="button" class="btn btn-outline-danger" data-remove-row>Quitar</button></div></div>}</div><button type="button" id="agregarDosis" class="btn btn-outline-primary mt-2">+ Agregar dosis</button><template id="dosisTemplate"><div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label">Vacuna</label><select data-field="IdVacuna" class="form-select"><option value="">Seleccione vacuna</option>@foreach(var v in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Vacunas){<option value="@v.Value">@v.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Dosis</label><input data-field="NumeroDosis" type="number" min="1" max="100" value="1" class="form-control" /></div><div class="col-md-2"><label class="form-label">Fecha aplicación</label><input data-field="FechaAplicacion" type="date" class="form-control" /></div><div class="col-md-1 form-check"><input data-field="Aplicada" value="true" type="checkbox" class="form-check-input" /><label class="form-check-label">Aplicada</label></div><div class="col-md-2"><label class="form-label">Observación</label><input data-field="Observacion" class="form-control" /></div><div class="col-md-1"><button type="button" class="btn btn-outline-danger" data-remove-row>Quitar</button></div></div></template></div></details>
+                }
+                @if(User.HasPermission(WebPermissions.DocumentosGestionar))
+                {
+                    <details class="col-12 card border-0 shadow-sm wizard-section" data-section="documentos"><summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">06</span><strong>Documentos</strong><span class="wizard-status ms-auto">Sin información</span></summary><div class="card-body"><div id="documentosLista" class="d-grid gap-2">@for(var i=0;i<Model.Documentos.Count;i++){<div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label">Documento</label><select name="Documentos[@i].IdTipoDocumento" asp-items="(IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.TiposDocumento" class="form-select"><option value="">Seleccione tipo</option></select></div><div class="col-md-2"><label class="form-label">Fecha entrega</label><input name="Documentos[@i].FechaEntrega" value="@Model.Documentos[i].FechaEntrega?.ToString("yyyy-MM-dd")" type="date" class="form-control" /></div><div class="col-md-1 form-check"><input name="Documentos[@i].Entregado" value="true" type="checkbox" class="form-check-input" checked="@Model.Documentos[i].Entregado" /><label class="form-check-label">Entregado</label></div><div class="col-md-3"><label class="form-label">Observación</label><input name="Documentos[@i].Observacion" value="@Model.Documentos[i].Observacion" class="form-control" /></div><div class="col-md-1"><button type="button" class="btn btn-outline-danger" data-remove-row>Quitar</button></div></div>}</div><button type="button" id="agregarDocumento" class="btn btn-outline-primary mt-2">+ Agregar documento</button><template id="documentoTemplate"><div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label">Documento</label><select data-field="IdTipoDocumento" class="form-select"><option value="">Seleccione tipo</option>@foreach(var d in (IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.TiposDocumento){<option value="@d.Value">@d.Text</option>}</select></div><div class="col-md-2"><label class="form-label">Fecha entrega</label><input data-field="FechaEntrega" type="date" class="form-control" /></div><div class="col-md-1 form-check"><input data-field="Entregado" value="true" type="checkbox" class="form-check-input" /><label class="form-check-label">Entregado</label></div><div class="col-md-3"><label class="form-label">Observación</label><input data-field="Observacion" class="form-control" /></div><div class="col-md-1"><button type="button" class="btn btn-outline-danger" data-remove-row>Quitar</button></div></div></template></div></details>
+                }
+                @if(User.HasPermission(WebPermissions.NinosGestionar))
+                {
+                    <details class="col-12 card border-0 shadow-sm wizard-section" data-section="vivienda"><summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">07</span><strong>Información de vivienda</strong><span class="wizard-status ms-auto">Sin información</span></summary><div class="card-body row g-3"><div class="col-12 form-check ms-2"><input asp-for="IncluirCasa" class="form-check-input" data-enable-fields="viviendaFields"/><label asp-for="IncluirCasa" class="form-check-label">Registrar datos de vivienda</label></div><div id="viviendaFields" class="row g-3 @(Model.IncluirCasa ? "" : "d-none")"><div class="col-md-4"><label asp-for="TipoCasa" class="form-label">Tipo de casa</label><input asp-for="TipoCasa" class="form-control"/></div><div class="col-md-4"><label asp-for="TituloPropiedad" class="form-label">Título de propiedad</label><input asp-for="TituloPropiedad" class="form-control"/></div><div class="col-md-4"><label asp-for="EstadoCasa" class="form-label">Estado de casa</label><input asp-for="EstadoCasa" class="form-control"/></div></div></div></details>
+                }
+            </div></div>
+        }
+        <div class="col-12">
+            <details class="card border-0 shadow-sm wizard-section" data-section="matricula">
+                <summary class="card-header bg-white py-3"><span class="badge rounded-pill text-bg-danger me-2">08</span><strong>Información de matrícula</strong><span class="wizard-status ms-auto">Pendiente</span></summary>
+                <div class="card-body row g-3">
+                    <div class="col-sm-6 col-lg-3"><label asp-for="FechaMatricula" class="form-label">Fecha de matrícula</label><input asp-for="FechaMatricula" type="date" class="form-control" /><span asp-validation-for="FechaMatricula" class="text-danger"></span></div>
+                    <div class="col-sm-6 col-lg-3"><label asp-for="AreaCdi" class="form-label">Área CDI</label><input asp-for="AreaCdi" class="form-control" /></div>
+                    <div class="col-sm-6 col-lg-3"><label asp-for="Nivel" class="form-label">Nivel</label><input asp-for="Nivel" class="form-control" /></div>
+                    <div class="col-sm-6 col-lg-3"><label asp-for="CuotaMensual" class="form-label">Cuota mensual</label><input asp-for="CuotaMensual" class="form-control" /></div>
+                    <div class="col-12"><label asp-for="Observaciones" class="form-label">Observaciones</label><textarea asp-for="Observaciones" class="form-control" rows="2"></textarea></div>
+                    <div class="col-12"><div id="historialNino" class="rounded-3 border bg-light p-3"><span class="text-muted">Seleccione un niño para revisar su historial antes de iniciar otra matrícula.</span></div></div>
+                    <div class="col-12 border-top pt-3">
+                        <div class="form-check"><input asp-for="ConfirmarCierreMatriculaVigente" class="form-check-input" id="confirmarCierre" /><label asp-for="ConfirmarCierreMatriculaVigente" class="form-check-label">Confirmo explícitamente el cierre de una matrícula vigente</label></div>
+                        <div class="row mt-2" id="fechaCierreWrap"><div class="col-md-4"><label asp-for="IdMatriculaVigenteACerrar" class="form-label">ID de matrícula vigente a cerrar</label><input asp-for="IdMatriculaVigenteACerrar" class="form-control" /></div><div class="col-md-4"><label asp-for="FechaFinMatriculaAnterior" class="form-label">Fecha de cierre</label><input asp-for="FechaFinMatriculaAnterior" type="date" class="form-control" /></div></div>
+                        <small class="text-muted">Solo complete el cierre cuando la API indique que ya existe una matrícula vigente. Las matrículas anteriores se conservan.</small>
+                    </div>
+                </div>
+            </details>
+        </div>
+        <div class="col-12 d-flex justify-content-end"><button type="submit" class="btn btn-primary btn-lg">Guardar matrícula y expediente</button></div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .wizard-section { overflow: hidden; border-radius: 1rem; }
+        .wizard-section > summary { display: flex; align-items: center; gap: .35rem; cursor: pointer; list-style: none; }
+        .wizard-section > summary::-webkit-details-marker { display: none; }
+        .wizard-section > summary::after { content: "+"; color: #7a183d; font-size: 1.35rem; font-weight: 700; margin-left: .75rem; }
+        .wizard-section[open] > summary::after { content: "−"; }
+        .wizard-status { margin-left: auto; color: #76666a; font-size: .8rem; font-weight: 600; }
+        .wizard-status.is-complete { color: #28734b; }
+        .wizard-status.is-pending { color: #9a6810; }
+        .wizard-subsection { min-width: 0; }
+        .wizard-section .card-body { border-top: 1px solid #f0e7e7; }
+    </style>
+    <script>
+        (() => {
+            const toggle = document.getElementById('registrarNino');
+            const newFields = document.getElementById('datosNuevoNino');
+            const existing = document.getElementById('seleccionExistente');
+            const close = document.getElementById('confirmarCierre');
+            const closeFields = document.getElementById('fechaCierreWrap');
+        const childSelect = document.getElementById('IdNino');
+        const historyPanel = document.getElementById('historialNino');
+        let searchTimer;
+        const update = () => { newFields.classList.toggle('d-none', !toggle.checked); existing.classList.toggle('d-none', toggle.checked); loadHistory(); updateStatuses(); };
+            const updateClose = () => closeFields.classList.toggle('d-none', !close.checked);
+        const siblingsToggle = document.getElementById('tieneHermanos');
+        const updateSiblings = (clearWhenOff = false) => { document.getElementById('hermanosMenoresWrap').classList.toggle('d-none', !siblingsToggle.checked); document.getElementById('hermanosMayoresWrap').classList.toggle('d-none', !siblingsToggle.checked); if (clearWhenOff && !siblingsToggle.checked) { document.getElementById('NuevoNino_HermanosMenores7').value = ''; document.getElementById('NuevoNino_HermanosMayores7').value = ''; } };
+        const updateOptionalFields = () => document.querySelectorAll('[data-enable-fields]').forEach(input => document.getElementById(input.dataset.enableFields)?.classList.toggle('d-none', !input.checked));
+        const updateStatuses = () => document.querySelectorAll('[data-section]').forEach(section => {
+            const badge = section.querySelector('.wizard-status');
+            const include = section.querySelector('[data-enable-fields]');
+            const inputs = [...section.querySelectorAll('input:not([type=hidden]):not([type=submit]),select,textarea')].filter(input => input !== include);
+            const hasValues = inputs.some(input => input.type === 'checkbox' ? input.checked : String(input.value || '').trim().length > 0);
+            const active = include ? include.checked : section.dataset.section === 'personas'
+                ? [...section.querySelectorAll('input[type=checkbox]')].some(x => x.checked && /EsResponsable|EsFamiliar|EsContactoEmergencia|EsAutorizadaRetiro/.test(x.name))
+                : true;
+            const ready = section.dataset.section === 'identificacion'
+                ? (toggle.checked ? !!document.getElementById('NuevoNino_NombreNino')?.value && !!document.getElementById('NuevoNino_FechaNacimiento')?.value : !!childSelect.value)
+                : section.dataset.section === 'matricula' ? !!document.getElementById('FechaMatricula')?.value
+                : section.dataset.section === 'personas' ? (() => { const cards = [...section.querySelectorAll('[data-persona-card]')]; const selected = cards.filter(card => [...card.querySelectorAll('input[type=checkbox]')].some(input => input.checked && /EsResponsable|EsFamiliar|EsContactoEmergencia|EsAutorizadaRetiro/.test(input.name))); return selected.length > 0 && selected.every(card => !!card.querySelector('[data-person-select]')?.value || (!!card.querySelector('[name$=".Nombres"]')?.value?.trim() && !!card.querySelector('[name$=".Apellidos"]')?.value?.trim())); })()
+                : section.dataset.section === 'vacunas' ? [...section.querySelectorAll('#dosisLista [name$=".IdVacuna"]')].length > 0 && [...section.querySelectorAll('#dosisLista [name$=".IdVacuna"]')].every(input => !!input.value)
+                : section.dataset.section === 'documentos' ? [...section.querySelectorAll('#documentosLista [name$=".IdTipoDocumento"]')].length > 0 && [...section.querySelectorAll('#documentosLista [name$=".IdTipoDocumento"]')].every(input => !!input.value)
+                : hasValues;
+            badge.textContent = !active ? 'Sin información' : ready ? 'Completado' : 'Pendiente';
+            badge.classList.toggle('is-complete', ready); badge.classList.toggle('is-pending', active && !ready);
+        });
+        const renumber = (container, prefix) => [...container.children].forEach((row, index) => row.querySelectorAll('[data-field]').forEach(el => el.name = `${prefix}[${index}].${el.dataset.field}`));
+        const addTemplateRow = (containerId, templateId, prefix) => {
+            const container = document.getElementById(containerId), node = document.getElementById(templateId).content.cloneNode(true);
+            const row = node.firstElementChild;
+            row.querySelectorAll('[data-field]').forEach(el => el.name = `${prefix}[${container.children.length}].${el.dataset.field}`);
+            container.append(row);
+        };
+        const linkPerson = (card, index) => {
+            card.querySelectorAll('input[name],select[name],textarea[name]').forEach(el => el.name = el.name.replace(/^Personas\[\d+\]/, `Personas[${index}]`));
+            card.querySelectorAll('[data-field]').forEach(el => el.name = `Personas[${index}].${el.dataset.field}`);
+            const select = card.querySelector('[data-person-select]');
+            if (select) select.name = `Personas[${index}].IdPersonaExistente`;
+            card.querySelectorAll('[data-person-search]').forEach(input => input.oninput = () => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(async () => {
+                    const response = await fetch('@Url.Action("BuscarPersonas", "Matriculas")?termino=' + encodeURIComponent(input.value));
+                    if (!response.ok) return;
+                    const selected = select.value, oldText = select.selectedOptions[0]?.textContent, items = await response.json();
+                    select.replaceChildren(new Option('Registrar identidad nueva', ''));
+                    items.forEach(item => select.add(new Option(`${item.apellidos}, ${item.nombres}${item.documentoEnmascarado ? ' · ' + item.documentoEnmascarado : ''}`, item.idPersona)));
+                    if (selected && !items.some(item => String(item.idPersona) === selected)) select.add(new Option(oldText || `Persona #${selected}`, selected));
+                    select.value = selected; card.querySelector('[data-person-new]').classList.toggle('d-none', !!selected);
+                }, 250);
+            });
+            select.onchange = () => card.querySelector('[data-person-new]').classList.toggle('d-none', !!select.value);
+        };
+        const personaContainer = document.getElementById('personasVinculadas');
+        [...personaContainer.children].forEach((card, index) => linkPerson(card, index));
+        document.getElementById('agregarPersona').addEventListener('click', () => {
+            const card = document.getElementById('personaTemplate').content.cloneNode(true).firstElementChild;
+            linkPerson(card, personaContainer.children.length); personaContainer.append(card);
+        });
+        document.addEventListener('click', event => {
+            if (event.target.closest('[data-remove-persona]')) { event.target.closest('[data-persona-card]').remove(); [...personaContainer.children].forEach((card, index) => linkPerson(card, index)); }
+            if (event.target.closest('[data-remove-row]')) { const row = event.target.closest('.row'); const container = row.parentElement; row.remove(); if (container.id === 'dosisLista') renumber(container, 'DosisVacunas'); else if (container.id === 'documentosLista') renumber(container, 'Documentos'); }
+        });
+        document.getElementById('agregarDosis').addEventListener('click', () => addTemplateRow('dosisLista', 'dosisTemplate', 'DosisVacunas'));
+        document.getElementById('agregarDocumento').addEventListener('click', () => addTemplateRow('documentosLista', 'documentoTemplate', 'Documentos'));
+        document.querySelectorAll('[data-enable-fields]').forEach(input => input.addEventListener('change', () => { updateOptionalFields(); updateStatuses(); }));
+        siblingsToggle.addEventListener('change', () => updateSiblings(true));
+        document.addEventListener('input', updateStatuses); document.addEventListener('change', updateStatuses);
+        const loadHistory = async () => {
+            historyPanel.replaceChildren();
+            if (toggle.checked || !childSelect.value) { historyPanel.textContent = 'Seleccione un niño registrado para revisar su historial.'; return; }
+            const response = await fetch('@Url.Action("HistorialParaAsistente", "Matriculas")?idNino=' + encodeURIComponent(childSelect.value));
+            if (!response.ok) { historyPanel.textContent = 'No se pudo consultar el historial de matrículas.'; return; }
+            const history = await response.json();
+            const unresolved = history.filter(item => (item.estado || '').toUpperCase() === 'POR_CLASIFICAR');
+            const current = history.find(item => (item.estado || '').toUpperCase() === 'VIGENTE');
+            if (current) {
+                document.getElementById('IdMatriculaVigenteACerrar').value = current.idMatricula;
+                document.getElementById('IdMatriculaVigenteACerrar').readOnly = true;
+                historyPanel.append(document.createTextNode(`Matrícula vigente #${current.idMatricula}. Para continuar, confirme su cierre y registre la fecha.`));
+            }
+            if (unresolved.length) {
+                const title = document.createElement('p'); title.className = 'fw-semibold mb-2'; title.textContent = 'Registros históricos pendientes de clasificación (se conservarán):'; historyPanel.append(title);
+                unresolved.forEach((item, index) => {
+                    const row = document.createElement('div'); row.className = 'row g-2 align-items-end border-top pt-2 mt-2';
+                    const label = document.createElement('div'); label.className = 'col-md-2'; label.textContent = `Matrícula #${item.idMatricula}`; row.append(label);
+                    const state = document.createElement('select'); state.className = 'form-select'; state.name = `MatriculasLegadas[${index}].EstadoFinal`;
+                    state.add(new Option('Cerrar historial', 'CERRADA')); state.add(new Option('Anular registro', 'ANULADA'));
+                    const stateWrap = document.createElement('div'); stateWrap.className = 'col-md-2'; stateWrap.append(state); row.append(stateWrap);
+                    const date = document.createElement('input'); date.type = 'date'; date.className = 'form-control'; date.name = `MatriculasLegadas[${index}].FechaFin`;
+                    const dateWrap = document.createElement('div'); dateWrap.className = 'col-md-3'; dateWrap.append(date); row.append(dateWrap);
+                    const reason = document.createElement('input'); reason.className = 'form-control'; reason.maxLength = 300; reason.name = `MatriculasLegadas[${index}].Motivo`;
+                    const reasonWrap = document.createElement('div'); reasonWrap.className = 'col-md-3'; reasonWrap.append(reason); row.append(reasonWrap);
+                    const confirm = document.createElement('input'); confirm.type = 'checkbox'; confirm.className = 'form-check-input'; confirm.name = `MatriculasLegadas[${index}].Confirmar`; confirm.value = 'true';
+                    const checkWrap = document.createElement('label'); checkWrap.className = 'col-md-2 form-check'; checkWrap.append(confirm, document.createTextNode(' Confirmo')); row.append(checkWrap);
+                    const id = document.createElement('input'); id.type = 'hidden'; id.name = `MatriculasLegadas[${index}].IdMatricula`; id.value = item.idMatricula; row.append(id);
+                    historyPanel.append(row);
+                });
+                const caption = document.createElement('small'); caption.className = 'text-muted d-block mt-2'; caption.textContent = 'Asigne estado, fecha y confirmación individual a cada registro POR_CLASIFICAR.'; historyPanel.append(caption);
+            }
+            if (!current && !unresolved.length) historyPanel.textContent = 'No existe matrícula vigente ni registros pendientes. Se conservará el historial cerrado.';
+        };
+        toggle.addEventListener('change', update); close.addEventListener('change', updateClose);
+        childSelect.addEventListener('change', loadHistory);
+        update(); updateClose(); updateSiblings(); updateOptionalFields(); updateStatuses(); loadHistory();
+        document.querySelectorAll('.field-validation-error:not(:empty),.input-validation-error').forEach(error => error.closest('[data-section]')?.setAttribute('open', 'open'));
+        })();
+    </script>
+}

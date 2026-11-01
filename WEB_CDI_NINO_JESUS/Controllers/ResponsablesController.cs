@@ -22,7 +22,7 @@ public sealed class ResponsablesController : Controller
 
     [HttpGet]
     [Authorize(Policy = WebPermissions.ResponsablesVer)]
-    public async Task<IActionResult> Index(string? buscar)
+    public async Task<IActionResult> Index(string? buscar, int? idNino)
     {
         var client = _httpClientFactory.CreateClient("API");
         try
@@ -31,6 +31,7 @@ public sealed class ResponsablesController : Controller
             if (!response.IsSuccessStatusCode)
             {
                 ViewBag.Buscar = buscar;
+                ViewBag.IdNinoOrigen = idNino;
                 ViewBag.Error = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudieron cargar los responsables.");
                 return View(new List<ResponsableViewModel>());
             }
@@ -49,7 +50,9 @@ public sealed class ResponsablesController : Controller
                     (r.TelefonoTrabajo?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false) ||
                     (r.Ocupacion?.Contains(termino, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
             }
+            await CargarVinculosResumenAsync(client, responsables);
             ViewBag.Buscar = buscar;
+            ViewBag.IdNinoOrigen = idNino;
             return View(responsables.OrderBy(r => r.Apellido).ThenBy(r => r.Nombre).ToList());
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
@@ -57,8 +60,47 @@ public sealed class ResponsablesController : Controller
             _logger.LogError(exception, "No se pudo consultar el listado de responsables.");
             ViewBag.Error = "No se pudo conectar con el servicio de responsables.";
             ViewBag.Buscar = buscar;
+            ViewBag.IdNinoOrigen = idNino;
             return View(new List<ResponsableViewModel>());
         }
+    }
+
+    private async Task CargarVinculosResumenAsync(HttpClient client, List<ResponsableViewModel> responsables)
+    {
+        var result = new Dictionary<int, List<ResponsableRelacionResumenViewModel>>();
+        ViewBag.VinculosResponsables = result;
+        if (responsables.Count == 0 || !User.HasPermission(WebPermissions.MatriculasVer)) return;
+        try
+        {
+            using var vinculosResponse = await client.GetAsync("api/MatriculaResponsables");
+            using var matriculasResponse = await client.GetAsync("api/Matriculas");
+            if (!vinculosResponse.IsSuccessStatusCode || !matriculasResponse.IsSuccessStatusCode) return;
+            var ids = responsables.Select(x => x.IdResponsable).ToHashSet();
+            var relaciones = await vinculosResponse.Content.ReadFromJsonAsync<List<MatriculaResponsableViewModel>>() ?? [];
+            var matriculas = await matriculasResponse.Content.ReadFromJsonAsync<List<MatriculaViewModel>>() ?? [];
+            var matriculasPorId = matriculas.ToDictionary(x => x.IdMatricula);
+            var ninos = new Dictionary<int, string>();
+            if (User.HasPermission(WebPermissions.NinosVer))
+            {
+                using var ninosResponse = await client.GetAsync("api/Ninos");
+                if (ninosResponse.IsSuccessStatusCode)
+                {
+                    var listaNinos = await ninosResponse.Content.ReadFromJsonAsync<List<NinoViewModel>>() ?? [];
+                    ninos = listaNinos.ToDictionary(x => x.IdNino, x => $"{x.NombreNino} {x.ApellidoNino}".Trim());
+                }
+            }
+            foreach (var relation in relaciones.Where(x => ids.Contains(x.IdResponsable) && matriculasPorId.ContainsKey(x.IdMatricula)))
+            {
+                var matricula = matriculasPorId[relation.IdMatricula];
+                if (!result.TryGetValue(relation.IdResponsable, out var list)) result[relation.IdResponsable] = list = [];
+                list.Add(new ResponsableRelacionResumenViewModel { IdNino = matricula.IdNino, IdMatricula = relation.IdMatricula, NombreNino = ninos.GetValueOrDefault(matricula.IdNino, $"Niño #{matricula.IdNino}"), Parentesco = relation.Parentesco, EstadoMatricula = matricula.Estado });
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogWarning(ex, "No se pudieron cargar las matrículas relacionadas en el directorio de responsables.");
+        }
+        ViewBag.VinculosResponsables = result;
     }
 
     [HttpGet]

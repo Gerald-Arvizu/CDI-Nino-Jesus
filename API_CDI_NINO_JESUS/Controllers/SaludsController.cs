@@ -96,6 +96,9 @@ namespace API_CDI_NINO_JESUS.Controllers
                 });
             }
 
+            if (await _context.Saluds.AnyAsync(s => s.IdNino == request.IdNino))
+                return Conflict(new { mensaje = "El niño ya tiene un expediente de salud. Actualice el registro existente." });
+
             var salud = new Salud
             {
                 IdNino = request.IdNino,

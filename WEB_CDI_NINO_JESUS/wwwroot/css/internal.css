@@ -124,6 +124,9 @@
 .cdi-private-brand-copy small { margin-top: .22rem; color: rgba(255,250,244,.7); font-size: .7rem; }
 .cdi-private-header-context { display: flex; align-items: center; gap: .5rem; margin-left: auto; color: rgba(255,250,244,.78); font-size: .82rem; }
 .cdi-private-context-dot { width: 7px; height: 7px; border-radius: 50%; background: #e2bd58; box-shadow: 0 0 0 4px rgba(226,189,88,.13); }
+.cdi-header-home { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .38rem; padding: .45rem .68rem; color: #fffaf4; background: rgba(255,255,255,.08); border: 1px solid rgba(255,250,244,.24); border-radius: 10px; font-size: .82rem; font-weight: 650; text-decoration: none; transition: background-color .16s ease, border-color .16s ease; }
+.cdi-header-home:hover, .cdi-header-home:focus-visible { color: #fff; background: rgba(255,255,255,.17); border-color: rgba(255,250,244,.5); }
+.cdi-header-home span:first-child { color: #f0cf68; font-size: 1rem; }
 .cdi-private-header-user { display: flex; align-items: center; gap: .55rem; margin-left: .8rem; }
 .cdi-private-header-user > span:last-child { display: grid; max-width: 180px; line-height: 1.15; }
 .cdi-private-header-user strong { overflow: hidden; font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
@@ -189,6 +192,7 @@
   .cdi-private-brand-copy strong { font-size: .82rem; }
   .cdi-private-brand-copy small { font-size: .62rem; }
   .cdi-private-header-context { display: none; }
+  .cdi-header-home { padding: .42rem .55rem; font-size: .76rem; }
   .cdi-private-header-user { margin-left: auto; }
   .cdi-private-header-user > span:last-child { display: none; }
   .cdi-app-shell, .cdi-internal-body.sidebar-is-compact .cdi-app-shell { display: block; min-height: calc(100vh - var(--admin-header-height) - 50px); }
@@ -270,3 +274,28 @@
   .cdi-internal-body .dashboard-stats { grid-template-columns: minmax(0, 1fr); }
   .cdi-internal-body .dashboard-date { font-size: .75rem; }
 }
+
+/* Administración de roles y permisos por usuario. */
+.security-permission-option { display: flex; min-height: 76px; align-items: center; gap: .8rem; padding: .75rem .85rem; background: #fffdfa; border: 1px solid #e9e0e4; border-radius: 14px; cursor: pointer; transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease; }
+.security-permission-option:hover { border-color: #b77491; box-shadow: 0 4px 14px rgba(73,16,45,.08); }
+.security-permission-option.is-granted { background: #fff9fc; border-color: #d9b9c7; }
+.security-permission-option .form-check-input { margin: 0; width: 1.15rem; height: 1.15rem; }
+.security-permission-copy { display: grid; min-width: 0; gap: .22rem; }
+.security-permission-copy strong { overflow-wrap: anywhere; color: #49102d; font-size: .9rem; }
+.security-permission-copy small { color: #756b70; font-size: .78rem; }
+.security-permission-origin { flex: 0 0 auto; margin-left: auto; color: #78636d; font-size: .7rem; }
+@media (max-width: 575.98px) { .security-permission-option { align-items: flex-start; flex-wrap: wrap; } .security-permission-origin { margin-left: 2rem; } }
+
+/* Asignación docente: estilos aislados para el módulo nuevo. */
+.cdi-assignment-page { max-width: 1600px; }
+.cdi-assignment-page .assignment-stat-label { display:block; color:#766a72; font-size:.78rem; font-weight:650; }
+.cdi-assignment-page .assignment-stat-number { display:block; margin-top:.3rem; color:#571536; font-size:clamp(1.4rem,2vw,1.85rem); line-height:1.1; }
+.cdi-assignment-page .assignment-create { overflow:hidden; }
+.cdi-assignment-page .assignment-create > summary { cursor:pointer; list-style:none; }
+.cdi-assignment-page .assignment-create > summary::-webkit-details-marker { display:none; }
+.cdi-assignment-page .assignment-create > summary::after { content:"＋"; float:right; color:#962a59; }
+.cdi-assignment-page .assignment-create[open] > summary::after { content:"−"; }
+.cdi-assignment-page .table { min-width:650px; }
+.cdi-assignment-page .card-header { color:#4d2138; background:#fbf6f0; border-bottom-color:#e7dfe3; }
+.cdi-assignment-page .cdi-page-header { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.3rem; }
+@media(max-width:575.98px){.cdi-assignment-page .table{min-width:580px}.cdi-assignment-page .cdi-page-header>.btn{width:100%}}

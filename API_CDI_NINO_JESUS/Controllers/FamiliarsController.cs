@@ -124,6 +124,9 @@ public class FamiliarsController : ControllerBase
             });
         }
 
+        if (await _context.NinoFamiliars.AnyAsync(x => x.IdFamiliar == id))
+            return Conflict(new { mensaje = "El familiar conserva vínculos con expedientes infantiles. Quite los vínculos explícitamente antes de eliminar su perfil." });
+
         _context.Familiars.Remove(familiar);
 
         await _context.SaveChangesAsync();

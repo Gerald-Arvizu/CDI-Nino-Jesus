@@ -31,6 +31,7 @@
                 <span class="cdi-private-brand-copy"><strong>CDI Niño Jesús</strong><small>Centro de Desarrollo Infantil</small></span>
             </a>
             <div class="cdi-private-header-context"><span class="cdi-private-context-dot"></span>@(ViewData["Title"] ?? "Espacio de trabajo")</div>
+            <a class="cdi-header-home" asp-controller="Home" asp-action="Index" title="Volver al inicio" aria-label="Volver al inicio"><span aria-hidden="true">⌂</span><span>Inicio</span></a>
             <div class="cdi-private-header-user"><span class="profile-avatar" aria-hidden="true">@(User.Identity?.Name?.FirstOrDefault().ToString().ToUpperInvariant() ?? "U")</span><span><strong>@User.Identity?.Name</strong><small>@currentRole</small></span></div>
         </header>
         <div class="cdi-mobile-scrim" id="cdiMobileScrim" aria-hidden="true"></div>

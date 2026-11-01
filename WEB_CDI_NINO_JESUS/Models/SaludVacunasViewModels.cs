@@ -78,6 +78,10 @@ public sealed class NinoVacunaViewModel
     [Display(Name = "Vacuna")]
     public int IdVacuna { get; set; }
 
+    [Range(1, 100, ErrorMessage = "La dosis debe estar entre 1 y 100.")]
+    [Display(Name = "Número de dosis")]
+    public int NumeroDosis { get; set; } = 1;
+
     [Display(Name = "Aplicada")]
     public bool Aplicada { get; set; }
 

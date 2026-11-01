@@ -21,7 +21,7 @@ public sealed class FamiliaresController : Controller
 
     [HttpGet]
     [Authorize(Policy = WebPermissions.FamiliaresVer)]
-    public async Task<IActionResult> Index(string? buscar, string? parentesco)
+    public async Task<IActionResult> Index(string? buscar, string? parentesco, int? idNino)
     {
         var client = _httpClientFactory.CreateClient("API");
         try
@@ -30,6 +30,7 @@ public sealed class FamiliaresController : Controller
             if (!response.IsSuccessStatusCode)
             {
                 ViewBag.Buscar = buscar;
+                ViewBag.IdNinoOrigen = idNino;
                 ViewBag.Error = await ApiResponseHelper.ErrorMessageAsync(response, "No se pudieron cargar los familiares.");
                 return View(new List<FamiliarViewModel>());
             }
@@ -70,8 +71,10 @@ public sealed class FamiliaresController : Controller
             }
             if (!string.IsNullOrWhiteSpace(parentesco) && pudoConsultarParentescos)
                 familiares = familiares.Where(f => familiarIdsPorParentesco.Contains(f.IdFamiliar)).ToList();
+            await CargarVinculosResumenAsync(client, familiares);
             ViewBag.Buscar = buscar;
             ViewBag.Parentesco = parentesco;
+            ViewBag.IdNinoOrigen = idNino;
             return View(familiares.OrderBy(f => f.Apellido).ThenBy(f => f.Nombre).ToList());
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
@@ -80,8 +83,44 @@ public sealed class FamiliaresController : Controller
             ViewBag.Error = "No se pudo conectar con el servicio de familiares.";
             ViewBag.Buscar = buscar;
             ViewBag.Parentesco = parentesco;
+            ViewBag.IdNinoOrigen = idNino;
             return View(new List<FamiliarViewModel>());
         }
+    }
+
+    private async Task CargarVinculosResumenAsync(HttpClient client, List<FamiliarViewModel> familiares)
+    {
+        var result = new Dictionary<int, List<FamiliarRelacionResumenViewModel>>();
+        if (familiares.Count == 0) { ViewBag.VinculosFamiliares = result; return; }
+        try
+        {
+            using var relationsResponse = await client.GetAsync("api/NinoFamiliars");
+            if (!relationsResponse.IsSuccessStatusCode) { ViewBag.VinculosFamiliares = result; return; }
+            var ids = familiares.Select(f => f.IdFamiliar).ToHashSet();
+            var relations = (await relationsResponse.Content.ReadFromJsonAsync<List<NinoFamiliarRelacionViewModel>>() ?? [])
+                .Where(r => ids.Contains(r.IdFamiliar)).ToList();
+            var ninos = User.HasPermission(WebPermissions.NinosVer)
+                ? await ObtenerNinosResumenAsync(client)
+                : new Dictionary<int, string>();
+            foreach (var relation in relations)
+            {
+                if (!result.TryGetValue(relation.IdFamiliar, out var list)) result[relation.IdFamiliar] = list = [];
+                list.Add(new FamiliarRelacionResumenViewModel { IdNino = relation.IdNino, NombreNino = ninos.GetValueOrDefault(relation.IdNino, $"Niño #{relation.IdNino}"), Parentesco = relation.Parentesco });
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogWarning(ex, "No se pudieron cargar los vínculos infantiles del directorio familiar.");
+        }
+        ViewBag.VinculosFamiliares = result;
+    }
+
+    private static async Task<Dictionary<int, string>> ObtenerNinosResumenAsync(HttpClient client)
+    {
+        using var response = await client.GetAsync("api/Ninos");
+        if (!response.IsSuccessStatusCode) return [];
+        var ninos = await response.Content.ReadFromJsonAsync<List<NinoViewModel>>() ?? [];
+        return ninos.ToDictionary(n => n.IdNino, n => $"{n.NombreNino} {n.ApellidoNino}".Trim());
     }
 
     [HttpGet]

@@ -5,9 +5,13 @@ namespace API_CDI_NINO_JESUS.Data;
 
 public partial class NinoVacuna
 {
+    public int IdNinoVacuna { get; set; }
+
     public int IdNino { get; set; }
 
     public int IdVacuna { get; set; }
+
+    public int NumeroDosis { get; set; } = 1;
 
     public bool Aplicada { get; set; }
 

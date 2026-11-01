@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using WEB_CDI_NINO_JESUS.Security;
 using WEB_CDI_NINO_JESUS.Services;
+using System.Security.Claims;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -79,6 +82,58 @@ builder.Services
         options.AccessDeniedPath = "/Login/AccesoDenegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = false;
+        options.Events = new CookieAuthenticationEvents
+        {
+            OnValidatePrincipal = async context =>
+            {
+                var lastCheck = context.Properties.GetString("security_permissions_checked_at");
+                if (DateTimeOffset.TryParse(lastCheck, out var checkedAt) &&
+                    DateTimeOffset.UtcNow - checkedAt < TimeSpan.FromSeconds(45)) return;
+
+                try
+                {
+                    var clients = context.HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>();
+                    using var response = await clients.CreateClient("API").GetAsync("api/Auth/permisos-actuales");
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        context.RejectPrincipal();
+                        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        return;
+                    }
+
+                    using var payload = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+                    if (!payload.RootElement.TryGetProperty("permisos", out var permissionsElement) ||
+                        permissionsElement.ValueKind != JsonValueKind.Array)
+                    {
+                        context.RejectPrincipal();
+                        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        return;
+                    }
+
+                    var identity = context.Principal?.Identity as ClaimsIdentity;
+                    if (identity is null) { context.RejectPrincipal(); return; }
+                    foreach (var claim in identity.FindAll(WebPermissions.ClaimType).ToList()) identity.RemoveClaim(claim);
+                    foreach (var permission in permissionsElement.EnumerateArray())
+                        if (permission.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(permission.GetString()))
+                            identity.AddClaim(new Claim(WebPermissions.ClaimType, permission.GetString()!));
+
+                    if (payload.RootElement.TryGetProperty("rol", out var roleElement) && roleElement.ValueKind == JsonValueKind.String)
+                    {
+                        foreach (var claim in identity.FindAll(ClaimTypes.Role).ToList()) identity.RemoveClaim(claim);
+                        if (!string.IsNullOrWhiteSpace(roleElement.GetString())) identity.AddClaim(new Claim(ClaimTypes.Role, roleElement.GetString()!));
+                    }
+                    context.Properties.SetString("security_permissions_checked_at", DateTimeOffset.UtcNow.ToString("O"));
+                    context.ShouldRenew = true;
+                }
+                catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+                {
+                    var logger = context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("CookiePermissionRefresh");
+                    logger.LogError(exception, "No fue posible actualizar los permisos actuales de la sesión MVC.");
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                }
+            }
+        };
     });
 
 // HttpClient para comunicarse con la API

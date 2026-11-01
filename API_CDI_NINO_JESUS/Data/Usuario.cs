@@ -23,5 +23,7 @@ public partial class Usuario
 
     public virtual Rol IdRolNavigation { get; set; } = null!;
 
+    public virtual ICollection<UsuarioPermiso> UsuarioPermisos { get; set; } = new List<UsuarioPermiso>();
+
     public virtual ICollection<MovimientoInventario> MovimientoInventarios { get; set; } = new List<MovimientoInventario>();
 }

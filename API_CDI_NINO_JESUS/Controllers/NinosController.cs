@@ -134,6 +134,14 @@ public class NinosController : ControllerBase
             });
         }
 
+        var tieneExpediente = await _context.Matriculas.AnyAsync(x => x.IdNino == id)
+            || await _context.Saluds.AnyAsync(x => x.IdNino == id)
+            || await _context.Habitos.AnyAsync(x => x.IdNino == id)
+            || await _context.NinoVacunas.AnyAsync(x => x.IdNino == id)
+            || await _context.NinoFamiliars.AnyAsync(x => x.IdNino == id);
+        if (tieneExpediente)
+            return Conflict(new { mensaje = "El niño tiene información vinculada al expediente. Desactive el registro o gestione sus relaciones; no se elimina el historial infantil." });
+
         _context.Ninos.Remove(nino);
 
         await _context.SaveChangesAsync();

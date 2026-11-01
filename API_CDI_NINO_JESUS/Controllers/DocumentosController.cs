@@ -76,6 +76,9 @@ public class DocumentosController : ControllerBase
             });
         }
 
+        if (await _context.Documentos.AnyAsync(d => d.IdMatricula == documento.IdMatricula && d.IdTipoDocumento == documento.IdTipoDocumento))
+            return Conflict(new { mensaje = "Este tipo de documento ya está registrado para la matrícula. Edite el registro existente." });
+
         _context.Documentos.Add(documento);
         await _context.SaveChangesAsync();
 
@@ -166,9 +169,6 @@ public class DocumentosController : ControllerBase
             });
         }
 
-        _context.Documentos.Remove(documento);
-        await _context.SaveChangesAsync();
-
-        return NoContent();
+        return Conflict(new { mensaje = "Los documentos pertenecen al historial de matrícula y no se eliminan. Corrija su estado mediante edición." });
     }
 }

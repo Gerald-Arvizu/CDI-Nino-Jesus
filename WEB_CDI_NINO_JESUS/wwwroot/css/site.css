@@ -979,6 +979,19 @@ a.dashboard-module-card:hover, a.dashboard-module-card:focus-visible { color: in
 .dashboard-module-card.is-upcoming .quick-upcoming { margin-left: auto; }
 .dashboard-module-group + .dashboard-module-group { margin-top: 1.6rem; }
 .dashboard-module-group h3 { margin: 0 0 .75rem; color: var(--cdi-muted); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.dashboard-area-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.dashboard-area-card { display: flex; min-width: 0; min-height: 132px; align-items: center; gap: 1rem; padding: 1.25rem; color: inherit; text-decoration: none; background: linear-gradient(135deg, #fff 0%, #fffaf7 100%); border: 1px solid var(--cdi-line); border-radius: 18px; box-shadow: 0 8px 25px rgba(63,39,49,.055); transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.dashboard-area-card:hover, .dashboard-area-card:focus-visible { color: inherit; transform: translateY(-2px); border-color: #d8b8c5; box-shadow: 0 14px 32px rgba(63,39,49,.1); }
+.dashboard-area-card > span:nth-child(2) { display: grid; min-width: 0; gap: .4rem; }
+.dashboard-area-card strong { color: var(--cdi-text); font-size: 1.05rem; font-weight: 780; }
+.dashboard-area-card small { color: var(--cdi-muted); font-size: .88rem; line-height: 1.45; }
+.dashboard-area-icon { display: grid; width: 54px; height: 54px; flex: 0 0 54px; place-items: center; color: #fff; background: #761d3b; border-radius: 16px; font-size: 1.45rem; }
+.area-personal .dashboard-area-icon { background: #8c3158; }
+.area-inventario .dashboard-area-icon { color: #563c13; background: #efd082; }
+.area-admin .dashboard-area-icon { color: #722340; background: #f3d9e3; }
+.dashboard-area-heading { margin-top: 1rem; }
+.dashboard-content > .dashboard-module-grid > .alert { grid-column: 1 / -1; margin-bottom: 0; }
+@media (max-width: 700px) { .dashboard-area-grid { grid-template-columns: minmax(0, 1fr); gap: .75rem; } .dashboard-area-card { min-height: 104px; padding: 1rem; } }
 .dashboard-quick-heading { margin-top: 2rem; }
 .dashboard-nav-group { margin: .9rem .75rem .35rem; color: var(--cdi-muted); font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .cdi-record-header { position: relative; padding: clamp(1.15rem, 3vw, 1.8rem); background: linear-gradient(115deg, #fff 0%, #fff 64%, #fbf2df 100%); border: 1px solid var(--cdi-line); border-left: 5px solid var(--cdi-primary); border-radius: 18px; box-shadow: 0 9px 26px rgba(63, 39, 49, .045); }

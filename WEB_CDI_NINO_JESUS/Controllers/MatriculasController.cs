@@ -105,6 +105,138 @@ public sealed class MatriculasController : Controller
     [HttpGet]
     [Authorize(Policy = WebPermissions.MatriculasGestionar)]
     [Authorize(Policy = WebPermissions.NinosVer)]
+    public async Task<IActionResult> Asistente(int? idNino = null)
+    {
+        var model = new RegistroIntegralMatriculaViewModel { IdNino = idNino };
+        await CargarNinosAsistenteAsync();
+        await CargarPersonasAsistenteAsync();
+        await CargarCatalogosAsistenteAsync();
+        return View(model);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = WebPermissions.NinosVer)]
+    public async Task<IActionResult> BuscarPersonas(string? termino)
+    {
+        using var response = await _httpClientFactory.CreateClient("API").GetAsync($"api/Personas?termino={Uri.EscapeDataString(termino ?? string.Empty)}");
+        if (!response.IsSuccessStatusCode) return StatusCode((int)response.StatusCode);
+        return Content(await response.Content.ReadAsStringAsync(), "application/json");
+    }
+
+    [HttpGet]
+    [Authorize(Policy = WebPermissions.MatriculasVer)]
+    public async Task<IActionResult> HistorialParaAsistente(int idNino)
+    {
+        using var response = await _httpClientFactory.CreateClient("API").GetAsync("api/Matriculas");
+        if (!response.IsSuccessStatusCode) return StatusCode((int)response.StatusCode);
+        var all = await response.Content.ReadFromJsonAsync<List<MatriculaViewModel>>() ?? [];
+        return Json(all.Where(x => x.IdNino == idNino).OrderByDescending(x => x.FechaMatricula));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Policy = WebPermissions.MatriculasGestionar)]
+    [Authorize(Policy = WebPermissions.NinosVer)]
+    public async Task<IActionResult> Asistente(RegistroIntegralMatriculaViewModel model)
+    {
+        if (model.RegistrarNino && !User.HasPermission(WebPermissions.NinosGestionar)) return Forbid();
+        foreach (var key in ModelState.Keys.Where(k => k.StartsWith("NuevoNino.", StringComparison.Ordinal)).ToList())
+            ModelState.Remove(key);
+        if (model.RegistrarNino)
+        {
+            if (!model.NuevoNino.TieneHermanos)
+            {
+                model.NuevoNino.HermanosMenores7 = null;
+                model.NuevoNino.HermanosMayores7 = null;
+            }
+            TryValidateModel(model.NuevoNino, nameof(model.NuevoNino));
+        }
+        else if (!model.IdNino.HasValue || model.IdNino <= 0)
+            ModelState.AddModelError(nameof(model.IdNino), "Seleccione un niño o indique que va a registrar uno nuevo.");
+
+        var vinculadas = model.Personas.Select((p, i) => (Persona: p, Indice: i))
+            .Where(x => x.Persona.EsResponsable || x.Persona.EsFamiliar || x.Persona.EsContactoEmergencia || x.Persona.EsAutorizadaRetiro).ToList();
+        foreach (var (persona, indice) in vinculadas)
+        {
+            var prefijo = $"Personas[{indice}]";
+            if (!persona.IdPersonaExistente.HasValue && (string.IsNullOrWhiteSpace(persona.Nombres) || string.IsNullOrWhiteSpace(persona.Apellidos)))
+                ModelState.AddModelError(prefijo, "Ingrese nombre y apellidos o seleccione una persona existente.");
+            if (persona.EsResponsable && string.IsNullOrWhiteSpace(persona.ParentescoResponsable)) ModelState.AddModelError(prefijo, "Indique el parentesco del responsable.");
+            if (persona.EsFamiliar && string.IsNullOrWhiteSpace(persona.ParentescoFamiliar)) ModelState.AddModelError(prefijo, "Indique el parentesco del familiar.");
+            if (persona.EsContactoEmergencia && string.IsNullOrWhiteSpace(persona.ParentescoEmergencia)) ModelState.AddModelError(prefijo, "Indique el parentesco del contacto de emergencia.");
+            if (persona.EsAutorizadaRetiro && string.IsNullOrWhiteSpace(persona.ParentescoRetiro)) ModelState.AddModelError(prefijo, "Indique el parentesco de la persona autorizada.");
+        }
+        if (vinculadas.Where(x => x.Persona.IdPersonaExistente.HasValue).GroupBy(x => x.Persona.IdPersonaExistente).Any(g => g.Count() > 1))
+            ModelState.AddModelError(nameof(model.Personas), "Use una sola ficha por persona y marque en ella todas sus funciones.");
+        if (model.IncluirSalud && new[] { model.Salud.NacimientoTermino, model.Salud.TipoParto, model.Salud.Enfermedades, model.Salud.TipoAlergia, model.Salud.TipoDiscapacidad, model.Salud.CuidadosEnfermedad, model.Salud.Observaciones }.All(string.IsNullOrWhiteSpace) && model.Salud.LloroAlNacer is null && model.Salud.Alergias is null && model.Salud.Discapacidad is null)
+            ModelState.AddModelError(nameof(model.Salud), "Ingrese al menos un dato de salud o desactive esta sección.");
+        if (model.IncluirHabitos && new[] { model.Habitos.Apetito, model.Habitos.Sueno, model.Habitos.PreferenciaMusica, model.Habitos.Comportamiento, model.Habitos.TipoJuego, model.Habitos.Miedos, model.Habitos.Observaciones }.All(string.IsNullOrWhiteSpace) && model.Habitos.SuccionDedo is null && model.Habitos.UsoChupete is null && model.Habitos.UsaColchon is null && model.Habitos.UsaAlmohada is null && model.Habitos.PresentaBerrinches is null && model.Habitos.ControlEsfinteres is null)
+            ModelState.AddModelError(nameof(model.Habitos), "Ingrese al menos un dato de hábitos o desactive esta sección.");
+        if (model.DosisVacunas.Any(x => x.IdVacuna.HasValue && x.Aplicada && !x.FechaAplicacion.HasValue))
+            ModelState.AddModelError(nameof(model.DosisVacunas), "Indique la fecha de toda dosis marcada como aplicada.");
+        if (model.Documentos.Any(x => x.IdTipoDocumento.HasValue && x.Entregado && !x.FechaEntrega.HasValue))
+            ModelState.AddModelError(nameof(model.Documentos), "Indique la fecha de entrega de cada documento marcado como entregado.");
+        if (model.IncluirCasa && (string.IsNullOrWhiteSpace(model.TipoCasa) || string.IsNullOrWhiteSpace(model.TituloPropiedad) || string.IsNullOrWhiteSpace(model.EstadoCasa)))
+            ModelState.AddModelError(nameof(model.IncluirCasa), "Complete tipo, título y estado de la vivienda.");
+
+        if (!ModelState.IsValid)
+        {
+            await CargarNinosAsistenteAsync();
+            await CargarPersonasAsistenteAsync();
+            await CargarCatalogosAsistenteAsync();
+            return View(model);
+        }
+
+        var nuevoNino = new
+        {
+            model.NuevoNino.NombreNino, model.NuevoNino.ApellidoNino, model.NuevoNino.NombreConocido,
+            model.NuevoNino.LugarNacimiento, model.NuevoNino.DepartamentoNacimiento, model.NuevoNino.MunicipioNacimiento,
+            FechaNacimiento = model.NuevoNino.FechaNacimiento!.Value, model.NuevoNino.Direccion, model.NuevoNino.TieneHermanos,
+            model.NuevoNino.HermanosMenores7, model.NuevoNino.HermanosMayores7, model.NuevoNino.Activo
+        };
+        var payload = new
+        {
+            Nino = new { model.IdNino, Nuevo = model.RegistrarNino ? nuevoNino : null },
+            Matricula = new { model.FechaMatricula, model.AreaCdi, model.Nivel, model.CuotaMensual, model.Observaciones },
+            model.IdMatriculaVigenteACerrar, model.ConfirmarCierreMatriculaVigente, model.FechaFinMatriculaAnterior,
+            MatriculasLegadas = model.MatriculasLegadas,
+            Personas = vinculadas.Select(x => new { Referencia = $"persona{x.Indice}", x.Persona.IdPersonaExistente, Nueva = x.Persona.IdPersonaExistente.HasValue ? null : new { Nombres = x.Persona.Nombres, Apellidos = x.Persona.Apellidos, TipoDocumento = x.Persona.TipoDocumento, NumeroDocumento = x.Persona.NumeroDocumento, TelefonoPrincipal = x.Persona.Telefono, DireccionPrincipal = x.Persona.Direccion } }).ToArray(),
+            Responsables = vinculadas.Where(x => x.Persona.EsResponsable).Select(x => new { Persona = $"persona{x.Indice}", Parentesco = x.Persona.ParentescoResponsable, Perfil = new { x.Persona.Edad, x.Persona.Ocupacion, x.Persona.Escolaridad, x.Persona.LugarTrabajo, x.Persona.TelefonoTrabajo, x.Persona.HorarioTrabajo, x.Persona.Salario, x.Persona.EstadoCivil } }).ToArray(),
+            Familiares = vinculadas.Where(x => x.Persona.EsFamiliar).Select(x => new { Persona = $"persona{x.Indice}", Parentesco = x.Persona.ParentescoFamiliar, Perfil = new { x.Persona.Edad, x.Persona.Escolaridad, x.Persona.Ocupacion, x.Persona.LugarTrabajo } }).ToArray(),
+            ContactosEmergencia = vinculadas.Where(x => x.Persona.EsContactoEmergencia).Select(x => new { Persona = $"persona{x.Indice}", Parentesco = x.Persona.ParentescoEmergencia, x.Persona.EsPrincipal }).ToArray(),
+            PersonasAutorizadas = vinculadas.Where(x => x.Persona.EsAutorizadaRetiro).Select(x => new { Persona = $"persona{x.Indice}", Parentesco = x.Persona.ParentescoRetiro, x.Persona.HorarioRetiro, EsAutorizada = true, Observaciones = x.Persona.ObservacionesRetiro }).ToArray(),
+            Salud = model.IncluirSalud ? model.Salud : null,
+            Habitos = model.IncluirHabitos ? model.Habitos : null,
+            DosisVacunas = model.DosisVacunas.Where(x => x.IdVacuna.HasValue).Select(x => new { IdVacuna = x.IdVacuna!.Value, x.NumeroDosis, x.Aplicada, x.FechaAplicacion, x.Observacion }).ToArray(),
+            Documentos = model.Documentos.Where(x => x.IdTipoDocumento.HasValue).Select(x => new { IdTipoDocumento = x.IdTipoDocumento!.Value, x.Entregado, x.FechaEntrega, x.Observacion }).ToArray(),
+            Casa = model.IncluirCasa ? new { model.TipoCasa, model.TituloPropiedad, model.EstadoCasa } : null
+        };
+        var client = _httpClientFactory.CreateClient("API");
+        try
+        {
+            using var response = await client.PostAsJsonAsync("api/matriculas/registro-integral", payload);
+            if (response.IsSuccessStatusCode)
+            {
+                var creada = await response.Content.ReadFromJsonAsync<RegistroIntegralMatriculaResponseViewModel>();
+                TempData["MatriculasExito"] = "La matrícula y el expediente inicial se registraron correctamente.";
+                return RedirectToAction(nameof(Detalle), new { id = creada?.IdMatricula });
+            }
+            ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo completar el registro integral."));
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogError(exception, "Falló el asistente de matrícula integral.");
+            ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. La transacción no se completó.");
+        }
+        await CargarNinosAsistenteAsync();
+        await CargarPersonasAsistenteAsync();
+        await CargarCatalogosAsistenteAsync();
+        return View(model);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = WebPermissions.MatriculasGestionar)]
+    [Authorize(Policy = WebPermissions.NinosVer)]
     public async Task<IActionResult> Crear(int? idNino = null)
     {
         var model = new MatriculaViewModel { FechaMatricula = DateOnly.FromDateTime(DateTime.Today), IdNino = idNino ?? 0 };
@@ -272,6 +404,63 @@ public sealed class MatriculasController : Controller
             _logger.LogError(exception, "No se pudieron cargar los niños para el formulario de matrícula.");
             ModelState.AddModelError(string.Empty, "No se pudo cargar la lista de niños.");
             model.Ninos = [];
+        }
+    }
+
+    private async Task CargarNinosAsistenteAsync()
+    {
+        try
+        {
+            var ninos = await CargarNinosAsync(_httpClientFactory.CreateClient("API"));
+            ViewBag.Ninos = ninos.OrderBy(n => n.ApellidoNino).ThenBy(n => n.NombreNino)
+                .Select(n => new SelectListItem($"{n.ApellidoNino}, {n.NombreNino} · #{n.IdNino}", n.IdNino.ToString())).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogWarning(ex, "No se pudieron cargar niños para el asistente de matrícula.");
+            ViewBag.Ninos = new List<SelectListItem>();
+            ViewBag.Error = "No se pudo cargar la lista de niños existentes.";
+        }
+    }
+
+    private async Task CargarPersonasAsistenteAsync(string? termino = null)
+    {
+        try
+        {
+            using var response = await _httpClientFactory.CreateClient("API").GetAsync($"api/Personas?termino={Uri.EscapeDataString(termino ?? string.Empty)}");
+            ViewBag.Personas = response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync<List<PersonaOpcionViewModel>>() ?? [] : new List<PersonaOpcionViewModel>();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogWarning(ex, "No se pudieron cargar personas para reutilización.");
+            ViewBag.Personas = new List<PersonaOpcionViewModel>();
+        }
+    }
+
+    private async Task CargarCatalogosAsistenteAsync()
+    {
+        var client = _httpClientFactory.CreateClient("API");
+        ViewBag.Vacunas = User.HasPermission(WebPermissions.VacunasVer)
+            ? await ObtenerOpcionesAsync<VacunaViewModel>(client, "api/Vacunas", x => x.IdVacuna.ToString(), x => x.NombreVacuna)
+            : new List<SelectListItem>();
+        ViewBag.TiposDocumento = User.HasPermission(WebPermissions.DocumentosVer)
+            ? await ObtenerOpcionesAsync<TipoDocumentoViewModel>(client, "api/TipoDocumentos", x => x.IdTipoDocumento.ToString(), x => $"{x.NombreDocumento} ({(x.Obligatorio ? "obligatorio" : "opcional")})")
+            : new List<SelectListItem>();
+    }
+
+    private async Task<List<SelectListItem>> ObtenerOpcionesAsync<T>(HttpClient client, string endpoint, Func<T, string> value, Func<T, string> text)
+    {
+        try
+        {
+            using var response = await client.GetAsync(endpoint);
+            if (!response.IsSuccessStatusCode) return [];
+            var records = await response.Content.ReadFromJsonAsync<List<T>>() ?? [];
+            return records.Select(x => new SelectListItem(text(x), value(x))).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            _logger.LogWarning(ex, "No se pudo cargar el catálogo {Endpoint} para el asistente.", endpoint);
+            return [];
         }
     }
 

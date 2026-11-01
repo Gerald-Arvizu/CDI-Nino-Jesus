@@ -7,6 +7,8 @@ public partial class Familiar
 {
     public int IdFamiliar { get; set; }
 
+    public int? IdPersona { get; set; }
+
     public string Nombre { get; set; } = null!;
 
     public string Apellido { get; set; } = null!;
@@ -20,6 +22,8 @@ public partial class Familiar
     public string? Ocupacion { get; set; }
 
     public string? LugarTrabajo { get; set; }
+
+    public virtual Persona? IdPersonaNavigation { get; set; }
 
     public virtual ICollection<NinoFamiliar> NinoFamiliars { get; set; } = new List<NinoFamiliar>();
 }

@@ -1,0 +1,59 @@
+@model WEB_CDI_NINO_JESUS.Models.SeguridadUsuarioEditarViewModel
+@using WEB_CDI_NINO_JESUS.Security
+@{
+    ViewData["Title"] = "Permisos de usuario";
+    var isSelf = ViewBag.EsUsuarioActual is true;
+}
+<div class="container py-4 py-lg-5">
+    <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div><p class="dashboard-eyebrow mb-2">Seguridad · Usuario #@Model.IdUsuario</p><h1 class="h2 fw-bold mb-1">@Model.NombreCompleto</h1><p class="text-secondary mb-0">@Model.Usuario · Rol actual: @Model.NombreRolActual · @(Model.Activo ? "Cuenta activa" : "Cuenta inactiva")</p></div>
+        <a asp-action="Index" class="btn btn-outline-secondary">Volver a usuarios</a>
+    </header>
+    @if (TempData["SeguridadError"] is string error) { <div class="alert alert-danger" role="alert">@error</div> }
+    <form asp-action="Usuario" asp-route-id="@Model.IdUsuario" method="post" id="securityUserForm">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <input asp-for="IdUsuario" type="hidden" />
+        <section class="card border-0 shadow-sm rounded-4 mb-4"><div class="card-body p-3 p-lg-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-8"><label asp-for="IdRol" class="form-label fw-semibold">Rol asignado</label><select asp-for="IdRol" class="form-select" id="securityRoleSelect">@foreach(var role in Model.Roles){<option value="@role.IdRol" data-permissions="@string.Join(",", role.IdPermisos)" selected="@(role.IdRol == Model.IdRol)">@role.NombreRol</option>}</select><span asp-validation-for="IdRol" class="text-danger"></span></div>
+                <div class="col-md-4"><span class="form-label fw-semibold d-block">Estado de la cuenta</span><span class="badge rounded-pill @(Model.Activo ? "text-bg-success" : "text-bg-secondary")">@(Model.Activo ? "Activa" : "Inactiva")</span><small class="d-block text-secondary mt-1">El estado se consulta; no se modifica desde esta pantalla.</small></div>
+            </div>
+        </div></section>
+        @if (isSelf) { <div class="alert alert-info">Tus permisos de administración de roles y permisos están protegidos para evitar que pierdas tu acceso de forma accidental.</div> }
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3"><div><h2 class="h4 fw-bold mb-1">Permisos efectivos</h2><p class="text-secondary mb-0">Los permisos del rol se heredan. Puedes ajustar permisos para esta cuenta sin cambiar a otros usuarios del mismo rol.</p></div><span class="badge rounded-pill text-bg-light">@Model.Permisos.Count permisos del catálogo</span></div>
+        @foreach (var group in Model.PermisosPorModulo)
+        {
+            <section class="card border-0 shadow-sm rounded-4 mb-3"><div class="card-header bg-transparent border-0 px-3 px-lg-4 pt-3"><h3 class="h5 fw-bold mb-0">@group.Key</h3></div><div class="card-body p-3 p-lg-4 pt-2">
+                <div class="row g-2">
+                @foreach (var permission in group.Value)
+                {
+                    var protectedAdminPermission = isSelf && permission.NombrePermiso is WebPermissions.RolesGestionar or WebPermissions.PermisosGestionar;
+                    <div class="col-12 col-lg-6">
+                        <label class="security-permission-option @(permission.Permitido ? "is-granted" : "")" for="permission-@permission.IdPermiso">
+                            <span class="form-check m-0"><input class="form-check-input security-permission-toggle" type="checkbox" name="PermisosHabilitados" value="@permission.IdPermiso" id="permission-@permission.IdPermiso" checked="@(permission.Permitido)" disabled="@(protectedAdminPermission)" /></span>
+                            @if (protectedAdminPermission && permission.Permitido) { <input type="hidden" name="PermisosHabilitados" value="@permission.IdPermiso" /> }
+                            <span class="security-permission-copy"><strong>@permission.NombrePermiso</strong><small>@(permission.Descripcion ?? "Permiso del catálogo actual")</small></span>
+                            <span class="security-permission-origin">@(permission.PermisoDirecto.HasValue ? "Excepción individual" : permission.HeredadoPorRol ? "Del rol" : "Individual")</span>
+                        </label>
+                    </div>
+                }
+                </div>
+            </div></section>
+        }
+        <div class="d-flex justify-content-end gap-2 mt-4"><a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a><button type="submit" class="btn btn-cdi-primary">Guardar rol y permisos</button></div>
+    </form>
+</div>
+@section Scripts {
+<script>
+(() => {
+  const select = document.getElementById('securityRoleSelect');
+  const toggles = [...document.querySelectorAll('.security-permission-toggle:not(:disabled)')];
+  if (!select || !toggles.length) return;
+  select.addEventListener('change', () => {
+    const selected = new Set((select.selectedOptions[0]?.dataset.permissions || '').split(',').filter(Boolean));
+    for (const toggle of toggles) toggle.checked = selected.has(toggle.value);
+  });
+})();
+</script>
+}

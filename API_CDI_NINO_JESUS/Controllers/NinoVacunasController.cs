@@ -2,6 +2,7 @@ using API_CDI_NINO_JESUS.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
+using System.ComponentModel.DataAnnotations;
 using API_CDI_NINO_JESUS;
 
 namespace API_CDI_NINO_JESUS.Controllers
@@ -28,6 +29,7 @@ namespace API_CDI_NINO_JESUS.Controllers
                 {
                     IdNino = nv.IdNino,
                     IdVacuna = nv.IdVacuna,
+                    NumeroDosis = nv.NumeroDosis,
                     Aplicada = nv.Aplicada,
                     FechaAplicacion = nv.FechaAplicacion,
                     Observacion = nv.Observacion
@@ -47,11 +49,12 @@ namespace API_CDI_NINO_JESUS.Controllers
             var vacuna = await _context.NinoVacunas
                 .Where(nv =>
                     nv.IdNino == idNino &&
-                    nv.IdVacuna == idVacuna)
+                    nv.IdVacuna == idVacuna && nv.NumeroDosis == 1)
                 .Select(nv => new NinoVacunaResponse
                 {
                     IdNino = nv.IdNino,
                     IdVacuna = nv.IdVacuna,
+                    NumeroDosis = nv.NumeroDosis,
                     Aplicada = nv.Aplicada,
                     FechaAplicacion = nv.FechaAplicacion,
                     Observacion = nv.Observacion
@@ -67,6 +70,15 @@ namespace API_CDI_NINO_JESUS.Controllers
             }
 
             return Ok(vacuna);
+        }
+
+        [HttpGet("{idNino}/{idVacuna}/dosis/{numeroDosis:int}")]
+        [Authorize(Policy = ApiPermissions.VacunasVer)]
+        public async Task<ActionResult<NinoVacunaResponse>> GetDosis(int idNino, int idVacuna, int numeroDosis)
+        {
+            var item = await _context.NinoVacunas.AsNoTracking().Where(x => x.IdNino == idNino && x.IdVacuna == idVacuna && x.NumeroDosis == numeroDosis)
+                .Select(x => new NinoVacunaResponse { IdNino = x.IdNino, IdVacuna = x.IdVacuna, NumeroDosis = x.NumeroDosis, Aplicada = x.Aplicada, FechaAplicacion = x.FechaAplicacion, Observacion = x.Observacion }).FirstOrDefaultAsync();
+            return item is null ? NotFound() : Ok(item);
         }
 
         // POST: api/NinoVacunas
@@ -103,7 +115,7 @@ namespace API_CDI_NINO_JESUS.Controllers
             var registroExiste = await _context.NinoVacunas
                 .AnyAsync(nv =>
                     nv.IdNino == request.IdNino &&
-                    nv.IdVacuna == request.IdVacuna);
+                    nv.IdVacuna == request.IdVacuna && nv.NumeroDosis == request.NumeroDosis);
 
             if (registroExiste)
             {
@@ -117,6 +129,7 @@ namespace API_CDI_NINO_JESUS.Controllers
             {
                 IdNino = request.IdNino,
                 IdVacuna = request.IdVacuna,
+                NumeroDosis = request.NumeroDosis,
                 Aplicada = request.Aplicada,
                 FechaAplicacion = request.FechaAplicacion,
                 Observacion = request.Observacion
@@ -130,19 +143,15 @@ namespace API_CDI_NINO_JESUS.Controllers
             {
                 IdNino = ninoVacuna.IdNino,
                 IdVacuna = ninoVacuna.IdVacuna,
+                NumeroDosis = ninoVacuna.NumeroDosis,
                 Aplicada = ninoVacuna.Aplicada,
                 FechaAplicacion = ninoVacuna.FechaAplicacion,
                 Observacion = ninoVacuna.Observacion
             };
 
-            return CreatedAtAction(
-                nameof(GetNinoVacuna),
-                new
-                {
-                    idNino = ninoVacuna.IdNino,
-                    idVacuna = ninoVacuna.IdVacuna
-                },
-                respuesta);
+            return ninoVacuna.NumeroDosis == 1
+                ? CreatedAtAction(nameof(GetNinoVacuna), new { idNino = ninoVacuna.IdNino, idVacuna = ninoVacuna.IdVacuna }, respuesta)
+                : CreatedAtAction(nameof(GetDosis), new { idNino = ninoVacuna.IdNino, idVacuna = ninoVacuna.IdVacuna, numeroDosis = ninoVacuna.NumeroDosis }, respuesta);
         }
 
         // PUT: api/NinoVacunas/1/1
@@ -153,6 +162,8 @@ namespace API_CDI_NINO_JESUS.Controllers
             int idVacuna,
             NinoVacunaRequest request)
         {
+            if (request.NumeroDosis != 1)
+                return BadRequest(new { mensaje = "El endpoint histórico sólo modifica la dosis 1; use la ruta específica de dosis." });
             if (idNino != request.IdNino ||
                 idVacuna != request.IdVacuna)
             {
@@ -165,7 +176,7 @@ namespace API_CDI_NINO_JESUS.Controllers
             var ninoVacuna = await _context.NinoVacunas
                 .FirstOrDefaultAsync(nv =>
                     nv.IdNino == idNino &&
-                    nv.IdVacuna == idVacuna);
+                    nv.IdVacuna == idVacuna && nv.NumeroDosis == 1);
 
             if (ninoVacuna == null)
             {
@@ -181,6 +192,18 @@ namespace API_CDI_NINO_JESUS.Controllers
 
             await _context.SaveChangesAsync();
 
+            return NoContent();
+        }
+
+        [HttpPut("{idNino}/{idVacuna}/dosis/{numeroDosis:int}")]
+        [Authorize(Policy = ApiPermissions.VacunasGestionar)]
+        public async Task<IActionResult> PutDosis(int idNino, int idVacuna, int numeroDosis, NinoVacunaRequest request)
+        {
+            if (request.IdNino != idNino || request.IdVacuna != idVacuna || request.NumeroDosis != numeroDosis) return BadRequest(new { mensaje = "Los identificadores de la ruta y del cuerpo deben coincidir." });
+            var item = await _context.NinoVacunas.FirstOrDefaultAsync(x => x.IdNino == idNino && x.IdVacuna == idVacuna && x.NumeroDosis == numeroDosis);
+            if (item is null) return NotFound();
+            item.Aplicada = request.Aplicada; item.FechaAplicacion = request.FechaAplicacion; item.Observacion = request.Observacion;
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
@@ -204,11 +227,16 @@ namespace API_CDI_NINO_JESUS.Controllers
                 });
             }
 
-            _context.NinoVacunas.Remove(ninoVacuna);
+            return Conflict(new { mensaje = "Las dosis forman parte del historial de salud y no se eliminan. Registre la corrección de la dosis mediante edición." });
+        }
 
-            await _context.SaveChangesAsync();
-
-            return NoContent();
+        [HttpDelete("{idNino}/{idVacuna}/dosis/{numeroDosis:int}")]
+        [Authorize(Policy = ApiPermissions.VacunasGestionar)]
+        public async Task<IActionResult> DeleteDosis(int idNino, int idVacuna, int numeroDosis)
+        {
+            var item = await _context.NinoVacunas.FirstOrDefaultAsync(x => x.IdNino == idNino && x.IdVacuna == idVacuna && x.NumeroDosis == numeroDosis);
+            if (item is null) return NotFound();
+            return Conflict(new { mensaje = "Las dosis forman parte del historial de salud y no se eliminan. Registre la corrección de la dosis mediante edición." });
         }
     }
 
@@ -218,6 +246,9 @@ namespace API_CDI_NINO_JESUS.Controllers
         public int IdNino { get; set; }
 
         public int IdVacuna { get; set; }
+
+        [Range(1, 100)]
+        public int NumeroDosis { get; set; } = 1;
 
         public bool Aplicada { get; set; }
 
@@ -232,6 +263,8 @@ namespace API_CDI_NINO_JESUS.Controllers
         public int IdNino { get; set; }
 
         public int IdVacuna { get; set; }
+
+        public int NumeroDosis { get; set; } = 1;
 
         public bool Aplicada { get; set; }
 

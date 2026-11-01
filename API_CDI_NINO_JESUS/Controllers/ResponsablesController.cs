@@ -138,6 +138,9 @@ public class ResponsablesController : ControllerBase
             });
         }
 
+        if (await _context.MatriculaResponsables.AnyAsync(x => x.IdResponsable == id))
+            return Conflict(new { mensaje = "El responsable conserva vínculos con matrículas. Desasócielo según el proceso vigente antes de eliminar su perfil." });
+
         _context.Responsables.Remove(responsable);
 
         await _context.SaveChangesAsync();
