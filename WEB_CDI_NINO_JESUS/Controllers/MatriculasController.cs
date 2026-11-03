@@ -105,8 +105,18 @@ public sealed class MatriculasController : Controller
     [HttpGet]
     [Authorize(Policy = WebPermissions.MatriculasGestionar)]
     [Authorize(Policy = WebPermissions.NinosVer)]
-    public async Task<IActionResult> Asistente(int? idNino = null)
+    public async Task<IActionResult> Asistente(int? idNino = null, int? idMatricula = null)
     {
+        if (!idNino.HasValue && idMatricula is > 0)
+        {
+            using var matriculaResponse = await _httpClientFactory.CreateClient("API").GetAsync($"api/Matriculas/{idMatricula.Value}");
+            if (matriculaResponse.IsSuccessStatusCode)
+            {
+                var matricula = await matriculaResponse.Content.ReadFromJsonAsync<MatriculaViewModel>();
+                idNino = matricula?.IdNino;
+            }
+        }
+
         var model = new RegistroIntegralMatriculaViewModel { IdNino = idNino };
         await CargarNinosAsistenteAsync();
         await CargarPersonasAsistenteAsync();

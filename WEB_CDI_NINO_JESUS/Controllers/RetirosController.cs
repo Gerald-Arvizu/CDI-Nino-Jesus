@@ -107,48 +107,17 @@ public sealed class RetirosController : Controller
 
     [HttpGet]
     [Authorize(Policy = WebPermissions.RetirosGestionar)]
-    public async Task<IActionResult> Crear(int? idMatricula = null)
+    public Task<IActionResult> Crear(int? idMatricula = null)
     {
-        var model = new RetiroPersonalViewModel { IdMatricula = idMatricula ?? 0 };
-        await CargarOpcionesMatriculaAsync(model);
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idMatricula }));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.RetirosGestionar)]
-    public async Task<IActionResult> Crear(RetiroPersonalViewModel model)
+    public Task<IActionResult> Crear(RetiroPersonalViewModel model)
     {
-        if (!ModelState.IsValid)
-        {
-            await CargarOpcionesMatriculaAsync(model);
-            return View("Formulario", model);
-        }
-
-        try
-        {
-            using var response = await _httpClientFactory.CreateClient("API")
-                .PostAsJsonAsync("api/PersonaRetiros", CrearPayload(model));
-            if (response.IsSuccessStatusCode)
-            {
-                var creado = await response.Content.ReadFromJsonAsync<RetiroPersonalViewModel>();
-                TempData["RetirosExito"] = "La persona autorizada para retiro se registró correctamente.";
-                return creado is null
-                    ? RedirectToAction(nameof(Index))
-                    : RedirectToAction(nameof(Detalle), new { id = creado.IdPersonaRetiro });
-            }
-
-            ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar la persona autorizada para retiro."));
-            _logger.LogWarning("La API rechazó la creación del retiro. HTTP {StatusCode}.", (int)response.StatusCode);
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-        {
-            _logger.LogError(exception, "No se pudo registrar una persona autorizada para retiro.");
-            ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-        }
-
-        await CargarOpcionesMatriculaAsync(model);
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idMatricula = model.IdMatricula }));
     }
 
     [HttpGet]

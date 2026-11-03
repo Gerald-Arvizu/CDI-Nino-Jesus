@@ -92,8 +92,21 @@ builder.Services
 
                 try
                 {
+                    // La petición ocurre dentro de OnValidatePrincipal. Pasar el
+                    // token explícitamente evita que ApiBearerTokenHandler llame
+                    // a GetTokenAsync y vuelva a autenticar esta misma cookie.
+                    var accessToken = context.Properties.GetTokenValue("access_token");
+                    if (string.IsNullOrWhiteSpace(accessToken))
+                    {
+                        context.RejectPrincipal();
+                        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                        return;
+                    }
+
                     var clients = context.HttpContext.RequestServices.GetRequiredService<IHttpClientFactory>();
-                    using var response = await clients.CreateClient("API").GetAsync("api/Auth/permisos-actuales");
+                    using var request = new HttpRequestMessage(HttpMethod.Get, "api/Auth/permisos-actuales");
+                    request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", accessToken);
+                    using var response = await clients.CreateClient("API").SendAsync(request);
                     if (!response.IsSuccessStatusCode)
                     {
                         context.RejectPrincipal();

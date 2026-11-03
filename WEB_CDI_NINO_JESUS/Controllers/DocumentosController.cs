@@ -128,41 +128,17 @@ public sealed class DocumentosController : Controller
 
     [HttpGet]
     [Authorize(Policy = WebPermissions.DocumentosGestionar)]
-    public async Task<IActionResult> Crear(int? idMatricula = null)
+    public Task<IActionResult> Crear(int? idMatricula = null)
     {
-        var model = new DocumentoViewModel { IdMatricula = idMatricula ?? 0 };
-        await CargarOpcionesAsync(_httpClientFactory.CreateClient("API"), model);
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idMatricula }));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.DocumentosGestionar)]
-    public async Task<IActionResult> Crear(DocumentoViewModel model)
+    public Task<IActionResult> Crear(DocumentoViewModel model)
     {
-        var client = _httpClientFactory.CreateClient("API");
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                using var response = await client.PostAsJsonAsync("api/Documentos", CreatePayload(model));
-                if (response.IsSuccessStatusCode)
-                {
-                    var created = await response.Content.ReadFromJsonAsync<DocumentoViewModel>();
-                    TempData["DocumentosExito"] = "El documento se registró correctamente.";
-                    return created is null ? RedirectToAction(nameof(Index)) : RedirectToAction(nameof(Detalle), new { id = created.IdDocumento });
-                }
-                ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el documento."));
-                _logger.LogWarning("La API rechazó el registro de un documento. HTTP {StatusCode}.", (int)response.StatusCode);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
-            {
-                _logger.LogError(ex, "No se pudo registrar documento para matrícula {IdMatricula}.", model.IdMatricula);
-                ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-            }
-        }
-        await CargarOpcionesAsync(client, model);
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idMatricula = model.IdMatricula }));
     }
 
     [HttpGet]

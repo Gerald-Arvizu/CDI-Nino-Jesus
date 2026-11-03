@@ -89,52 +89,18 @@ public sealed class SaludController : Controller
     [HttpGet]
     [Authorize(Policy = WebPermissions.SaludVer)]
     [Authorize(Policy = WebPermissions.SaludGestionar)]
-    public async Task<IActionResult> Crear(int idNino)
+    public Task<IActionResult> Crear(int idNino)
     {
-        var model = new SaludViewModel { IdNino = idNino };
-        if (await YaExisteExpedienteAsync(model, _httpClientFactory.CreateClient("API")))
-        {
-            TempData["SaludError"] = "Este niño ya tiene un expediente de salud. Puede editarlo desde su detalle.";
-            return RedirectToAction(nameof(Detalle), new { idNino });
-        }
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = idNino }));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.SaludVer)]
     [Authorize(Policy = WebPermissions.SaludGestionar)]
-    public async Task<IActionResult> Crear(int idNino, SaludViewModel model)
+    public Task<IActionResult> Crear(int idNino, SaludViewModel model)
     {
-        model.IdNino = idNino;
-        if (!ModelState.IsValid)
-            return View("Formulario", model);
-
-        var client = _httpClientFactory.CreateClient("API");
-        try
-        {
-            if (await YaExisteExpedienteAsync(model, client))
-            {
-                ModelState.AddModelError(string.Empty, "Este niño ya tiene un expediente de salud.");
-                return View("Formulario", model);
-            }
-            if (!ModelState.IsValid)
-                return View("Formulario", model);
-
-            using var response = await client.PostAsJsonAsync("api/Saluds", CrearPayload(model));
-            if (response.IsSuccessStatusCode)
-            {
-                TempData["SaludExito"] = "La información de salud se registró correctamente.";
-                return RedirectToAction(nameof(Detalle), new { idNino = model.IdNino });
-            }
-            ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el expediente de salud."));
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
-        {
-            _logger.LogError(exception, "No se pudo registrar la salud del niño {IdNino}.", model.IdNino);
-            ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-        }
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = idNino }));
     }
 
     [HttpGet]

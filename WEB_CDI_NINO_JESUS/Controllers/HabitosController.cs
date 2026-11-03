@@ -99,71 +99,17 @@ public sealed class HabitosController : Controller
 
     [HttpGet]
     [Authorize(Policy = WebPermissions.HabitosGestionar)]
-    public async Task<IActionResult> Crear(int? idNino = null)
+    public Task<IActionResult> Crear(int? idNino = null)
     {
-        var model = new HabitoViewModel { IdNino = idNino.GetValueOrDefault() };
-        var client = _httpClientFactory.CreateClient("API");
-        await CargarListaNinosAsync(client, model);
-
-        if (idNino.HasValue && idNino.Value > 0)
-        {
-            var existente = await BuscarPorNinoAsync(client, idNino.Value);
-            if (existente.Error is not null)
-            {
-                TempData["HabitosError"] = existente.Error;
-                return RedirectToAction("Detalle", "Ninos", new { id = idNino.Value });
-            }
-            if (existente.Habito is not null)
-            {
-                TempData["HabitosError"] = "Este niño ya tiene un registro de hábitos. Puede consultarlo o editarlo desde su ficha.";
-                return RedirectToAction(nameof(Detalle), new { id = existente.Habito.IdHabito });
-            }
-        }
-
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = idNino }));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.HabitosGestionar)]
-    public async Task<IActionResult> Crear(HabitoViewModel model)
+    public Task<IActionResult> Crear(HabitoViewModel model)
     {
-        var client = _httpClientFactory.CreateClient("API");
-        if (ModelState.IsValid)
-        {
-            var existente = await BuscarPorNinoAsync(client, model.IdNino);
-            if (existente.Error is not null)
-                ModelState.AddModelError(string.Empty, existente.Error);
-            else if (existente.Habito is not null)
-                ModelState.AddModelError(nameof(model.IdNino), "Este niño ya tiene un registro de hábitos.");
-        }
-
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                using var response = await client.PostAsJsonAsync("api/Habitos", CrearPayload(model));
-                if (response.IsSuccessStatusCode)
-                {
-                    TempData["HabitosExito"] = "El registro de hábitos se guardó correctamente.";
-                    var created = await response.Content.ReadFromJsonAsync<HabitoViewModel>();
-                    return created is null
-                        ? RedirectToAction(nameof(Index))
-                        : RedirectToAction(nameof(Detalle), new { id = created.IdHabito });
-                }
-
-                ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el hábito."));
-                _logger.LogWarning("La API rechazó la creación de un hábito. HTTP {StatusCode}.", (int)response.StatusCode);
-            }
-            catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
-            {
-                _logger.LogError(exception, "No se pudo registrar un hábito para el niño {IdNino}.", model.IdNino);
-                ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-            }
-        }
-
-        await CargarListaNinosAsync(client, model);
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = model.IdNino }));
     }
 
     [HttpGet]

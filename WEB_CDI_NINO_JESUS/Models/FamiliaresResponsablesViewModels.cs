@@ -263,6 +263,8 @@ public sealed class NinoDetalleViewModel
     public List<NinoFamiliarRelacionViewModel> Familiares { get; set; } = [];
     public List<MatriculaResponsableViewModel> Responsables { get; set; } = [];
     public List<ContactoEmergenciaViewModel> ContactosEmergencia { get; set; } = [];
+    public List<RetiroPersonalViewModel> PersonasAutorizadas { get; set; } = [];
+    public List<DocumentoViewModel> Documentos { get; set; } = [];
     public List<MatriculaViewModel> Matriculas { get; set; } = [];
     public string? ErrorFamiliares { get; set; }
     public string? ErrorSalud { get; set; }
@@ -271,4 +273,6 @@ public sealed class NinoDetalleViewModel
     public string? ErrorMatriculas { get; set; }
     public string? ErrorResponsables { get; set; }
     public string? ErrorContactos { get; set; }
+    public string? ErrorPersonasAutorizadas { get; set; }
+    public string? ErrorDocumentos { get; set; }
 }

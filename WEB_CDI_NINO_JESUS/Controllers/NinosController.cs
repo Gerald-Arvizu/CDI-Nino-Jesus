@@ -430,6 +430,71 @@ public sealed class NinosController : Controller
             }
         }
 
+        if (User.HasPermission(WebPermissions.RetirosVer) && User.HasPermission(WebPermissions.MatriculasVer))
+        {
+            if (detalle.Matriculas.Count == 0 && detalle.ErrorMatriculas is not null)
+            {
+                detalle.ErrorPersonasAutorizadas = detalle.ErrorMatriculas;
+            }
+            else if (detalle.Matriculas.Count > 0)
+            {
+                var retiros = await ObtenerListaAsync<RetiroPersonalViewModel>(
+                    client, "api/PersonaRetiros", "No se pudieron cargar las personas autorizadas para retiro.");
+                if (retiros.Error is not null)
+                    detalle.ErrorPersonasAutorizadas = retiros.Error;
+                else
+                {
+                    var matriculasPorId = detalle.Matriculas.ToDictionary(m => m.IdMatricula);
+                    detalle.PersonasAutorizadas = retiros.Items!
+                        .Where(retiro => matriculasPorId.ContainsKey(retiro.IdMatricula))
+                        .Select(retiro =>
+                        {
+                            retiro.NombreNino = nino.NombreNino + " " + nino.ApellidoNino;
+                            var matricula = matriculasPorId[retiro.IdMatricula];
+                            retiro.FechaMatricula = matricula.FechaMatricula;
+                            retiro.AreaCdi = matricula.AreaCdi;
+                            retiro.Nivel = matricula.Nivel;
+                            return retiro;
+                        })
+                        .OrderBy(retiro => retiro.Nombre)
+                        .ToList();
+                }
+            }
+        }
+
+        if (User.HasPermission(WebPermissions.DocumentosVer) && User.HasPermission(WebPermissions.MatriculasVer))
+        {
+            if (detalle.Matriculas.Count == 0 && detalle.ErrorMatriculas is not null)
+                detalle.ErrorDocumentos = detalle.ErrorMatriculas;
+            else if (detalle.Matriculas.Count > 0)
+            {
+                var documentos = await ObtenerListaAsync<DocumentoViewModel>(
+                    client, "api/Documentos", "No se pudieron cargar los documentos de las matrículas.");
+                if (documentos.Error is not null)
+                    detalle.ErrorDocumentos = documentos.Error;
+                else
+                {
+                    var matriculasPorId = detalle.Matriculas.ToDictionary(m => m.IdMatricula);
+                    detalle.Documentos = documentos.Items!
+                        .Where(documento => matriculasPorId.ContainsKey(documento.IdMatricula))
+                        .OrderBy(documento => documento.IdMatricula)
+                        .ThenBy(documento => documento.IdTipoDocumento)
+                        .ToList();
+                    if (User.HasPermission(WebPermissions.TiposDocumentoVer) && detalle.Documentos.Count > 0)
+                    {
+                        var tipos = await ObtenerListaAsync<TipoDocumentoViewModel>(
+                            client, "api/TipoDocumentos", "No se pudo cargar el catálogo de documentos.");
+                        if (tipos.Error is null)
+                        {
+                            var nombres = tipos.Items!.ToDictionary(tipo => tipo.IdTipoDocumento, tipo => tipo.NombreDocumento);
+                            foreach (var documento in detalle.Documentos)
+                                documento.NombreTipoDocumento = nombres.GetValueOrDefault(documento.IdTipoDocumento);
+                        }
+                    }
+                }
+            }
+        }
+
         return detalle;
     }
 

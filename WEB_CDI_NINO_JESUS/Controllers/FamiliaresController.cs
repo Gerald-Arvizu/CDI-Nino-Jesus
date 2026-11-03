@@ -126,40 +126,14 @@ public sealed class FamiliaresController : Controller
     [HttpGet]
     [Authorize(Policy = WebPermissions.FamiliaresVer)]
     [Authorize(Policy = WebPermissions.FamiliaresGestionar)]
-    public IActionResult Crear(int? idNino = null) => View("Formulario", new FamiliarViewModel { IdNino = idNino });
+    public IActionResult Crear(int? idNino = null) => RedirectToAction("Asistente", "Matriculas", new { idNino });
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.FamiliaresGestionar)]
-    public async Task<IActionResult> Crear(FamiliarViewModel model)
+    public Task<IActionResult> Crear(FamiliarViewModel model)
     {
-        if (!ModelState.IsValid)
-            return View("Formulario", model);
-
-        var client = _httpClientFactory.CreateClient("API");
-        try
-        {
-            var payload = new { model.Nombre, model.Apellido, model.Edad, model.Cedula, model.Escolaridad, model.Ocupacion, model.LugarTrabajo };
-            using var response = await client.PostAsJsonAsync("api/Familiars", payload);
-            if (response.IsSuccessStatusCode)
-            {
-                var creado = await response.Content.ReadFromJsonAsync<FamiliarViewModel>();
-                if (model.IdNino is int idNino && creado is not null)
-                    return RedirectToAction(nameof(Asociar), new { idNino, idFamiliar = creado.IdFamiliar });
-
-                TempData["FamiliaresExito"] = "El familiar se registró correctamente.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el familiar."));
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-        {
-            _logger.LogError(exception, "No se pudo registrar un familiar.");
-            ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-        }
-
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = model.IdNino }));
     }
 
     [HttpGet]

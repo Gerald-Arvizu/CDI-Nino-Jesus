@@ -23,56 +23,18 @@ public sealed class ContactosEmergenciaController : Controller
     [HttpGet]
     [Authorize(Policy = WebPermissions.MatriculasVer)]
     [Authorize(Policy = WebPermissions.ContactosEmergenciaGestionar)]
-    public async Task<IActionResult> Crear(int idNino, int idMatricula)
+    public Task<IActionResult> Crear(int idNino, int idMatricula)
     {
-        var model = new ContactoEmergenciaViewModel { IdNino = idNino, IdMatricula = idMatricula };
-        if (!await CargarMatriculasDelNinoAsync(model))
-            return RedirectToAction("Detalle", "Ninos", new { id = idNino });
-
-        if (!model.Matriculas.Any(m => m.Value == idMatricula.ToString()))
-            return NotFound();
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = idNino }));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.ContactosEmergenciaGestionar)]
     [Authorize(Policy = WebPermissions.MatriculasVer)]
-    public async Task<IActionResult> Crear(ContactoEmergenciaViewModel model)
+    public Task<IActionResult> Crear(ContactoEmergenciaViewModel model)
     {
-        if (!ModelState.IsValid)
-        {
-            await CargarMatriculasDelNinoAsync(model);
-            return View("Formulario", model);
-        }
-
-        var client = _httpClientFactory.CreateClient("API");
-        try
-        {
-            if (!await MatriculaPerteneceAlNinoAsync(client, model.IdNino, model.IdMatricula))
-            {
-                ModelState.AddModelError(nameof(model.IdMatricula), "Seleccione una matrícula perteneciente a este niño.");
-                await CargarMatriculasDelNinoAsync(model);
-                return View("Formulario", model);
-            }
-
-            using var response = await client.PostAsJsonAsync("api/ContactosEmergencia", CrearPayload(model, incluirId: false));
-            if (response.IsSuccessStatusCode)
-            {
-                TempData["NinosExito"] = "El contacto de emergencia se registró correctamente.";
-                return RedirectToAction("Detalle", "Ninos", new { id = model.IdNino });
-            }
-
-            ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el contacto de emergencia."));
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
-        {
-            _logger.LogError(exception, "No se pudo registrar un contacto de emergencia para el niño {IdNino}.", model.IdNino);
-            ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-        }
-
-        await CargarMatriculasDelNinoAsync(model);
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = model.IdNino }));
     }
 
     [HttpGet]

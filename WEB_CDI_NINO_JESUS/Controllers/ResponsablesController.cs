@@ -105,39 +105,14 @@ public sealed class ResponsablesController : Controller
 
     [HttpGet]
     [Authorize(Policy = WebPermissions.ResponsablesGestionar)]
-    public IActionResult Crear(int? idNino = null) => View("Formulario", new ResponsableViewModel { IdNino = idNino });
+    public IActionResult Crear(int? idNino = null) => RedirectToAction("Asistente", "Matriculas", new { idNino });
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Policy = WebPermissions.ResponsablesGestionar)]
-    public async Task<IActionResult> Crear(ResponsableViewModel model)
+    public Task<IActionResult> Crear(ResponsableViewModel model)
     {
-        if (!ModelState.IsValid)
-            return View("Formulario", model);
-
-        var client = _httpClientFactory.CreateClient("API");
-        try
-        {
-            using var response = await client.PostAsJsonAsync("api/Responsables", CrearPayload(model));
-            if (response.IsSuccessStatusCode)
-            {
-                var creado = await response.Content.ReadFromJsonAsync<ResponsableViewModel>();
-                if (model.IdNino is int idNino && creado is not null)
-                    return RedirectToAction(nameof(Asociar), new { idNino, idResponsable = creado.IdResponsable });
-
-                TempData["ResponsablesExito"] = "El responsable se registró correctamente.";
-                return RedirectToAction(nameof(Index));
-            }
-
-            ModelState.AddModelError(string.Empty, await ApiResponseHelper.ErrorMessageAsync(response, "No se pudo registrar el responsable."));
-        }
-        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
-        {
-            _logger.LogError(exception, "No se pudo registrar un responsable.");
-            ModelState.AddModelError(string.Empty, "No se pudo conectar con el servicio. Los datos se conservaron.");
-        }
-
-        return View("Formulario", model);
+        return Task.FromResult<IActionResult>(RedirectToAction("Asistente", "Matriculas", new { idNino = model.IdNino }));
     }
 
     [HttpGet]

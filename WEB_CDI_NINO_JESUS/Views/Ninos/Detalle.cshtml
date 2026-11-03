@@ -37,6 +37,7 @@
         @if (User.HasPermission(WebPermissions.FamiliaresVer)) { <a href="#expediente-familiares">Familiares</a> }
         @if (User.HasPermission(WebPermissions.ResponsablesVer)) { <a href="#expediente-responsables">Responsables</a> }
         @if (User.HasPermission(WebPermissions.ContactosEmergenciaVer)) { <a href="#expediente-contactos">Emergencia</a> }
+        @if (User.HasPermission(WebPermissions.RetirosVer)) { <a href="#expediente-autorizados">Personas autorizadas</a> }
         @if (User.HasPermission(WebPermissions.SaludVer)) { <a href="#expediente-salud">Salud</a> }
         @if (User.HasPermission(WebPermissions.VacunasVer)) { <a href="#expediente-vacunas">Vacunas</a> }
         @if (User.HasPermission(WebPermissions.HabitosVer)) { <a href="#expediente-habitos">Hábitos</a> }
@@ -142,24 +143,24 @@
             <div class="card-body p-3 p-lg-4">
                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
                     <div><p class="dashboard-eyebrow mb-1">Asociados a matrícula</p><h2 class="h5 fw-bold mb-0">Documentos</h2></div>
-                    <span class="cdi-section-hint">Consulta por cada matrícula del niño</span>
+                    <span class="cdi-section-hint">Documentación asociada al historial de matrículas</span>
                 </div>
-                @if (Model.ErrorMatriculas is not null)
+                @if (Model.ErrorDocumentos is not null)
                 {
-                    <div class="alert alert-warning mb-0">@Model.ErrorMatriculas</div>
+                    <div class="alert alert-warning mb-0">@Model.ErrorDocumentos</div>
                 }
-                else if (Model.Matriculas.Count == 0)
+                else if (Model.Documentos.Count == 0)
                 {
-                    <p class="text-secondary mb-0">No hay matrículas registradas para consultar documentos.</p>
+                    <p class="text-secondary mb-0">No hay documentos registrados en las matrículas de este niño.</p>
                 }
                 else
                 {
-                    <div class="cdi-document-shortcuts">
-                        @foreach (var matricula in Model.Matriculas.OrderByDescending(m => m.FechaMatricula))
-                        {
-                            <article class="cdi-document-shortcut"><div><strong>Matrícula #@matricula.IdMatricula</strong><small>@(matricula.AreaCdi ?? "Área no indicada") · @(matricula.Nivel ?? "Nivel no indicado")</small></div><div class="d-flex flex-wrap gap-2"><a asp-controller="Documentos" asp-action="Index" asp-route-idMatricula="@matricula.IdMatricula" class="btn btn-sm btn-outline-secondary">Ver documentos</a>@if (User.HasPermission(WebPermissions.DocumentosGestionar)) { <a asp-controller="Documentos" asp-action="Crear" asp-route-idMatricula="@matricula.IdMatricula" class="btn btn-sm btn-cdi-primary">Registrar</a> }</div></article>
-                        }
-                    </div>
+                    <div class="table-responsive"><table class="table align-middle ninos-table mb-0"><thead><tr><th>Matrícula</th><th>Documento</th><th>Estado</th><th>Fecha de entrega</th><th>Observación</th>@if (User.HasPermission(WebPermissions.DocumentosGestionar)){<th class="text-end">Acciones</th>}</tr></thead><tbody>
+                    @foreach (var documento in Model.Documentos)
+                    {
+                        <tr><td>#@documento.IdMatricula</td><td>@(documento.NombreTipoDocumento ?? $"Tipo #{documento.IdTipoDocumento}")</td><td>@(documento.Entregado ? "Entregado" : "Pendiente")</td><td>@(documento.FechaEntrega?.ToString("dd/MM/yyyy") ?? "—")</td><td>@(documento.Observacion ?? "—")</td>@if (User.HasPermission(WebPermissions.DocumentosGestionar)){<td class="text-end"><a asp-controller="Documentos" asp-action="Editar" asp-route-id="@documento.IdDocumento" class="btn btn-sm btn-outline-primary">Editar</a></td>}</tr>
+                    }
+                    </tbody></table></div>
                 }
             </div>
         </section>
@@ -182,7 +183,7 @@
                         }
                         else if (User.HasPermission(WebPermissions.SaludGestionar))
                         {
-                            <a asp-controller="Salud" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar información de salud</a>
+                            <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Completar desde matrícula</a>
                         }
                     </div>
                 </div>
@@ -229,7 +230,7 @@
                         }
                         else if (User.HasPermission(WebPermissions.HabitosGestionar) && Model.ErrorHabitos is null)
                         {
-                            <a asp-controller="Habitos" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Registrar hábitos</a>
+                            <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Completar desde matrícula</a>
                         }
                     </div>
                 </div>
@@ -304,8 +305,7 @@
                         <a asp-controller="Familiares" asp-action="Index" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-secondary">Ver familiares</a>
                         @if (User.HasPermission(WebPermissions.FamiliaresGestionar))
                         {
-                            <a asp-controller="Familiares" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Registrar y vincular</a>
-                            <a asp-controller="Familiares" asp-action="Asociar" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Vincular familiar</a>
+                            <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Completar expediente desde matrícula</a>
                         }
                     </div>
                 </div>
@@ -356,13 +356,9 @@
                     <div><p class="dashboard-eyebrow mb-1">Vinculados a matrícula</p><h2 class="h5 fw-bold mb-0">Responsables</h2></div>
                     <div class="d-flex flex-wrap gap-2">
                         <a asp-controller="Responsables" asp-action="Index" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-secondary">Ver responsables</a>
-                        @if (User.HasPermission(WebPermissions.ResponsablesGestionar))
-                        {
-                            <a asp-controller="Responsables" asp-action="Crear" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Registrar responsable</a>
-                        }
                         @if (User.HasPermission(WebPermissions.MatriculasGestionar) && Model.Matriculas.Count > 0)
                         {
-                            <a asp-controller="Responsables" asp-action="Asociar" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Vincular a matrícula</a>
+                            <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-cdi-primary">Completar desde matrícula</a>
                         }
                     </div>
                 </div>
@@ -421,7 +417,7 @@
                         <div class="d-flex flex-wrap gap-2">
                             @foreach (var matricula in Model.Matriculas)
                             {
-                                <a asp-controller="ContactosEmergencia" asp-action="Crear" asp-route-idNino="@nino.IdNino" asp-route-idMatricula="@matricula.IdMatricula" class="btn btn-sm btn-cdi-primary">Agregar a matrícula #@matricula.IdMatricula</a>
+                            <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Completar desde matrícula</a>
                             }
                         </div>
                     }
@@ -467,4 +463,80 @@
             </div>
         </section>
     }
+
+    @if (User.HasPermission(WebPermissions.RetirosVer))
+    {
+        <section id="expediente-autorizados" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 p-lg-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom pb-3 mb-3">
+                    <div><p class="dashboard-eyebrow mb-1">Vinculadas a matrícula</p><h2 class="h5 fw-bold mb-0">Personas autorizadas</h2></div>
+                    @if (User.HasPermission(WebPermissions.MatriculasGestionar) && User.HasPermission(WebPermissions.NinosVer))
+                    {
+                        <a asp-controller="Matriculas" asp-action="Asistente" asp-route-idNino="@nino.IdNino" class="btn btn-sm btn-outline-primary">Completar desde matrícula</a>
+                    }
+                </div>
+                @if (Model.ErrorPersonasAutorizadas is not null)
+                {
+                    <div class="alert alert-warning mb-0">@Model.ErrorPersonasAutorizadas</div>
+                }
+                else if (Model.PersonasAutorizadas.Count == 0)
+                {
+                    <p class="text-secondary mb-0">No hay personas autorizadas registradas para este niño.</p>
+                }
+                else
+                {
+                    <div class="table-responsive"><table class="table align-middle ninos-table mb-0">
+                        <thead><tr><th>Persona</th><th>Parentesco</th><th>Teléfono</th><th>Matrícula</th><th>Horario</th><th>Estado</th>@if (User.HasPermission(WebPermissions.RetirosGestionar)){<th class="text-end">Acciones</th>}</tr></thead>
+                        <tbody>@foreach (var persona in Model.PersonasAutorizadas)
+                        {
+                            <tr><td><strong>@persona.Nombre @persona.Apellido</strong></td><td>@persona.Parentesco</td><td>@(persona.Telefono ?? "—")</td><td>#@persona.IdMatricula</td><td>@(persona.HorarioRetiro ?? "—")</td><td>@(persona.EsAutorizada ? "Autorizada" : "No autorizada")</td>@if (User.HasPermission(WebPermissions.RetirosGestionar)){<td class="text-end"><a asp-controller="Retiros" asp-action="Editar" asp-route-id="@persona.IdPersonaRetiro" class="btn btn-sm btn-outline-primary">Editar</a></td>}</tr>
+                        }</tbody>
+                    </table></div>
+                }
+            </div>
+        </section>
+    }
 </div>
+
+@section Scripts {
+    <style>
+        .expediente-accordion { overflow: hidden; }
+        .expediente-accordion > summary { cursor: pointer; list-style: none; }
+        .expediente-accordion > summary::-webkit-details-marker { display: none; }
+        .expediente-accordion > summary::after { content: "⌄"; color: #7a183d; font-size: 1.3rem; font-weight: 700; margin-left: auto; }
+        .expediente-accordion[open] > summary::after { content: "⌃"; }
+        .expediente-accordion > summary button, .expediente-accordion > summary a { cursor: pointer; }
+    </style>
+    <script>
+        (() => {
+            const ids = ['expediente-datos', 'expediente-matriculas', 'expediente-familiares', 'expediente-responsables', 'expediente-contactos', 'expediente-autorizados', 'expediente-salud', 'expediente-vacunas', 'expediente-habitos', 'expediente-documentos'];
+            ids.forEach(id => {
+                const section = document.getElementById(id);
+                const cardBody = section?.querySelector(':scope > .card-body');
+                const heading = cardBody && [...cardBody.children].find(node => node.classList.contains('border-bottom'));
+                if (!section || !cardBody || !heading) return;
+
+                const details = document.createElement('details');
+                details.id = id;
+                details.className = `${section.className} expediente-accordion`;
+                const summary = document.createElement('summary');
+                summary.className = 'd-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-bottom p-3 p-lg-4';
+                summary.append(heading);
+                const content = document.createElement('div');
+                content.className = 'card-body p-3 p-lg-4';
+                while (cardBody.firstChild) content.append(cardBody.firstChild);
+                details.append(summary, content);
+                section.replaceWith(details);
+            });
+            document.querySelectorAll('.cdi-record-nav a[href^="#expediente-"]').forEach(link => {
+                link.addEventListener('click', () => {
+                    const target = document.querySelector(link.getAttribute('href'));
+                    if (target instanceof HTMLDetailsElement) target.open = true;
+                });
+            });
+            document.querySelectorAll('.expediente-accordion summary a, .expediente-accordion summary button, .expediente-accordion summary form').forEach(control => {
+                control.addEventListener('click', event => event.stopPropagation());
+            });
+        })();
+    </script>
+}
